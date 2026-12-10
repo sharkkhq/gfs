@@ -77,26 +77,45 @@ region rodata, alloc, align=8
     str_attr_short_v: byte "Ruby-GFS-v1"
     str_attr_big_n:   byte "user.slab_blob"
 
-    msg_s1: byte "[STORAGE SERVER TEST] 1/9 PASS: Blank-disk read-only probe (0 writes), format & GET_VOLUME_INFO\n"
-    MSG_S1_LEN = 96
-    msg_s2: byte "[STORAGE SERVER TEST] 2/9 PASS: CREATE_OBJECT, multi-component & slab OPEN_CHILD, recursive DirectoryStatistics\n"
-    MSG_S2_LEN = 112
-    msg_s3: byte "[STORAGE SERVER TEST] 3/9 PASS: REGISTER_SLAB, inline & 1.5MiB multi-extent slab WRITE/READ, SET_FILE_SIZE & MAP_AS_MEMORY\n"
-    MSG_S3_LEN = 123
-    msg_s4: byte "[STORAGE SERVER TEST] 4/9 PASS: LIST_DIRECTORY cursor pagination (25+ entries) & READ_DIRECTORY_ENTRY_NAME (inline + slab)\n"
-    MSG_S4_LEN = 123
-    msg_s5: byte "[STORAGE SERVER TEST] 5/9 PASS: Cross-directory atomic RENAME_CHILD & ancestor DirectoryStatistics update\n"
-    MSG_S5_LEN = 106
-    msg_s6: byte "[STORAGE SERVER TEST] 6/9 PASS: SET_OBJECT_INFO (IMMUTABLE -> STATUS_ACCESS_DENIED on write/resize/delete/rename, LZ4, quota, timestamps)\n"
-    MSG_S6_LEN = 138
-    msg_s7: byte "[STORAGE SERVER TEST] 7/9 PASS: Extended attributes (inline + 6000B slab GET/SET/DELETE)\n"
-    MSG_S7_LEN = 89
-    msg_s8: byte "[STORAGE SERVER TEST] 8/9 PASS: MVCC TRANSACTION_BEGIN/COMMIT/ABORT + close_session auto-abort & DERIVE_ROOT confinement\n"
-    MSG_S8_LEN = 121
-    msg_s9: byte "[STORAGE SERVER TEST] 9/9 PASS: CLONE_RANGE (1.5MiB), SNAPSHOT_CONTROL, VERIFY_INTEGRITY, FLUSH, UNMOUNT & 0 memory leaks\n"
-    MSG_S9_LEN = 122
-    msg_all: byte "[STORAGE SERVER HOST TEST] ALL 9 SUITES PASSED (0 memory leaks)\n"
-    MSG_ALL_LEN = 64
+    // Wave 2 Suite 10 strings
+    str_w2_system:    byte "System"
+    str_w2_home:      byte "Home"
+    str_w2_app:       byte "app.exe"
+    str_w2_staged:    byte "staged.exe"
+    str_w2_aborted:   byte "aborted.txt"
+    str_w2_notes:     byte "notes.txt"
+    str_w2_unrelated: byte "unrelated.txt"
+    str_w2_sys_app:   byte "System/app.exe"
+    str_w2_home_n:    byte "Home/notes.txt"
+    str_w2_v1:        byte "v1"
+    str_w2_v2:        byte "v2"
+    str_w2_bad_tx:    byte "bad-tx"
+    str_w2_before:    byte "before"
+    str_w2_after_wr:  byte "after-concurrent-write"
+    str_w2_snap_name: byte "pre-update"
+
+    msg_s1: byte "[STORAGE SERVER TEST] 1/10 PASS: Blank-disk read-only probe (0 writes), format & GET_VOLUME_INFO (+ATOMIC_OBJECT_REPLACE)\n"
+    MSG_S1_LEN = 122
+    msg_s2: byte "[STORAGE SERVER TEST] 2/10 PASS: CREATE_OBJECT, multi-component & slab OPEN_CHILD, recursive DirectoryStatistics\n"
+    MSG_S2_LEN = 113
+    msg_s3: byte "[STORAGE SERVER TEST] 3/10 PASS: REGISTER_SLAB, inline & 1.5MiB multi-extent slab WRITE/READ, SET_FILE_SIZE & MAP_AS_MEMORY\n"
+    MSG_S3_LEN = 124
+    msg_s4: byte "[STORAGE SERVER TEST] 4/10 PASS: LIST_DIRECTORY cursor pagination (25+ entries) & READ_DIRECTORY_ENTRY_NAME (inline + slab)\n"
+    MSG_S4_LEN = 124
+    msg_s5: byte "[STORAGE SERVER TEST] 5/10 PASS: Cross-directory atomic RENAME_CHILD & ancestor DirectoryStatistics update\n"
+    MSG_S5_LEN = 107
+    msg_s6: byte "[STORAGE SERVER TEST] 6/10 PASS: SET_OBJECT_INFO (IMMUTABLE -> STATUS_ACCESS_DENIED on write/resize/delete/rename, LZ4, quota, timestamps)\n"
+    MSG_S6_LEN = 139
+    msg_s7: byte "[STORAGE SERVER TEST] 7/10 PASS: Extended attributes (inline + 6000B slab GET/SET/DELETE)\n"
+    MSG_S7_LEN = 90
+    msg_s8: byte "[STORAGE SERVER TEST] 8/10 PASS: MVCC TRANSACTION_BEGIN/COMMIT/ABORT + close_session auto-abort & DERIVE_ROOT confinement\n"
+    MSG_S8_LEN = 122
+    msg_s9: byte "[STORAGE SERVER TEST] 9/10 PASS: CLONE_RANGE (1.5MiB), SNAPSHOT_CONTROL, VERIFY_INTEGRITY & FLUSH\n"
+    MSG_S9_LEN = 98
+    msg_s10: byte "[STORAGE SERVER TEST] 10/10 PASS: Wave 2 RENAME_FLAG_REPLACE, real TX_ABORT rollback, SNAPSHOT_OP_LIST/ROLLBACK_SUBTREE & 0 leaks\n"
+    MSG_S10_LEN = 130
+    msg_all: byte "[STORAGE SERVER HOST TEST] ALL 10 SUITES PASSED (0 memory leaks)\n"
+    MSG_ALL_LEN = 65
     msg_fail: byte "[STORAGE SERVER HOST TEST] FAIL at step: "
     MSG_FAIL_LEN = 41
 end
@@ -149,9 +168,17 @@ region bss, alloc, write, nobits, align=16
     id_long_entry:    reserve u64
     long_entry_cookie: reserve u64
     snap1_id:         reserve u64
+    snap2_id:         reserve u64
     tx1_id:           reserve u64
     tx2_id:           reserve u64
     tx3_id:           reserve u64
+    tx4_id:           reserve u64
+    id_w2_sys:        reserve u64
+    id_w2_home:       reserve u64
+    id_w2_app:        reserve u64
+    id_w2_staged:     reserve u64
+    id_w2_notes:      reserve u64
+    id_w2_aborted:    reserve u64
 
     long_name_buf:    reserve u8[LONG_NAME_BYTES]
     name_scratch:     reserve u8[64]
@@ -499,6 +526,9 @@ region text, alloc, exec, align=16
         jne .fail_16
         cmp word [rip + vol_info + protocol.VolumeInfo.profile_tier], 3
         jne .fail_16
+        mov rax, [rip + vol_info + protocol.VolumeInfo.capabilities]
+        test rax, protocol.CAPABILITY_ATOMIC_OBJECT_REPLACE
+        jz .fail_16
         cmp qword [rip + vol_info + protocol.VolumeInfo.max_file_bytes], -1
         jne .fail_16
         cmp qword [rip + vol_info + protocol.VolumeInfo.max_name_bytes], -1
@@ -2235,6 +2265,659 @@ region text, alloc, exec, align=16
         cmp qword [rip + rep_buf + protocol.MessageHeader.SIZE + srv.VerifyIntegrityReply.checked_objects], 0
         je .fail_95
 
+        lea rdi, [rip + msg_s9]
+        mov esi, MSG_S9_LEN
+        call write_stdout
+
+        // ====================================================================
+        // SUITE 10: Wave 2 RPCs — RENAME_FLAG_REPLACE, Real TX_ABORT Rollback,
+        //           SNAPSHOT_OP_LIST & SNAPSHOT_OP_ROLLBACK_SUBTREE
+        // ====================================================================
+        // Create /System and /Home directories
+        lea rdi, [rip + create_params]
+        mov esi, client.CreateObjectParams.SIZE
+        call crypto.zero_bytes
+        call next_rid
+        mov r12, rax
+        mov [rip + create_params + client.CreateObjectParams.request_id], r12
+        mov word [rip + create_params + client.CreateObjectParams.kind], protocol.OBJECT_KIND_DIRECTORY
+        lea rax, [rip + str_w2_system]
+        mov [rip + create_params + client.CreateObjectParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + create_params + client.CreateObjectParams.name + client.NameInput.byte_count], 6
+        lea rdi, [rip + create_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_create_object_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A0
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_sys], rax
+
+        call next_rid
+        mov r12, rax
+        mov [rip + create_params + client.CreateObjectParams.request_id], r12
+        lea rax, [rip + str_w2_home]
+        mov [rip + create_params + client.CreateObjectParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + create_params + client.CreateObjectParams.name + client.NameInput.byte_count], 4
+        lea rdi, [rip + create_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_create_object_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A0
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_home], rax
+
+        // Create /System/app.exe ("v1"), /System/staged.exe ("v2"), /Home/notes.txt ("before")
+        call next_rid
+        mov r12, rax
+        mov [rip + create_params + client.CreateObjectParams.request_id], r12
+        mov rax, [rip + id_w2_sys]
+        mov [rip + create_params + client.CreateObjectParams.parent_object_id], rax
+        mov word [rip + create_params + client.CreateObjectParams.kind], protocol.OBJECT_KIND_FILE
+        lea rax, [rip + str_w2_app]
+        mov [rip + create_params + client.CreateObjectParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + create_params + client.CreateObjectParams.name + client.NameInput.byte_count], 7
+        lea rdi, [rip + create_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_create_object_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A0
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_app], rax
+
+        lea rdi, [rip + xfer_params]
+        mov esi, client.TransferParams.SIZE
+        call crypto.zero_bytes
+        call next_rid
+        mov [rip + xfer_params + client.TransferParams.request_id], rax
+        mov rax, [rip + id_w2_app]
+        mov [rip + xfer_params + client.TransferParams.object_id], rax
+        mov qword [rip + xfer_params + client.TransferParams.byte_count], 2
+        lea rax, [rip + str_w2_v1]
+        mov [rip + xfer_params + client.TransferParams.inline_write_data], rax
+        mov word [rip + xfer_params + client.TransferParams.operation], protocol.OPERATION_WRITE_BYTES
+        lea rdi, [rip + xfer_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_transfer_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A0
+
+        call next_rid
+        mov r12, rax
+        mov [rip + create_params + client.CreateObjectParams.request_id], r12
+        lea rax, [rip + str_w2_staged]
+        mov [rip + create_params + client.CreateObjectParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + create_params + client.CreateObjectParams.name + client.NameInput.byte_count], 10
+        lea rdi, [rip + create_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_create_object_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A0
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_staged], rax
+
+        call next_rid
+        mov [rip + xfer_params + client.TransferParams.request_id], rax
+        mov rax, [rip + id_w2_staged]
+        mov [rip + xfer_params + client.TransferParams.object_id], rax
+        lea rax, [rip + str_w2_v2]
+        mov [rip + xfer_params + client.TransferParams.inline_write_data], rax
+        lea rdi, [rip + xfer_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_transfer_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A0
+
+        call next_rid
+        mov r12, rax
+        mov [rip + create_params + client.CreateObjectParams.request_id], r12
+        mov rax, [rip + id_w2_home]
+        mov [rip + create_params + client.CreateObjectParams.parent_object_id], rax
+        lea rax, [rip + str_w2_notes]
+        mov [rip + create_params + client.CreateObjectParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + create_params + client.CreateObjectParams.name + client.NameInput.byte_count], 9
+        lea rdi, [rip + create_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_create_object_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A0
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_notes], rax
+
+        call next_rid
+        mov [rip + xfer_params + client.TransferParams.request_id], rax
+        mov rax, [rip + id_w2_notes]
+        mov [rip + xfer_params + client.TransferParams.object_id], rax
+        mov qword [rip + xfer_params + client.TransferParams.byte_count], 6
+        lea rax, [rip + str_w2_before]
+        mov [rip + xfer_params + client.TransferParams.inline_write_data], rax
+        lea rdi, [rip + xfer_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_transfer_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A0
+
+        // 10a. Take named snapshot "pre-update" (while /System/app.exe=="v1", /Home/notes.txt=="before")
+        mov edi, protocol.OPERATION_SNAPSHOT_CONTROL
+        xor esi, esi
+        xor edx, edx
+        mov ecx, 10                                     // inline name "pre-update"
+        mov r8d, srv.SNAPSHOT_OP_CREATE
+        call write_raw_header
+        lea rdi, [rip + req_buf + protocol.MessageHeader.SIZE]
+        lea rsi, [rip + str_w2_snap_name]
+        mov edx, 10
+        call crypto.copy_bytes
+        mov rdi, [rip + root_sid]
+        mov esi, protocol.MessageHeader.SIZE + 10
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A1
+        mov rax, [rip + rep_buf + protocol.MessageHeader.object_id]
+        mov [rip + snap2_id], rax
+
+        // SNAPSHOT_OP_LIST -> verify 1 snapshot with matching id, generation > 0, and name == "pre-update"!
+        mov edi, protocol.OPERATION_SNAPSHOT_CONTROL
+        xor esi, esi
+        xor edx, edx
+        xor ecx, ecx
+        mov r8d, srv.SNAPSHOT_OP_LIST
+        call write_raw_header
+        mov rdi, [rip + root_sid]
+        mov esi, protocol.MessageHeader.SIZE
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A1
+        cmp dword [rip + rep_buf + protocol.MessageHeader.auxiliary], 1
+        jne .fail_A1
+        mov rax, [rip + snap2_id]
+        cmp [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.SnapshotListEntry.snapshot_id], rax
+        jne .fail_A1
+        cmp qword [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.SnapshotListEntry.generation], 0
+        je .fail_A1
+        cmp dword [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.SnapshotListEntry.name_bytes], 10
+        jne .fail_A1
+        lea rdi, [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.SnapshotListEntry.SIZE]
+        lea rsi, [rip + str_w2_snap_name]
+        mov edx, 10
+        call crypto.compare_bytes
+        test eax, eax
+        jnz .fail_A1
+
+        // 10b. Atomic RENAME_FLAG_REPLACE over RPC: /System/staged.exe ("v2") -> /System/app.exe
+        lea rdi, [rip + rename_params]
+        mov esi, client.RenameChildParams.SIZE
+        call crypto.zero_bytes
+        call next_rid
+        mov [rip + rename_params + client.RenameChildParams.request_id], rax
+        mov rax, [rip + id_w2_sys]
+        mov [rip + rename_params + client.RenameChildParams.source_directory_id], rax
+        mov [rip + rename_params + client.RenameChildParams.destination_directory_id], rax
+        lea rax, [rip + str_w2_staged]
+        mov [rip + rename_params + client.RenameChildParams.source_name + client.NameInput.inline_data], rax
+        mov qword [rip + rename_params + client.RenameChildParams.source_name + client.NameInput.byte_count], 10
+        lea rax, [rip + str_w2_app]
+        mov [rip + rename_params + client.RenameChildParams.destination_name + client.NameInput.inline_data], rax
+        mov qword [rip + rename_params + client.RenameChildParams.destination_name + client.NameInput.byte_count], 7
+
+        // Without RENAME_FLAG_REPLACE -> MUST fail with STATUS_EXISTS!
+        mov dword [rip + rename_params + client.RenameChildParams.rename_flags], 0
+        lea rdi, [rip + rename_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_rename_child_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        cmp eax, format.STATUS_EXISTS
+        jne .fail_A2
+
+        // With RENAME_FLAG_REPLACE -> MUST succeed and replace /System/app.exe with "v2"!
+        call next_rid
+        mov [rip + rename_params + client.RenameChildParams.request_id], rax
+        mov dword [rip + rename_params + client.RenameChildParams.rename_flags], protocol.RENAME_FLAG_REPLACE
+        lea rdi, [rip + rename_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_rename_child_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A2
+
+        // Concurrently update /Home/notes.txt -> "after-concurrent-write"!
+        call next_rid
+        mov [rip + xfer_params + client.TransferParams.request_id], rax
+        mov rax, [rip + id_w2_notes]
+        mov [rip + xfer_params + client.TransferParams.object_id], rax
+        mov qword [rip + xfer_params + client.TransferParams.byte_count], 22
+        lea rax, [rip + str_w2_after_wr]
+        mov [rip + xfer_params + client.TransferParams.inline_write_data], rax
+        mov word [rip + xfer_params + client.TransferParams.operation], protocol.OPERATION_WRITE_BYTES
+        lea rdi, [rip + xfer_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_transfer_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A2
+
+        // 10c. Interrupted mid-update transaction over RPC: create + write + replace -> TRANSACTION_ABORT -> unrelated create!
+        call next_rid
+        mov rdi, rax
+        mov esi, protocol.OPERATION_TRANSACTION_BEGIN
+        xor edx, edx
+        xor ecx, ecx
+        lea r8, [rip + req_buf]
+        mov r9d, 4096
+        call client.build_transaction_control_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A3
+        mov rax, [rip + rep_buf + protocol.MessageHeader.transaction_id]
+        mov [rip + tx4_id], rax
+
+        // Create /System/aborted.txt inside tx4, write "bad-tx", replace /System/app.exe inside tx4
+        call next_rid
+        mov r12, rax
+        mov [rip + create_params + client.CreateObjectParams.request_id], r12
+        mov rax, [rip + id_w2_sys]
+        mov [rip + create_params + client.CreateObjectParams.parent_object_id], rax
+        mov rax, [rip + tx4_id]
+        mov [rip + create_params + client.CreateObjectParams.transaction_id], rax
+        mov word [rip + create_params + client.CreateObjectParams.kind], protocol.OBJECT_KIND_FILE
+        lea rax, [rip + str_w2_aborted]
+        mov [rip + create_params + client.CreateObjectParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + create_params + client.CreateObjectParams.name + client.NameInput.byte_count], 11
+        lea rdi, [rip + create_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_create_object_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A3
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_aborted], rax
+
+        call next_rid
+        mov [rip + xfer_params + client.TransferParams.request_id], rax
+        mov rax, [rip + id_w2_aborted]
+        mov [rip + xfer_params + client.TransferParams.object_id], rax
+        mov rax, [rip + tx4_id]
+        mov [rip + xfer_params + client.TransferParams.transaction_id], rax
+        mov qword [rip + xfer_params + client.TransferParams.byte_count], 6
+        lea rax, [rip + str_w2_bad_tx]
+        mov [rip + xfer_params + client.TransferParams.inline_write_data], rax
+        lea rdi, [rip + xfer_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_transfer_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A3
+
+        call next_rid
+        mov [rip + rename_params + client.RenameChildParams.request_id], rax
+        mov rax, [rip + tx4_id]
+        mov [rip + rename_params + client.RenameChildParams.transaction_id], rax
+        lea rax, [rip + str_w2_aborted]
+        mov [rip + rename_params + client.RenameChildParams.source_name + client.NameInput.inline_data], rax
+        mov qword [rip + rename_params + client.RenameChildParams.source_name + client.NameInput.byte_count], 11
+        mov dword [rip + rename_params + client.RenameChildParams.rename_flags], protocol.RENAME_FLAG_REPLACE
+        lea rdi, [rip + rename_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_rename_child_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A3
+
+        // ABORT tx4!
+        call next_rid
+        mov rdi, rax
+        mov esi, protocol.OPERATION_TRANSACTION_ABORT
+        mov rdx, [rip + tx4_id]
+        xor ecx, ecx
+        lea r8, [rip + req_buf]
+        mov r9d, 4096
+        call client.build_transaction_control_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A3
+
+        // Commit unrelated /Home/unrelated.txt -> aborted tx4 changes MUST remain absent!
+        call next_rid
+        mov [rip + create_params + client.CreateObjectParams.request_id], rax
+        mov rax, [rip + id_w2_home]
+        mov [rip + create_params + client.CreateObjectParams.parent_object_id], rax
+        mov qword [rip + create_params + client.CreateObjectParams.transaction_id], 0
+        lea rax, [rip + str_w2_unrelated]
+        mov [rip + create_params + client.CreateObjectParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + create_params + client.CreateObjectParams.name + client.NameInput.byte_count], 13
+        lea rdi, [rip + create_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_create_object_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A3
+
+        // Open System/app.exe and confirm it STILL reads "v2" (NOT "bad-tx")!
+        lea rdi, [rip + open_params]
+        mov esi, client.OpenChildParams.SIZE
+        call crypto.zero_bytes
+        call next_rid
+        mov r12, rax
+        mov [rip + open_params + client.OpenChildParams.request_id], r12
+        lea rax, [rip + str_w2_sys_app]
+        mov [rip + open_params + client.OpenChildParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + open_params + client.OpenChildParams.name + client.NameInput.byte_count], 14
+        lea rdi, [rip + open_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_open_child_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A3
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_app], rax
+
+        lea rdi, [rip + xfer_params]
+        mov esi, client.TransferParams.SIZE
+        call crypto.zero_bytes
+        call next_rid
+        mov [rip + xfer_params + client.TransferParams.request_id], rax
+        mov rax, [rip + id_w2_app]
+        mov [rip + xfer_params + client.TransferParams.object_id], rax
+        mov qword [rip + xfer_params + client.TransferParams.byte_count], 16
+        mov word [rip + xfer_params + client.TransferParams.operation], protocol.OPERATION_READ_BYTES
+        lea rdi, [rip + xfer_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_transfer_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A3
+        cmp qword [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.TransferReply.bytes_transferred], 2
+        jne .fail_A3
+        lea rdi, [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.TransferReply.SIZE]
+        lea rsi, [rip + str_w2_v2]
+        mov edx, 2
+        call crypto.compare_bytes
+        test eax, eax
+        jnz .fail_A3
+
+        // 10d. SNAPSHOT_OP_ROLLBACK_SUBTREE ("System" from snap2_id):
+        //      MUST restore /System/app.exe == "v1" while leaving /Home/notes.txt == "after-concurrent-write"!
+        mov edi, protocol.OPERATION_SNAPSHOT_CONTROL
+        mov rsi, [rip + snap2_id]
+        xor edx, edx
+        mov ecx, protocol.SnapshotRollbackSubtreeRequest.SIZE + 6
+        mov r8d, srv.SNAPSHOT_OP_ROLLBACK_SUBTREE
+        call write_raw_header
+        lea rdi, [rip + req_buf + protocol.MessageHeader.SIZE]
+        mov esi, protocol.SnapshotRollbackSubtreeRequest.SIZE
+        call crypto.zero_bytes
+        mov rax, [rip + snap2_id]
+        mov [rip + req_buf + protocol.MessageHeader.SIZE + protocol.SnapshotRollbackSubtreeRequest.snapshot_id], rax
+        mov qword [rip + req_buf + protocol.MessageHeader.SIZE + protocol.SnapshotRollbackSubtreeRequest.path + protocol.NameSpan.byte_count], 6
+        lea rdi, [rip + req_buf + protocol.MessageHeader.SIZE + protocol.SnapshotRollbackSubtreeRequest.SIZE]
+        lea rsi, [rip + str_w2_system]
+        mov edx, 6
+        call crypto.copy_bytes
+        mov rdi, [rip + root_sid]
+        mov esi, protocol.MessageHeader.SIZE + protocol.SnapshotRollbackSubtreeRequest.SIZE + 6
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A4
+
+        // Read restored System/app.exe -> MUST equal "v1"!
+        call next_rid
+        mov r12, rax
+        mov [rip + open_params + client.OpenChildParams.request_id], r12
+        lea rax, [rip + str_w2_sys_app]
+        mov [rip + open_params + client.OpenChildParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + open_params + client.OpenChildParams.name + client.NameInput.byte_count], 14
+        lea rdi, [rip + open_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_open_child_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A4
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_app], rax
+
+        call next_rid
+        mov [rip + xfer_params + client.TransferParams.request_id], rax
+        mov rax, [rip + id_w2_app]
+        mov [rip + xfer_params + client.TransferParams.object_id], rax
+        mov qword [rip + xfer_params + client.TransferParams.byte_count], 16
+        lea rdi, [rip + xfer_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_transfer_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A4
+        cmp qword [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.TransferReply.bytes_transferred], 2
+        jne .fail_A4
+        lea rdi, [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.TransferReply.SIZE]
+        lea rsi, [rip + str_w2_v1]
+        mov edx, 2
+        call crypto.compare_bytes
+        test eax, eax
+        jnz .fail_A4
+
+        // Read Home/notes.txt -> MUST STILL equal "after-concurrent-write"!
+        call next_rid
+        mov r12, rax
+        mov [rip + open_params + client.OpenChildParams.request_id], r12
+        lea rax, [rip + str_w2_home_n]
+        mov [rip + open_params + client.OpenChildParams.name + client.NameInput.inline_data], rax
+        mov qword [rip + open_params + client.OpenChildParams.name + client.NameInput.byte_count], 14
+        lea rdi, [rip + open_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_open_child_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A4
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        mov rax, [rip + obj_info + protocol.ObjectInfo.object_id]
+        mov [rip + id_w2_notes], rax
+
+        call next_rid
+        mov [rip + xfer_params + client.TransferParams.request_id], rax
+        mov rax, [rip + id_w2_notes]
+        mov [rip + xfer_params + client.TransferParams.object_id], rax
+        mov qword [rip + xfer_params + client.TransferParams.byte_count], 64
+        lea rdi, [rip + xfer_params]
+        lea rsi, [rip + req_buf]
+        mov edx, 4096
+        call client.build_transfer_request
+        mov rdi, [rip + root_sid]
+        mov esi, edx
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A4
+        cmp qword [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.TransferReply.bytes_transferred], 22
+        jne .fail_A4
+        lea rdi, [rip + rep_buf + protocol.MessageHeader.SIZE + protocol.TransferReply.SIZE]
+        lea rsi, [rip + str_w2_after_wr]
+        mov edx, 22
+        call crypto.compare_bytes
+        test eax, eax
+        jnz .fail_A4
+
+        // Delete snap2_id, verify SNAPSHOT_OP_LIST now returns 0, and run VERIFY_INTEGRITY!
+        mov edi, protocol.OPERATION_SNAPSHOT_CONTROL
+        mov rsi, [rip + snap2_id]
+        xor edx, edx
+        xor ecx, ecx
+        mov r8d, srv.SNAPSHOT_OP_DELETE
+        call write_raw_header
+        mov rdi, [rip + root_sid]
+        mov esi, protocol.MessageHeader.SIZE
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A5
+
+        mov edi, protocol.OPERATION_SNAPSHOT_CONTROL
+        xor esi, esi
+        xor edx, edx
+        xor ecx, ecx
+        mov r8d, srv.SNAPSHOT_OP_LIST
+        call write_raw_header
+        mov rdi, [rip + root_sid]
+        mov esi, protocol.MessageHeader.SIZE
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A5
+        cmp dword [rip + rep_buf + protocol.MessageHeader.auxiliary], 0
+        jne .fail_A5
+
+        mov edi, protocol.OPERATION_VERIFY_INTEGRITY
+        xor esi, esi
+        xor edx, edx
+        xor ecx, ecx
+        xor r8d, r8d
+        call write_raw_header
+        mov rdi, [rip + root_sid]
+        mov esi, protocol.MessageHeader.SIZE
+        xor edx, edx
+        call dispatch_request
+        test eax, eax
+        jnz .fail_A5
+
         // UNREGISTER_SLAB for both slabs
         mov edi, protocol.OPERATION_UNREGISTER_SLAB
         xor esi, esi
@@ -2302,8 +2985,8 @@ region text, alloc, exec, align=16
         mov esi, DISK_TOTAL_BYTES
         call munmap_anon
 
-        lea rdi, [rip + msg_s9]
-        mov esi, MSG_S9_LEN
+        lea rdi, [rip + msg_s10]
+        mov esi, MSG_S10_LEN
         call write_stdout
         lea rdi, [rip + msg_all]
         mov esi, MSG_ALL_LEN
@@ -2502,6 +3185,24 @@ region text, alloc, exec, align=16
         jmp fail_step
     .fail_98:
         mov edi, 0x3839
+        jmp fail_step
+    .fail_A0:
+        mov edi, 0x3041
+        jmp fail_step
+    .fail_A1:
+        mov edi, 0x3141
+        jmp fail_step
+    .fail_A2:
+        mov edi, 0x3241
+        jmp fail_step
+    .fail_A3:
+        mov edi, 0x3341
+        jmp fail_step
+    .fail_A4:
+        mov edi, 0x3441
+        jmp fail_step
+    .fail_A5:
+        mov edi, 0x3541
         jmp fail_step
 
     // Emit all imported library code regions

@@ -16,6 +16,7 @@ export const MAX_EXTENT_BYTES: u64             = 1048576 // 1 MiB checksummed ex
 export const DEFAULT_BLOCK_BYTES: u32          = 4096
 export const DEFAULT_METADATA_PAGE_BYTES: u32  = 16384
 export const SUPERBLOCK_DIGEST_OFFSET: u64     = 0x3E0
+export const RENAME_FLAG_REPLACE: u32          = 1
 
 const INITIAL_ARRAY_CAPACITY: u64 = 16
 const PAGE_HEADER_BYTES: u32      = 64
@@ -95,11 +96,39 @@ export struct SnapshotReadParams
 end
 const assert(sizeof(SnapshotReadParams) == 48)
 
+export struct SnapshotInfo
+    snapshot_id:                  u64
+    parent_snapshot_id:           u64
+    snapshot_generation:          u64
+    previous_snapshot_generation: u64
+    used_bytes:                   u64
+    flags:                        u32
+    reserved:                     u32
+end
+const assert(sizeof(SnapshotInfo) == 48)
+
 struct TouchedObject
     object_id:               u64
     observed_mod_generation: u64
 end
 const assert(sizeof(TouchedObject) == 16)
+
+struct TransactionRollback
+    working_generation:    u64
+    root_subvolume:        format.SubvolumeRecord
+    subvolume_tree:        format.BlockPointer
+    next_subvolume_id:     u64
+    shared_reference_root: format.BlockPointer
+    free_blocks:           u64
+    free_trees_dirty:      u32
+    dirty:                 u32
+    free_extents:          *allocator.FreeExtent
+    free_extent_count:     u64
+    pending_frees:         *allocator.PendingFreeExtent
+    pending_free_count:    u64
+    scratch_pages:         *u64
+    scratch_page_count:    u64
+end
 
 struct TransactionRecord
     transaction_id:   u64
@@ -107,10 +136,11 @@ struct TransactionRecord
     touched_objects:  *TouchedObject
     touched_count:    u64
     touched_capacity: u64
+    rollback:         *TransactionRollback
     active:           u32
     conflicted:       u32
 end
-const assert(sizeof(TransactionRecord) == 48)
+const assert(sizeof(TransactionRecord) == 56)
 
 export struct VolumeState
     backend:               *storage_io.StorageBackend
@@ -140,6 +170,27 @@ struct ObjectIdList
     ids:      *u64
     count:    u64
     capacity: u64
+end
+
+struct CloneWorkItem
+    snap_object_id: u64
+    live_object_id: u64
+    live_parent_id: u64
+end
+
+struct CloneWorkList
+    items:    *CloneWorkItem
+    count:    u64
+    capacity: u64
+end
+
+struct SubtreeCloneArgs
+    snap_root_tree:  *const format.BlockPointer
+    snap_target_rec: *const format.DirectoryRecord
+    snap_target_id:  u64
+    live_parent_id:  u64
+    leaf_name:       *const u8
+    leaf_name_bytes: u64
 end
 
 struct TreeWalkFrame
@@ -287,6 +338,20 @@ bind_object_tree_hooks:
         return allocator.allocate_extent(&volume.allocator, block_count, out_block_address)
     end
 
+    function has_active_transaction(volume: *const VolumeState): bool
+        if volume == nil or volume.transactions == nil then
+            return false
+        end
+        local idx: u64 = 0
+        while idx < volume.transaction_count do
+            if volume.transactions[idx].active ~= 0 then
+                return true
+            end
+            idx += 1
+        end
+        return false
+    end
+
     export function volume_retire_object_tree_blocks(
         volume: *VolumeState,
         block_address: u64,
@@ -314,8 +379,12 @@ bind_object_tree_hooks:
         local page_gen: u64 = header.generation
         storage_io.free_memory(volume.backend, hdr_buf, blk_bytes)
 
-        // Case 1: Uncommitted page created in THIS same working generation -> recycle immediately!
-        if page_gen == volume.allocator.current_generation and block_count == (volume.blocks_per_page as u64) then
+        // Case 1: Uncommitted page created in THIS same working generation -> recycle immediately,
+        // unless an active transaction holds a rollback snapshot that may still reference this page!
+        if page_gen == volume.allocator.current_generation
+            and block_count == (volume.blocks_per_page as u64)
+            and not has_active_transaction(volume as *const VolumeState)
+        then
             return push_scratch_page(volume, block_address)
         end
 
@@ -518,6 +587,52 @@ bind_object_tree_hooks:
             list.capacity = new_cap
         end
         list.ids[list.count] = id
+        list.count += 1
+        return format.STATUS_OK
+    end
+
+    function clone_work_init(list: *CloneWorkList)
+        list.items = nil
+        list.count = 0
+        list.capacity = 0
+    end
+
+    function clone_work_free(backend: *const storage_io.StorageBackend, list: *CloneWorkList)
+        if list.items ~= nil and list.capacity > 0 then
+            storage_io.free_memory(backend, list.items as *u8, list.capacity * (sizeof(CloneWorkItem) as u64))
+        end
+        list.items = nil
+        list.count = 0
+        list.capacity = 0
+    end
+
+    function clone_work_push(
+        backend: *const storage_io.StorageBackend,
+        list: *CloneWorkList,
+        snap_object_id: u64,
+        live_object_id: u64,
+        live_parent_id: u64
+    ): i32
+        if list.count == list.capacity then
+            local new_cap: u64 = INITIAL_ARRAY_CAPACITY
+            if list.capacity > 0 then
+                new_cap = list.capacity * 2
+            end
+            local elem_sz: u64 = sizeof(CloneWorkItem) as u64
+            local raw: *u8 = storage_io.allocate_memory(backend, new_cap * elem_sz)
+            if raw == nil then
+                return format.STATUS_NO_MEMORY
+            end
+            if list.items ~= nil and list.count > 0 then
+                crypto.copy_bytes(raw, list.items as *const u8, list.count * elem_sz)
+                storage_io.free_memory(backend, list.items as *u8, list.capacity * elem_sz)
+            end
+            list.items = raw as *CloneWorkItem
+            list.capacity = new_cap
+        end
+        list.items[list.count].snap_object_id = snap_object_id
+        list.items[list.count].live_object_id = live_object_id
+        list.items[list.count].live_parent_id = live_parent_id
         list.count += 1
         return format.STATUS_OK
     end
@@ -1242,9 +1357,10 @@ bind_object_tree_hooks:
     end
 
     // Collision-safe scan across all entries for (dir_id, RECORD_DIRECTORY_ENTRY, name_hash, *)
-    // without stopping at gaps in collision_sequence.
-    function find_directory_entry_meta(
+    // in any Object B+Tree (root_subvolume or snapshot) without stopping at gaps in collision_sequence.
+    function find_directory_entry_meta_in_tree(
         volume: *const VolumeState,
+        root_tree: *const format.BlockPointer,
         directory_id: u64,
         name: *const u8,
         name_bytes: u64,
@@ -1271,7 +1387,7 @@ bind_object_tree_hooks:
             res.value_buffer = val_buf
             res.value_capacity = page_bytes
 
-            local find_st: i32 = tree.find_lower_bound(&ctx, &volume.root_subvolume.root_tree, &search_key, &res)
+            local find_st: i32 = tree.find_lower_bound(&ctx, root_tree, &search_key, &res)
             if find_st == format.STATUS_NOT_FOUND then
                 final_status = format.STATUS_NOT_FOUND
                 break
@@ -1325,6 +1441,23 @@ bind_object_tree_hooks:
 
         storage_io.free_memory(volume.backend, val_buf, page_bytes)
         return final_status
+    end
+
+    function find_directory_entry_meta(
+        volume: *const VolumeState,
+        directory_id: u64,
+        name: *const u8,
+        name_bytes: u64,
+        out_meta: *DecodedEntryMeta
+    ): i32
+        return find_directory_entry_meta_in_tree(
+            volume,
+            &volume.root_subvolume.root_tree,
+            directory_id,
+            name,
+            name_bytes,
+            out_meta
+        )
     end
 
     // Picks lowest unused collision_sequence for (primary_id, record_kind, key_hash, *).
@@ -1957,6 +2090,10 @@ bind_object_tree_hooks:
             local idx: u64 = 0
             while idx < volume.transaction_count do
                 local tx: *TransactionRecord = &volume.transactions[idx]
+                if tx.rollback ~= nil then
+                    free_rollback_state(volume, tx.rollback)
+                    tx.rollback = nil
+                end
                 if tx.touched_objects ~= nil and tx.touched_capacity > 0 then
                     storage_io.free_memory(
                         volume.backend,
@@ -2862,68 +2999,15 @@ bind_object_tree_hooks:
     // Delete Child & Atomic Cross-Directory Rename (Iterative Cycle + LCA!)
     // ========================================================================
 
-    export function delete_child(
+    // Deletes a validated single child (file or empty directory), retires all its extents,
+    // removes its directory entry, and updates ancestor DirectoryStatistics.
+    function delete_single_object_and_entry(
         volume: *VolumeState,
         parent_id: u64,
-        name: *const u8,
-        name_bytes: u64
+        entry_meta: *const DecodedEntryMeta,
+        child_rec: *const format.DirectoryRecord
     ): i32
-        local chk: i32 = check_writable(volume as *const VolumeState)
-        if chk ~= format.STATUS_OK then
-            return chk
-        end
-        local name_chk: i32 = validate_entry_name(name, name_bytes)
-        if name_chk ~= format.STATUS_OK then
-            return name_chk
-        end
-
-        local parent_rec: format.DirectoryRecord
-        local p_st: i32 = read_object_in_tree(
-            volume as *const VolumeState,
-            &volume.root_subvolume.root_tree,
-            format.ROOT_SUBVOLUME_ID,
-            parent_id,
-            &parent_rec
-        )
-        if p_st ~= format.STATUS_OK then
-            return p_st
-        end
-        if parent_rec.object.kind ~= format.OBJECT_KIND_DIRECTORY then
-            return format.STATUS_INVALID
-        end
-        if (parent_rec.object.flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 then
-            return format.STATUS_ACCESS_DENIED
-        end
-
-        local entry_meta: DecodedEntryMeta
-        local f_st: i32 = find_directory_entry_meta(volume as *const VolumeState, parent_id, name, name_bytes, &entry_meta)
-        if f_st ~= format.STATUS_OK then
-            return f_st
-        end
-
         local child_id: u64 = entry_meta.header.child_object_id
-        if child_id == format.ROOT_DIRECTORY_ID then
-            return format.STATUS_INVALID
-        end
-
-        local child_rec: format.DirectoryRecord
-        local c_st: i32 = read_object_in_tree(
-            volume as *const VolumeState,
-            &volume.root_subvolume.root_tree,
-            format.ROOT_SUBVOLUME_ID,
-            child_id,
-            &child_rec
-        )
-        if c_st ~= format.STATUS_OK then
-            return c_st
-        end
-        if (child_rec.object.flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 then
-            return format.STATUS_ACCESS_DENIED
-        end
-        if child_rec.object.kind == format.OBJECT_KIND_DIRECTORY and child_rec.statistics.direct_child_count > 0 then
-            return format.STATUS_BUSY
-        end
-
         local hooks: storage_io.BlockAllocationHooks
         local ctx: tree.TreeContext
         build_live_object_tree_context(volume, &hooks, &ctx)
@@ -3018,6 +3102,71 @@ bind_object_tree_hooks:
         return propagate_ancestor_statistics(volume, parent_id, &delta, true)
     end
 
+    export function delete_child(
+        volume: *VolumeState,
+        parent_id: u64,
+        name: *const u8,
+        name_bytes: u64
+    ): i32
+        local chk: i32 = check_writable(volume as *const VolumeState)
+        if chk ~= format.STATUS_OK then
+            return chk
+        end
+        local name_chk: i32 = validate_entry_name(name, name_bytes)
+        if name_chk ~= format.STATUS_OK then
+            return name_chk
+        end
+
+        local parent_rec: format.DirectoryRecord
+        local p_st: i32 = read_object_in_tree(
+            volume as *const VolumeState,
+            &volume.root_subvolume.root_tree,
+            format.ROOT_SUBVOLUME_ID,
+            parent_id,
+            &parent_rec
+        )
+        if p_st ~= format.STATUS_OK then
+            return p_st
+        end
+        if parent_rec.object.kind ~= format.OBJECT_KIND_DIRECTORY then
+            return format.STATUS_INVALID
+        end
+        if (parent_rec.object.flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 then
+            return format.STATUS_ACCESS_DENIED
+        end
+
+        local entry_meta: DecodedEntryMeta
+        local f_st: i32 = find_directory_entry_meta(volume as *const VolumeState, parent_id, name, name_bytes, &entry_meta)
+        if f_st ~= format.STATUS_OK then
+            return f_st
+        end
+
+        local child_id: u64 = entry_meta.header.child_object_id
+        if child_id == format.ROOT_DIRECTORY_ID then
+            return format.STATUS_INVALID
+        end
+
+        local child_rec: format.DirectoryRecord
+        local c_st: i32 = read_object_in_tree(
+            volume as *const VolumeState,
+            &volume.root_subvolume.root_tree,
+            format.ROOT_SUBVOLUME_ID,
+            child_id,
+            &child_rec
+        )
+        if c_st ~= format.STATUS_OK then
+            return c_st
+        end
+        if (child_rec.object.flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 then
+            return format.STATUS_ACCESS_DENIED
+        end
+        if child_rec.object.kind == format.OBJECT_KIND_DIRECTORY and child_rec.statistics.direct_child_count > 0 then
+            return format.STATUS_BUSY
+        end
+
+        return delete_single_object_and_entry(volume, parent_id, &entry_meta, &child_rec)
+    end
+
     function collect_ancestor_chain(
         volume: *const VolumeState,
         start_dir_id: u64,
@@ -3051,9 +3200,10 @@ bind_object_tree_hooks:
         return format.STATUS_OK
     end
 
-    export function rename_child(
+    export function rename_child_ex(
         volume: *VolumeState,
-        params: *const RenameParams
+        params: *const RenameParams,
+        flags: u32
     ): i32
         local chk: i32 = check_writable(volume as *const VolumeState)
         if chk ~= format.STATUS_OK then
@@ -3061,6 +3211,10 @@ bind_object_tree_hooks:
         end
         if params == nil then
             return format.STATUS_INVALID
+        end
+        local supported_mask: u32 = RENAME_FLAG_REPLACE
+        if (flags & (0xFFFF_FFFF ^ supported_mask)) ~= 0 then
+            return format.STATUS_UNSUPPORTED
         end
         local sn_chk: i32 = validate_entry_name(params.source_name, params.source_name_bytes)
         if sn_chk ~= format.STATUS_OK then
@@ -3140,8 +3294,12 @@ bind_object_tree_hooks:
             return format.STATUS_ACCESS_DENIED
         end
 
-        // Refuse overwriting an existing entry at target.
+        // Check whether an entry already exists at target; allow atomic replace iff RENAME_FLAG_REPLACE is set.
         local dst_exist: DecodedEntryMeta
+        local dst_child_rec: format.DirectoryRecord
+        crypto.zero_bytes(&dst_child_rec as *u8, sizeof(format.DirectoryRecord) as u64)
+        local has_dst_replace: bool = false
+
         local de_st: i32 = find_directory_entry_meta(
             volume as *const VolumeState,
             params.target_directory_id,
@@ -3150,13 +3308,55 @@ bind_object_tree_hooks:
             &dst_exist
         )
         if de_st == format.STATUS_OK then
-            return format.STATUS_EXISTS
+            if (flags & RENAME_FLAG_REPLACE) == 0 then
+                return format.STATUS_EXISTS
+            end
+            local dst_child_id: u64 = dst_exist.header.child_object_id
+            if dst_child_id == child_id then
+                return format.STATUS_OK
+            end
+            if dst_child_id == format.ROOT_DIRECTORY_ID then
+                return format.STATUS_INVALID
+            end
+            local dc_rd: i32 = read_object_in_tree(
+                volume as *const VolumeState,
+                &volume.root_subvolume.root_tree,
+                format.ROOT_SUBVOLUME_ID,
+                dst_child_id,
+                &dst_child_rec
+            )
+            if dc_rd ~= format.STATUS_OK then
+                return dc_rd
+            end
+            if (dst_child_rec.object.flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 then
+                return format.STATUS_ACCESS_DENIED
+            end
+            // Reject file-over-dir or dir-over-file mismatch.
+            if dst_child_rec.object.kind ~= child_rec.object.kind then
+                return format.STATUS_INVALID
+            end
+            // Reject replacing a non-empty directory.
+            if dst_child_rec.object.kind == format.OBJECT_KIND_DIRECTORY and dst_child_rec.statistics.direct_child_count > 0 then
+                return format.STATUS_BUSY
+            end
+            has_dst_replace = true
         elseif de_st ~= format.STATUS_NOT_FOUND then
             return de_st
         end
 
-        // Same-directory rename: only swap directory entry and timestamps!
+        // Same-directory rename: optionally retire existing target, then swap directory entry and timestamps!
         if params.source_directory_id == params.target_directory_id then
+            if has_dst_replace then
+                local rep_del_st: i32 = delete_single_object_and_entry(
+                    volume,
+                    params.target_directory_id,
+                    &dst_exist,
+                    &dst_child_rec
+                )
+                if rep_del_st ~= format.STATUS_OK then
+                    return rep_del_st
+                end
+            end
             local ins_st: i32 = insert_directory_entry(
                 volume,
                 params.target_directory_id,
@@ -3248,18 +3448,49 @@ bind_object_tree_hooks:
             move_physical = child_rec.statistics.physical_bytes
         end
 
-        // Check subtree quotas on target ancestors strictly below LCA.
+        // Compute net quota addition on target ancestors strictly below LCA (accounting for replaced target).
+        local net_logical_add: u64 = move_logical
+        local net_physical_add: u64 = move_physical
+        if has_dst_replace and dst_child_rec.object.kind == format.OBJECT_KIND_FILE then
+            if net_logical_add > dst_child_rec.object.size_bytes then
+                net_logical_add -= dst_child_rec.object.size_bytes
+            else
+                net_logical_add = 0
+            end
+            if net_physical_add > dst_child_rec.object.allocated_bytes then
+                net_physical_add -= dst_child_rec.object.allocated_bytes
+            else
+                net_physical_add = 0
+            end
+        end
+
+        // Check subtree quotas on target ancestors strictly below LCA before any mutation!
         local q_st: i32 = check_ancestors_quota(
             volume as *const VolumeState,
             params.target_directory_id,
             lca_id,
-            move_logical,
-            move_physical
+            net_logical_add,
+            net_physical_add
         )
         if q_st ~= format.STATUS_OK then
             id_list_free(volume.backend, &src_chain)
             id_list_free(volume.backend, &dst_chain)
             return q_st
+        end
+
+        // Retire replaced destination object and entry after all preconditions succeeded.
+        if has_dst_replace then
+            local rep_del_st: i32 = delete_single_object_and_entry(
+                volume,
+                params.target_directory_id,
+                &dst_exist,
+                &dst_child_rec
+            )
+            if rep_del_st ~= format.STATUS_OK then
+                id_list_free(volume.backend, &src_chain)
+                id_list_free(volume.backend, &dst_chain)
+                return rep_del_st
+            end
         end
 
         // Perform the atomic entry & parent pointer move.
@@ -3401,6 +3632,13 @@ bind_object_tree_hooks:
         id_list_free(volume.backend, &src_chain)
         id_list_free(volume.backend, &dst_chain)
         return op_st
+    end
+
+    export function rename_child(
+        volume: *VolumeState,
+        params: *const RenameParams
+    ): i32
+        return rename_child_ex(volume, params, 0)
     end
 
     // ========================================================================
@@ -4522,6 +4760,988 @@ bind_object_tree_hooks:
         return format.STATUS_OK
     end
 
+    export function list_snapshots(
+        volume: *VolumeState,
+        out_entries: *SnapshotInfo,
+        max_entries: u64,
+        out_count: *u64
+    ): i32
+        local chk: i32 = check_mounted(volume as *const VolumeState)
+        if chk ~= format.STATUS_OK then
+            return chk
+        end
+        if out_count ~= nil then
+            out_count.* = 0
+        end
+
+        local sv_ctx: tree.TreeContext
+        build_read_tree_context(volume as *const VolumeState, format.TREE_ID_SUBVOLUMES, &sv_ctx)
+
+        local count: u64 = 0
+        local scan_id: u64 = format.ROOT_SUBVOLUME_ID + 1
+        while true do
+            local sk: format.TreeKey
+            make_key(scan_id, format.RECORD_SUBVOLUME, 0, 0, &sk)
+            local cand: format.SubvolumeRecord
+            local res: tree.LookupResult
+            crypto.zero_bytes(&res as *u8, sizeof(tree.LookupResult) as u64)
+            res.value_buffer = &cand as *u8
+            res.value_capacity = sizeof(format.SubvolumeRecord) as u64
+
+            local ls: i32 = tree.find_lower_bound(&sv_ctx, &volume.superblock.subvolume_tree, &sk, &res)
+            if ls == format.STATUS_NOT_FOUND then
+                break
+            elseif ls ~= format.STATUS_OK then
+                return ls
+            end
+            if res.found_key.record_kind ~= format.RECORD_SUBVOLUME then
+                break
+            end
+
+            if (cand.flags & format.SUBVOLUME_FLAG_SNAPSHOT) ~= 0 then
+                if out_entries ~= nil and count < max_entries then
+                    out_entries[count].snapshot_id = cand.subvolume_id
+                    out_entries[count].parent_snapshot_id = cand.parent_snapshot_id
+                    out_entries[count].snapshot_generation = cand.snapshot_generation
+                    out_entries[count].previous_snapshot_generation = cand.previous_snapshot_generation
+                    out_entries[count].used_bytes = cand.used_bytes
+                    out_entries[count].flags = cand.flags
+                    out_entries[count].reserved = 0
+                end
+                count += 1
+            end
+
+            if res.found_key.primary_key == 0xFFFF_FFFF_FFFF_FFFF then
+                break
+            end
+            scan_id = res.found_key.primary_key + 1
+        end
+
+        if out_count ~= nil then
+            out_count.* = count
+        end
+        if out_entries ~= nil and count > max_entries then
+            return format.STATUS_OUT_OF_RANGE
+        end
+        return format.STATUS_OK
+    end
+
+    // Iteratively collects every object ID in a live subtree rooted at target_id (BFS),
+    // rejecting with STATUS_ACCESS_DENIED if ANY object in the subtree has OBJECT_FLAG_IMMUTABLE.
+    function collect_and_check_live_subtree_mutable(
+        volume: *const VolumeState,
+        target_id: u64,
+        out_bfs: *ObjectIdList
+    ): i32
+        local push_st: i32 = id_list_push(volume.backend, out_bfs, target_id)
+        if push_st ~= format.STATUS_OK then
+            return push_st
+        end
+
+        local page_bytes: u64 = volume.superblock.metadata_page_bytes as u64
+        local val_buf: *u8 = storage_io.allocate_memory(volume.backend, page_bytes)
+        if val_buf == nil then
+            return format.STATUS_NO_MEMORY
+        end
+
+        local ctx: tree.TreeContext
+        build_read_tree_context(volume, format.ROOT_SUBVOLUME_ID, &ctx)
+
+        local cursor: u64 = 0
+        local status: i32 = format.STATUS_OK
+        while cursor < out_bfs.count do
+            local cur_id: u64 = out_bfs.ids[cursor]
+            cursor += 1
+
+            local cur_rec: format.DirectoryRecord
+            status = read_object_in_tree(volume, &volume.root_subvolume.root_tree, format.ROOT_SUBVOLUME_ID, cur_id, &cur_rec)
+            if status ~= format.STATUS_OK then
+                break
+            end
+            if (cur_rec.object.flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 then
+                status = format.STATUS_ACCESS_DENIED
+                break
+            end
+
+            if cur_rec.object.kind == format.OBJECT_KIND_DIRECTORY then
+                local search_key: format.TreeKey
+                make_key(cur_id, format.RECORD_DIRECTORY_ENTRY, 0, 0, &search_key)
+                while true do
+                    local res: tree.LookupResult
+                    crypto.zero_bytes(&res as *u8, sizeof(tree.LookupResult) as u64)
+                    res.value_buffer = val_buf
+                    res.value_capacity = page_bytes
+
+                    local f_st: i32 = tree.find_lower_bound(&ctx, &volume.root_subvolume.root_tree, &search_key, &res)
+                    if f_st == format.STATUS_NOT_FOUND then
+                        break
+                    elseif f_st ~= format.STATUS_OK then
+                        status = f_st
+                        break
+                    end
+                    if res.found_key.primary_key ~= cur_id or res.found_key.record_kind ~= format.RECORD_DIRECTORY_ENTRY then
+                        break
+                    end
+                    if res.value_bytes < (sizeof(format.DirectoryEntryRecord) as u64) then
+                        status = format.STATUS_CORRUPT
+                        break
+                    end
+                    local hdr: *const format.DirectoryEntryRecord = val_buf as *const format.DirectoryEntryRecord
+                    status = id_list_push(volume.backend, out_bfs, hdr.child_object_id)
+                    if status ~= format.STATUS_OK then
+                        break
+                    end
+
+                    if res.found_key.collision_sequence < 0xFFFF_FFFF then
+                        search_key.secondary_key = res.found_key.secondary_key
+                        search_key.collision_sequence = res.found_key.collision_sequence + 1
+                    elseif res.found_key.secondary_key < 0xFFFF_FFFF_FFFF_FFFF then
+                        search_key.secondary_key = res.found_key.secondary_key + 1
+                        search_key.collision_sequence = 0
+                    else
+                        break
+                    end
+                end
+                if status ~= format.STATUS_OK then
+                    break
+                end
+            end
+        end
+
+        storage_io.free_memory(volume.backend, val_buf, page_bytes)
+        return status
+    end
+
+    // Deletes an entire validated live subtree iteratively, retiring all extents via deadlist/deferred-free,
+    // removing the parent directory entry, and propagating exact ancestor DirectoryStatistics.
+    function delete_live_subtree_internal(
+        volume: *VolumeState,
+        parent_id: u64,
+        entry_meta: *const DecodedEntryMeta,
+        target_rec: *const format.DirectoryRecord,
+        bfs_ids: *const ObjectIdList
+    ): i32
+        local page_bytes: u64 = volume.superblock.metadata_page_bytes as u64
+        local val_buf: *u8 = storage_io.allocate_memory(volume.backend, page_bytes)
+        if val_buf == nil then
+            return format.STATUS_NO_MEMORY
+        end
+
+        local hooks: storage_io.BlockAllocationHooks
+        local ctx: tree.TreeContext
+        build_live_object_tree_context(volume, &hooks, &ctx)
+
+        local status: i32 = format.STATUS_OK
+        local idx: u64 = bfs_ids.count
+        while idx > 0 and status == format.STATUS_OK do
+            idx -= 1
+            local oid: u64 = bfs_ids.ids[idx]
+            local orec: format.DirectoryRecord
+            status = read_object_in_tree(volume as *const VolumeState, &volume.root_subvolume.root_tree, format.ROOT_SUBVOLUME_ID, oid, &orec)
+            if status ~= format.STATUS_OK then
+                break
+            end
+
+            if orec.object.kind == format.OBJECT_KIND_FILE then
+                if (orec.object.flags & format.OBJECT_FLAG_INLINE_DATA) ~= 0 then
+                    if orec.object.size_bytes > 0 then
+                        local in_key: format.TreeKey
+                        make_key(oid, format.RECORD_INLINE_DATA, 0, 0, &in_key)
+                        local di_st: i32 = tree.delete_record(&ctx, &volume.root_subvolume.root_tree, &in_key)
+                        if di_st ~= format.STATUS_OK and di_st ~= format.STATUS_NOT_FOUND then
+                            status = di_st
+                            break
+                        end
+                    end
+                else
+                    local ext_search: format.TreeKey
+                    make_key(oid, format.RECORD_EXTENT, 0, 0, &ext_search)
+                    while true do
+                        local ext_rec: format.ExtentRecord
+                        local res: tree.LookupResult
+                        crypto.zero_bytes(&res as *u8, sizeof(tree.LookupResult) as u64)
+                        res.value_buffer = &ext_rec as *u8
+                        res.value_capacity = sizeof(format.ExtentRecord) as u64
+                        local ef_st: i32 = tree.find_lower_bound(&ctx, &volume.root_subvolume.root_tree, &ext_search, &res)
+                        if ef_st == format.STATUS_NOT_FOUND then
+                            break
+                        elseif ef_st == format.STATUS_OUT_OF_RANGE then
+                            if res.found_key.primary_key ~= oid or res.found_key.record_kind ~= format.RECORD_EXTENT then
+                                break
+                            end
+                            status = ef_st
+                            break
+                        elseif ef_st ~= format.STATUS_OK then
+                            status = ef_st
+                            break
+                        end
+                        if res.found_key.primary_key ~= oid or res.found_key.record_kind ~= format.RECORD_EXTENT then
+                            break
+                        end
+                        local de_st: i32 = tree.delete_record(&ctx, &volume.root_subvolume.root_tree, &res.found_key)
+                        if de_st ~= format.STATUS_OK then
+                            status = de_st
+                            break
+                        end
+                        local ret_st: i32 = retire_live_extent_ref(volume, &ext_rec.pointer, ext_rec.reference_generation)
+                        if ret_st ~= format.STATUS_OK then
+                            status = ret_st
+                            break
+                        end
+                    end
+                end
+            else
+                // Delete every RECORD_DIRECTORY_ENTRY inside this directory and retire external name extents.
+                local ent_search: format.TreeKey
+                make_key(oid, format.RECORD_DIRECTORY_ENTRY, 0, 0, &ent_search)
+                while true do
+                    local res: tree.LookupResult
+                    crypto.zero_bytes(&res as *u8, sizeof(tree.LookupResult) as u64)
+                    res.value_buffer = val_buf
+                    res.value_capacity = page_bytes
+                    local ef_st: i32 = tree.find_lower_bound(&ctx, &volume.root_subvolume.root_tree, &ent_search, &res)
+                    if ef_st == format.STATUS_NOT_FOUND then
+                        break
+                    elseif ef_st ~= format.STATUS_OK then
+                        status = ef_st
+                        break
+                    end
+                    if res.found_key.primary_key ~= oid or res.found_key.record_kind ~= format.RECORD_DIRECTORY_ENTRY then
+                        break
+                    end
+                    if res.value_bytes >= (sizeof(format.DirectoryEntryRecord) as u64) then
+                        local de: *const format.DirectoryEntryRecord = val_buf as *const format.DirectoryEntryRecord
+                        if (de.flags & format.ENTRY_FLAG_EXTERNAL_NAME) ~= 0
+                            and res.value_bytes >= (sizeof(format.DirectoryEntryRecord) as u64) + (sizeof(format.BlockPointer) as u64)
+                        then
+                            local ep: *const format.BlockPointer = ((val_buf as usize) + (sizeof(format.DirectoryEntryRecord) as usize)) as *const format.BlockPointer
+                            local rn_st: i32 = retire_live_extent_ref(volume, ep, ep.birth_generation)
+                            if rn_st ~= format.STATUS_OK then
+                                status = rn_st
+                                break
+                            end
+                        end
+                    end
+                    local del_st: i32 = tree.delete_record(&ctx, &volume.root_subvolume.root_tree, &res.found_key)
+                    if del_st ~= format.STATUS_OK then
+                        status = del_st
+                        break
+                    end
+                end
+            end
+
+            if status ~= format.STATUS_OK then
+                break
+            end
+
+            status = delete_all_object_attributes(volume, oid)
+            if status ~= format.STATUS_OK then
+                break
+            end
+
+            local obj_key: format.TreeKey
+            make_key(oid, format.RECORD_OBJECT, 0, 0, &obj_key)
+            status = tree.delete_record(&ctx, &volume.root_subvolume.root_tree, &obj_key)
+            if status ~= format.STATUS_OK then
+                break
+            end
+        end
+
+        storage_io.free_memory(volume.backend, val_buf, page_bytes)
+        if status ~= format.STATUS_OK then
+            return status
+        end
+
+        // Remove the top-level directory entry from parent_id.
+        local dent_st: i32 = tree.delete_record(&ctx, &volume.root_subvolume.root_tree, &entry_meta.key)
+        if dent_st ~= format.STATUS_OK then
+            return dent_st
+        end
+        if entry_meta.has_external ~= 0 then
+            local rn_st: i32 = retire_live_extent_ref(volume, &entry_meta.external_pointer, entry_meta.external_pointer.birth_generation)
+            if rn_st ~= format.STATUS_OK then
+                return rn_st
+            end
+        end
+
+        local now_ns: i64 = volume_now_ns(volume)
+        local delta: StatisticsDelta
+        crypto.zero_bytes(&delta as *u8, sizeof(StatisticsDelta) as u64)
+        delta.direct_delta = -1
+        if target_rec.object.kind == format.OBJECT_KIND_FILE then
+            delta.files_delta = -1
+            delta.logical_delta = 0 - (target_rec.object.size_bytes as i64)
+            delta.physical_delta = 0 - (target_rec.object.allocated_bytes as i64)
+        else
+            delta.files_delta = 0 - (target_rec.statistics.descendant_files as i64)
+            delta.dirs_delta = 0 - ((1 + target_rec.statistics.descendant_directories) as i64)
+            delta.logical_delta = 0 - (target_rec.statistics.logical_bytes as i64)
+            delta.physical_delta = 0 - (target_rec.statistics.physical_bytes as i64)
+        end
+        delta.timestamp = now_ns
+        volume.dirty = 1
+
+        return propagate_ancestor_statistics(volume, parent_id, &delta, true)
+    end
+
+    // Copies all extended attributes of snap_object_id from snap_root_tree onto live_object_id.
+    function clone_object_attributes_from_tree(
+        volume: *VolumeState,
+        snap_root_tree: *const format.BlockPointer,
+        snap_object_id: u64,
+        live_object_id: u64
+    ): i32
+        local page_bytes: u64 = volume.superblock.metadata_page_bytes as u64
+        local raw_buf: *u8 = storage_io.allocate_memory(volume.backend, page_bytes)
+        if raw_buf == nil then
+            return format.STATUS_NO_MEMORY
+        end
+
+        local snap_ctx: tree.TreeContext
+        build_read_tree_context(volume as *const VolumeState, format.ROOT_SUBVOLUME_ID, &snap_ctx)
+
+        local search_key: format.TreeKey
+        make_key(snap_object_id, format.RECORD_ATTRIBUTE, 0, 0, &search_key)
+        local status: i32 = format.STATUS_OK
+
+        while true do
+            local res: tree.LookupResult
+            crypto.zero_bytes(&res as *u8, sizeof(tree.LookupResult) as u64)
+            res.value_buffer = raw_buf
+            res.value_capacity = page_bytes
+
+            local find_st: i32 = tree.find_lower_bound(&snap_ctx, snap_root_tree, &search_key, &res)
+            if find_st == format.STATUS_NOT_FOUND then
+                break
+            elseif find_st ~= format.STATUS_OK then
+                status = find_st
+                break
+            end
+            if res.found_key.primary_key ~= snap_object_id or res.found_key.record_kind ~= format.RECORD_ATTRIBUTE then
+                break
+            end
+
+            local meta: DecodedAttributeMeta
+            status = decode_attribute_meta(raw_buf as *const u8, res.value_bytes, &res.found_key, &meta)
+            if status ~= format.STATUS_OK then
+                break
+            end
+
+            local ext_name: *u8 = nil
+            local ext_val: *u8 = nil
+            local name_ptr: *const u8 = nil
+            local val_ptr: *const u8 = nil
+
+            if (meta.header.flags & format.ATTRIBUTE_FLAG_EXTERNAL_NAME) ~= 0 then
+                status = read_and_verify_extent_alloc(volume as *const VolumeState, &meta.name_pointer, &ext_name)
+                if status ~= format.STATUS_OK then
+                    break
+                end
+                name_ptr = ext_name as *const u8
+            else
+                name_ptr = ((raw_buf as usize) + (meta.inline_name_offset as usize)) as *const u8
+            end
+
+            if (meta.header.flags & format.ATTRIBUTE_FLAG_EXTERNAL_VALUE) ~= 0 then
+                status = read_and_verify_extent_alloc(volume as *const VolumeState, &meta.value_pointer, &ext_val)
+                if status ~= format.STATUS_OK then
+                    if ext_name ~= nil then
+                        storage_io.free_memory(volume.backend, ext_name, meta.name_pointer.logical_bytes)
+                    end
+                    break
+                end
+                val_ptr = ext_val as *const u8
+            elseif meta.header.value_bytes > 0 then
+                val_ptr = ((raw_buf as usize) + (meta.inline_value_offset as usize)) as *const u8
+            end
+
+            local attr_req: AttributeParams
+            crypto.zero_bytes(&attr_req as *u8, sizeof(AttributeParams) as u64)
+            attr_req.name = name_ptr
+            attr_req.name_bytes = meta.header.name_bytes
+            attr_req.value = val_ptr
+            attr_req.value_bytes = meta.header.value_bytes
+
+            status = set_attribute(volume, live_object_id, &attr_req)
+            if ext_name ~= nil then
+                storage_io.free_memory(volume.backend, ext_name, meta.name_pointer.logical_bytes)
+            end
+            if ext_val ~= nil then
+                storage_io.free_memory(volume.backend, ext_val, meta.value_pointer.logical_bytes)
+            end
+            if status ~= format.STATUS_OK then
+                break
+            end
+
+            if res.found_key.collision_sequence < 0xFFFF_FFFF then
+                search_key.secondary_key = res.found_key.secondary_key
+                search_key.collision_sequence = res.found_key.collision_sequence + 1
+            elseif res.found_key.secondary_key < 0xFFFF_FFFF_FFFF_FFFF then
+                search_key.secondary_key = res.found_key.secondary_key + 1
+                search_key.collision_sequence = 0
+            else
+                break
+            end
+        end
+
+        storage_io.free_memory(volume.backend, raw_buf, page_bytes)
+        return status
+    end
+
+    // Iteratively CoW-clones a subtree rooted at args.snap_target_id from args.snap_root_tree into args.live_parent_id
+    // under args.leaf_name, using SharedReferenceTree for O(1) extent sharing and allocating fresh object IDs.
+    function clone_snapshot_subtree_into_live(
+        volume: *VolumeState,
+        args: *const SubtreeCloneArgs
+    ): i32
+        local snap_root_tree: *const format.BlockPointer = args.snap_root_tree
+        local snap_target_id: u64 = args.snap_target_id
+        local snap_target_rec: *const format.DirectoryRecord = args.snap_target_rec
+        local live_parent_id: u64 = args.live_parent_id
+        local leaf_name: *const u8 = args.leaf_name
+        local leaf_name_bytes: u64 = args.leaf_name_bytes
+
+        local page_bytes: u64 = volume.superblock.metadata_page_bytes as u64
+        local val_buf: *u8 = storage_io.allocate_memory(volume.backend, page_bytes)
+        if val_buf == nil then
+            return format.STATUS_NO_MEMORY
+        end
+
+        local work: CloneWorkList
+        clone_work_init(&work)
+
+        local new_root_id: u64 = volume.root_subvolume.next_object_id
+        volume.root_subvolume.next_object_id += 1
+
+        local status: i32 = clone_work_push(volume.backend, &work, snap_target_id, new_root_id, live_parent_id)
+        if status == format.STATUS_OK then
+            status = insert_directory_entry(
+                volume,
+                live_parent_id,
+                leaf_name,
+                leaf_name_bytes,
+                new_root_id,
+                snap_target_rec.object.kind
+            )
+        end
+
+        local snap_ctx: tree.TreeContext
+        build_read_tree_context(volume as *const VolumeState, format.ROOT_SUBVOLUME_ID, &snap_ctx)
+
+        local live_hooks: storage_io.BlockAllocationHooks
+        local live_ctx: tree.TreeContext
+        build_live_object_tree_context(volume, &live_hooks, &live_ctx)
+
+        local block_bytes: u32 = volume.superblock.block_bytes
+        local work_gen: u64 = working_generation(volume as *const VolumeState)
+
+        local w_idx: u64 = 0
+        while status == format.STATUS_OK and w_idx < work.count do
+            local snap_oid: u64 = work.items[w_idx].snap_object_id
+            local live_oid: u64 = work.items[w_idx].live_object_id
+            local live_pid: u64 = work.items[w_idx].live_parent_id
+            w_idx += 1
+
+            local snap_rec: format.DirectoryRecord
+            status = read_object_in_tree(volume as *const VolumeState, snap_root_tree, format.ROOT_SUBVOLUME_ID, snap_oid, &snap_rec)
+            if status ~= format.STATUS_OK then
+                break
+            end
+
+            local orig_flags: u16 = snap_rec.object.flags
+            local live_rec: format.DirectoryRecord
+            crypto.copy_bytes(&live_rec as *u8, &snap_rec as *const u8, sizeof(format.DirectoryRecord) as u64)
+            live_rec.object.parent_object_id = live_pid
+            live_rec.object.created_generation = work_gen
+            live_rec.object.modified_generation = work_gen
+            live_rec.object.content_version = 1
+            live_rec.object.attribute_count = 0
+            // Clear IMMUTABLE temporarily so attributes can be cloned cleanly, then restore below.
+            live_rec.object.flags = orig_flags & (0xFFFF ^ format.OBJECT_FLAG_IMMUTABLE)
+
+            status = write_live_object(volume, live_oid, &live_rec)
+            if status ~= format.STATUS_OK then
+                break
+            end
+
+            if snap_rec.object.attribute_count > 0 then
+                status = clone_object_attributes_from_tree(volume, snap_root_tree, snap_oid, live_oid)
+                if status ~= format.STATUS_OK then
+                    break
+                end
+            end
+
+            if snap_rec.object.kind == format.OBJECT_KIND_FILE then
+                if (orig_flags & format.OBJECT_FLAG_INLINE_DATA) ~= 0 then
+                    if snap_rec.object.size_bytes > 0 then
+                        local in_sz: u64 = snap_rec.object.size_bytes
+                        local in_buf: *u8 = storage_io.allocate_memory(volume.backend, in_sz)
+                        if in_buf == nil then
+                            status = format.STATUS_NO_MEMORY
+                            break
+                        end
+                        local in_key: format.TreeKey
+                        make_key(snap_oid, format.RECORD_INLINE_DATA, 0, 0, &in_key)
+                        local got_bytes: u64 = 0
+                        local f_st: i32 = tree.find_exact(&snap_ctx, snap_root_tree, &in_key, in_buf, in_sz, &got_bytes)
+                        if f_st ~= format.STATUS_OK or got_bytes ~= in_sz then
+                            storage_io.free_memory(volume.backend, in_buf, in_sz)
+                            status = format.STATUS_CORRUPT
+                            break
+                        end
+                        local dst_in_key: format.TreeKey
+                        make_key(live_oid, format.RECORD_INLINE_DATA, 0, 0, &dst_in_key)
+                        status = tree.put_record(&live_ctx, &volume.root_subvolume.root_tree, &dst_in_key, in_buf as *const u8, in_sz)
+                        storage_io.free_memory(volume.backend, in_buf, in_sz)
+                        if status ~= format.STATUS_OK then
+                            break
+                        end
+                    end
+                else
+                    // O(1) extent cloning with SharedReferenceTree accounting!
+                    local scan_off: u64 = 0
+                    while true do
+                        local ext_key: format.TreeKey
+                        make_key(snap_oid, format.RECORD_EXTENT, scan_off, 0, &ext_key)
+                        local ext: format.ExtentRecord
+                        local res: tree.LookupResult
+                        crypto.zero_bytes(&res as *u8, sizeof(tree.LookupResult) as u64)
+                        res.value_buffer = &ext as *u8
+                        res.value_capacity = sizeof(format.ExtentRecord) as u64
+
+                        local f_st: i32 = tree.find_lower_bound(&snap_ctx, snap_root_tree, &ext_key, &res)
+                        if f_st == format.STATUS_NOT_FOUND then
+                            break
+                        elseif f_st == format.STATUS_OUT_OF_RANGE then
+                            if res.found_key.primary_key ~= snap_oid or res.found_key.record_kind ~= format.RECORD_EXTENT then
+                                break
+                            end
+                            status = f_st
+                            break
+                        elseif f_st ~= format.STATUS_OK then
+                            status = f_st
+                            break
+                        end
+                        if res.found_key.primary_key ~= snap_oid or res.found_key.record_kind ~= format.RECORD_EXTENT then
+                            break
+                        end
+                        if res.value_bytes ~= (sizeof(format.ExtentRecord) as u64) then
+                            status = format.STATUS_CORRUPT
+                            break
+                        end
+
+                        local ext_blocks: u64 = format.bytes_to_blocks(ext.pointer.stored_bytes, block_bytes)
+                        status = allocator.increment_shared_reference(&volume.allocator, ext.pointer.block_address, ext_blocks, 2)
+                        if status ~= format.STATUS_OK then
+                            break
+                        end
+
+                        local cloned_ext: format.ExtentRecord
+                        crypto.copy_bytes(&cloned_ext as *u8, &ext as *const u8, sizeof(format.ExtentRecord) as u64)
+                        cloned_ext.pointer.flags = cloned_ext.pointer.flags | format.POINTER_FLAG_SHARED
+                        cloned_ext.reference_generation = work_gen
+
+                        local dst_ext_key: format.TreeKey
+                        make_key(live_oid, format.RECORD_EXTENT, res.found_key.secondary_key, 0, &dst_ext_key)
+                        status = tree.put_record(&live_ctx, &volume.root_subvolume.root_tree, &dst_ext_key, &cloned_ext as *const u8, sizeof(format.ExtentRecord) as u64)
+                        if status ~= format.STATUS_OK then
+                            break
+                        end
+
+                        local ext_start: u64 = res.found_key.secondary_key
+                        local ext_end: u64 = ext_start + ext.slice_length_bytes
+                        if ext_end > scan_off then
+                            scan_off = ext_end
+                        elseif ext_start < 0xFFFF_FFFF_FFFF_FFFF then
+                            scan_off = ext_start + 1
+                        else
+                            break
+                        end
+                    end
+                    if status ~= format.STATUS_OK then
+                        break
+                    end
+                end
+            else
+                // Clone all directory entries inside snap_oid and enqueue child objects.
+                local ent_search: format.TreeKey
+                make_key(snap_oid, format.RECORD_DIRECTORY_ENTRY, 0, 0, &ent_search)
+                while true do
+                    local res: tree.LookupResult
+                    crypto.zero_bytes(&res as *u8, sizeof(tree.LookupResult) as u64)
+                    res.value_buffer = val_buf
+                    res.value_capacity = page_bytes
+
+                    local f_st: i32 = tree.find_lower_bound(&snap_ctx, snap_root_tree, &ent_search, &res)
+                    if f_st == format.STATUS_NOT_FOUND then
+                        break
+                    elseif f_st ~= format.STATUS_OK then
+                        status = f_st
+                        break
+                    end
+                    if res.found_key.primary_key ~= snap_oid or res.found_key.record_kind ~= format.RECORD_DIRECTORY_ENTRY then
+                        break
+                    end
+
+                    local hdr: format.DirectoryEntryRecord
+                    local ext_ptr: format.BlockPointer
+                    local decoded_name: *u8 = nil
+                    status = decode_entry_name_alloc(
+                        volume as *const VolumeState,
+                        val_buf as *const u8,
+                        res.value_bytes,
+                        &hdr,
+                        &ext_ptr,
+                        &decoded_name
+                    )
+                    if status ~= format.STATUS_OK then
+                        break
+                    end
+
+                    local child_live_id: u64 = volume.root_subvolume.next_object_id
+                    volume.root_subvolume.next_object_id += 1
+
+                    status = insert_directory_entry(
+                        volume,
+                        live_oid,
+                        decoded_name as *const u8,
+                        hdr.name_bytes,
+                        child_live_id,
+                        hdr.child_kind
+                    )
+                    storage_io.free_memory(volume.backend, decoded_name, hdr.name_bytes)
+                    if status ~= format.STATUS_OK then
+                        break
+                    end
+
+                    status = clone_work_push(volume.backend, &work, hdr.child_object_id, child_live_id, live_oid)
+                    if status ~= format.STATUS_OK then
+                        break
+                    end
+
+                    if res.found_key.collision_sequence < 0xFFFF_FFFF then
+                        ent_search.secondary_key = res.found_key.secondary_key
+                        ent_search.collision_sequence = res.found_key.collision_sequence + 1
+                    elseif res.found_key.secondary_key < 0xFFFF_FFFF_FFFF_FFFF then
+                        ent_search.secondary_key = res.found_key.secondary_key + 1
+                        ent_search.collision_sequence = 0
+                    else
+                        break
+                    end
+                end
+                if status ~= format.STATUS_OK then
+                    break
+                end
+            end
+
+            // Restore OBJECT_FLAG_IMMUTABLE if it was set on the snapshotted object.
+            if (orig_flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 then
+                status = set_object_flags(volume, live_oid, orig_flags)
+                if status ~= format.STATUS_OK then
+                    break
+                end
+            end
+        end
+
+        clone_work_free(volume.backend, &work)
+        storage_io.free_memory(volume.backend, val_buf, page_bytes)
+        if status ~= format.STATUS_OK then
+            return status
+        end
+
+        // Propagate positive DirectoryStatistics delta from live_parent_id up to ROOT_DIRECTORY_ID.
+        local now_ns: i64 = volume_now_ns(volume)
+        local snap_latest: i64 = snap_target_rec.object.modified_nanoseconds
+        if snap_target_rec.object.kind == format.OBJECT_KIND_DIRECTORY then
+            if snap_target_rec.statistics.latest_modified_nanoseconds > snap_latest then
+                snap_latest = snap_target_rec.statistics.latest_modified_nanoseconds
+            end
+        end
+        if snap_latest > now_ns then
+            now_ns = snap_latest
+            volume.max_seen_timestamp = now_ns
+        end
+
+        local add_delta: StatisticsDelta
+        crypto.zero_bytes(&add_delta as *u8, sizeof(StatisticsDelta) as u64)
+        add_delta.direct_delta = 1
+        if snap_target_rec.object.kind == format.OBJECT_KIND_FILE then
+            add_delta.files_delta = 1
+            add_delta.logical_delta = snap_target_rec.object.size_bytes as i64
+            add_delta.physical_delta = snap_target_rec.object.allocated_bytes as i64
+        else
+            add_delta.files_delta = snap_target_rec.statistics.descendant_files as i64
+            add_delta.dirs_delta = (1 + snap_target_rec.statistics.descendant_directories) as i64
+            add_delta.logical_delta = snap_target_rec.statistics.logical_bytes as i64
+            add_delta.physical_delta = snap_target_rec.statistics.physical_bytes as i64
+        end
+        add_delta.timestamp = now_ns
+        volume.dirty = 1
+
+        return propagate_ancestor_statistics(volume, live_parent_id, &add_delta, true)
+    end
+
+    // Atomically replaces ONLY the named root-relative subtree (e.g. "System") in live root_subvolume
+    // with the matching subtree from snapshot_id, leaving all sibling subtrees (e.g. /Home) untouched!
+    export function rollback_subtree(
+        volume: *VolumeState,
+        snapshot_id: u64,
+        path: *const u8,
+        path_bytes: u64
+    ): i32
+        local chk: i32 = check_writable(volume as *const VolumeState)
+        if chk ~= format.STATUS_OK then
+            return chk
+        end
+        if snapshot_id == 0 or snapshot_id == format.ROOT_SUBVOLUME_ID then
+            return format.STATUS_INVALID
+        end
+        if path == nil or path_bytes == 0 then
+            return format.STATUS_INVALID
+        end
+        if path[0] == 0x2F then // Reject absolute leading '/'
+            return format.STATUS_ACCESS_DENIED
+        end
+
+        // 1. Load target snapshot SubvolumeRecord.
+        local sv_ctx: tree.TreeContext
+        build_read_tree_context(volume as *const VolumeState, format.TREE_ID_SUBVOLUMES, &sv_ctx)
+        local sv_key: format.TreeKey
+        make_key(snapshot_id, format.RECORD_SUBVOLUME, 0, 0, &sv_key)
+        local snap_rec: format.SubvolumeRecord
+        local sv_bytes: u64 = 0
+        local sv_st: i32 = tree.find_exact(
+            &sv_ctx,
+            &volume.superblock.subvolume_tree,
+            &sv_key,
+            &snap_rec as *u8,
+            sizeof(format.SubvolumeRecord) as u64,
+            &sv_bytes
+        )
+        if sv_st ~= format.STATUS_OK then
+            return sv_st
+        end
+        if sv_bytes ~= (sizeof(format.SubvolumeRecord) as u64) or (snap_rec.flags & format.SUBVOLUME_FLAG_SNAPSHOT) == 0 then
+            return format.STATUS_INVALID
+        end
+
+        // 2. Walk root-relative path components in snapshot AND live parent prefix.
+        local snap_cur_id: u64 = format.ROOT_DIRECTORY_ID
+        local live_parent_id: u64 = format.ROOT_DIRECTORY_ID
+        local leaf_ptr: *const u8 = nil
+        local leaf_len: u64 = 0
+        local comp_count: u64 = 0
+        local cursor: u64 = 0
+
+        while cursor < path_bytes do
+            while cursor < path_bytes and path[cursor] == 0x2F do
+                cursor += 1
+            end
+            if cursor >= path_bytes then
+                break
+            end
+            local start: u64 = cursor
+            while cursor < path_bytes do
+                local b: u8 = path[cursor]
+                if b == 0 then
+                    return format.STATUS_INVALID
+                end
+                if b == 0x2F then
+                    break
+                end
+                cursor += 1
+            end
+            local clen: u64 = cursor - start
+            local cptr: *const u8 = ((path as usize) + (start as usize)) as *const u8
+            if clen == 2 and cptr[0] == 0x2E and cptr[1] == 0x2E then
+                return format.STATUS_ACCESS_DENIED
+            end
+            if clen == 1 and cptr[0] == 0x2E then
+                continue
+            end
+            local vn_st: i32 = validate_entry_name(cptr, clen)
+            if vn_st ~= format.STATUS_OK then
+                return vn_st
+            end
+
+            // If we already had a previous component, advance live_parent_id through it before moving to this leaf.
+            if comp_count > 0 then
+                local live_step_meta: DecodedEntryMeta
+                local ls_st: i32 = find_directory_entry_meta(
+                    volume as *const VolumeState,
+                    live_parent_id,
+                    leaf_ptr,
+                    leaf_len,
+                    &live_step_meta
+                )
+                if ls_st ~= format.STATUS_OK then
+                    return ls_st
+                end
+                if live_step_meta.header.child_kind ~= format.OBJECT_KIND_DIRECTORY then
+                    return format.STATUS_INVALID
+                end
+                live_parent_id = live_step_meta.header.child_object_id
+            end
+
+            local snap_step_meta: DecodedEntryMeta
+            local ss_st: i32 = find_directory_entry_meta_in_tree(
+                volume as *const VolumeState,
+                &snap_rec.root_tree,
+                snap_cur_id,
+                cptr,
+                clen,
+                &snap_step_meta
+            )
+            if ss_st ~= format.STATUS_OK then
+                return ss_st
+            end
+            snap_cur_id = snap_step_meta.header.child_object_id
+            leaf_ptr = cptr
+            leaf_len = clen
+            comp_count += 1
+        end
+
+        if comp_count == 0 or leaf_ptr == nil or leaf_len == 0 then
+            return format.STATUS_INVALID
+        end
+
+        // 3. Read snapshot target object record & live parent directory record.
+        local snap_target_rec: format.DirectoryRecord
+        local st_rd: i32 = read_object_in_tree(
+            volume as *const VolumeState,
+            &snap_rec.root_tree,
+            format.ROOT_SUBVOLUME_ID,
+            snap_cur_id,
+            &snap_target_rec
+        )
+        if st_rd ~= format.STATUS_OK then
+            return st_rd
+        end
+
+        local live_parent_rec: format.DirectoryRecord
+        local lp_rd: i32 = read_object_in_tree(
+            volume as *const VolumeState,
+            &volume.root_subvolume.root_tree,
+            format.ROOT_SUBVOLUME_ID,
+            live_parent_id,
+            &live_parent_rec
+        )
+        if lp_rd ~= format.STATUS_OK then
+            return lp_rd
+        end
+        if live_parent_rec.object.kind ~= format.OBJECT_KIND_DIRECTORY then
+            return format.STATUS_INVALID
+        end
+        if (live_parent_rec.object.flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 then
+            return format.STATUS_ACCESS_DENIED
+        end
+
+        // 4. Inspect existing live subtree at leaf_name (if present): check immutability across ALL descendants!
+        local live_old_meta: DecodedEntryMeta
+        local live_old_rec: format.DirectoryRecord
+        crypto.zero_bytes(&live_old_rec as *u8, sizeof(format.DirectoryRecord) as u64)
+        local has_live_old: bool = false
+        local live_bfs: ObjectIdList
+        id_list_init(&live_bfs)
+
+        local lo_st: i32 = find_directory_entry_meta(
+            volume as *const VolumeState,
+            live_parent_id,
+            leaf_ptr,
+            leaf_len,
+            &live_old_meta
+        )
+        if lo_st == format.STATUS_OK then
+            local live_old_id: u64 = live_old_meta.header.child_object_id
+            if live_old_id == format.ROOT_DIRECTORY_ID then
+                return format.STATUS_INVALID
+            end
+            local lor_st: i32 = read_object_in_tree(
+                volume as *const VolumeState,
+                &volume.root_subvolume.root_tree,
+                format.ROOT_SUBVOLUME_ID,
+                live_old_id,
+                &live_old_rec
+            )
+            if lor_st ~= format.STATUS_OK then
+                return lor_st
+            end
+            local imm_st: i32 = collect_and_check_live_subtree_mutable(volume as *const VolumeState, live_old_id, &live_bfs)
+            if imm_st ~= format.STATUS_OK then
+                id_list_free(volume.backend, &live_bfs)
+                return imm_st
+            end
+            has_live_old = true
+        elseif lo_st ~= format.STATUS_NOT_FOUND then
+            return lo_st
+        end
+
+        // 5. Enforce ancestor subtree quotas before mutating!
+        local snap_logical: u64 = snap_target_rec.object.size_bytes
+        local snap_physical: u64 = snap_target_rec.object.allocated_bytes
+        if snap_target_rec.object.kind == format.OBJECT_KIND_DIRECTORY then
+            snap_logical = snap_target_rec.statistics.logical_bytes
+            snap_physical = snap_target_rec.statistics.physical_bytes
+        end
+        local old_logical: u64 = 0
+        local old_physical: u64 = 0
+        if has_live_old then
+            if live_old_rec.object.kind == format.OBJECT_KIND_DIRECTORY then
+                old_logical = live_old_rec.statistics.logical_bytes
+                old_physical = live_old_rec.statistics.physical_bytes
+            else
+                old_logical = live_old_rec.object.size_bytes
+                old_physical = live_old_rec.object.allocated_bytes
+            end
+        end
+        local net_logical: u64 = 0
+        local net_physical: u64 = 0
+        if snap_logical > old_logical then
+            net_logical = snap_logical - old_logical
+        end
+        if snap_physical > old_physical then
+            net_physical = snap_physical - old_physical
+        end
+        local q_st: i32 = check_ancestors_quota(volume as *const VolumeState, live_parent_id, 0, net_logical, net_physical)
+        if q_st ~= format.STATUS_OK then
+            id_list_free(volume.backend, &live_bfs)
+            return q_st
+        end
+
+        // 6. Execute delete + CoW clone atomically inside an internal transaction so any mid-flight
+        //    allocation/IO failure rolls back cleanly without corrupting live state!
+        local guard_tx: u64 = 0
+        local btx_st: i32 = begin_transaction(volume, &guard_tx)
+        if btx_st ~= format.STATUS_OK then
+            id_list_free(volume.backend, &live_bfs)
+            return btx_st
+        end
+
+        local op_st: i32 = format.STATUS_OK
+        if has_live_old then
+            op_st = delete_live_subtree_internal(volume, live_parent_id, &live_old_meta, &live_old_rec, &live_bfs)
+        end
+        id_list_free(volume.backend, &live_bfs)
+
+        if op_st == format.STATUS_OK then
+            local clone_args: SubtreeCloneArgs
+            clone_args.snap_root_tree = &snap_rec.root_tree
+            clone_args.snap_target_rec = &snap_target_rec
+            clone_args.snap_target_id = snap_cur_id
+            clone_args.live_parent_id = live_parent_id
+            clone_args.leaf_name = leaf_ptr
+            clone_args.leaf_name_bytes = leaf_len
+            op_st = clone_snapshot_subtree_into_live(volume, &clone_args)
+        end
+
+        if op_st ~= format.STATUS_OK then
+            abort_transaction(volume, guard_tx)
+            return op_st
+        end
+
+        return commit_transaction(volume, guard_tx)
+    end
+
     export function clone_file_range(
         volume: *VolumeState,
         params: *const CloneParams
@@ -4729,8 +5949,176 @@ bind_object_tree_hooks:
     end
 
     // ========================================================================
-    // Optimistic Per-Object MVCC Transactions (Zero Arbitrary Limits)
+    // Optimistic Per-Object MVCC Transactions + Full CoW Rollback
     // ========================================================================
+
+    function free_rollback_state(volume: *VolumeState, rb: *TransactionRollback)
+        if rb == nil then
+            return
+        end
+        if volume ~= nil and volume.backend ~= nil then
+            if rb.free_extents ~= nil and rb.free_extent_count > 0 then
+                storage_io.free_memory(
+                    volume.backend,
+                    rb.free_extents as *u8,
+                    rb.free_extent_count * (sizeof(allocator.FreeExtent) as u64)
+                )
+            end
+            if rb.pending_frees ~= nil and rb.pending_free_count > 0 then
+                storage_io.free_memory(
+                    volume.backend,
+                    rb.pending_frees as *u8,
+                    rb.pending_free_count * (sizeof(allocator.PendingFreeExtent) as u64)
+                )
+            end
+            if rb.scratch_pages ~= nil and rb.scratch_page_count > 0 then
+                storage_io.free_memory(
+                    volume.backend,
+                    rb.scratch_pages as *u8,
+                    rb.scratch_page_count * 8
+                )
+            end
+            storage_io.free_memory(volume.backend, rb as *u8, sizeof(TransactionRollback) as u64)
+        end
+    end
+
+    function capture_rollback_state(volume: *VolumeState, out_rb: **TransactionRollback): i32
+        out_rb.* = nil
+        local rb_raw: *u8 = storage_io.allocate_memory(volume.backend, sizeof(TransactionRollback) as u64)
+        if rb_raw == nil then
+            return format.STATUS_NO_MEMORY
+        end
+        crypto.zero_bytes(rb_raw, sizeof(TransactionRollback) as u64)
+        local rb: *TransactionRollback = rb_raw as *TransactionRollback
+
+        rb.working_generation = volume.allocator.current_generation
+        crypto.copy_bytes(&rb.root_subvolume as *u8, &volume.root_subvolume as *const u8, sizeof(format.SubvolumeRecord) as u64)
+        copy_pointer(&rb.subvolume_tree, &volume.superblock.subvolume_tree)
+        rb.next_subvolume_id = volume.superblock.next_subvolume_id
+        copy_pointer(&rb.shared_reference_root, &volume.allocator.shared_reference_root)
+        rb.free_blocks = volume.allocator.free_blocks
+        rb.free_trees_dirty = volume.allocator.free_trees_dirty
+        rb.dirty = volume.dirty
+
+        if volume.allocator.free_extent_count > 0 and volume.allocator.free_extents ~= nil then
+            local bytes: u64 = volume.allocator.free_extent_count * (sizeof(allocator.FreeExtent) as u64)
+            local buf: *u8 = storage_io.allocate_memory(volume.backend, bytes)
+            if buf == nil then
+                free_rollback_state(volume, rb)
+                return format.STATUS_NO_MEMORY
+            end
+            crypto.copy_bytes(buf, volume.allocator.free_extents as *const u8, bytes)
+            rb.free_extents = buf as *allocator.FreeExtent
+            rb.free_extent_count = volume.allocator.free_extent_count
+        end
+
+        if volume.allocator.pending_free_count > 0 and volume.allocator.pending_frees ~= nil then
+            local bytes: u64 = volume.allocator.pending_free_count * (sizeof(allocator.PendingFreeExtent) as u64)
+            local buf: *u8 = storage_io.allocate_memory(volume.backend, bytes)
+            if buf == nil then
+                free_rollback_state(volume, rb)
+                return format.STATUS_NO_MEMORY
+            end
+            crypto.copy_bytes(buf, volume.allocator.pending_frees as *const u8, bytes)
+            rb.pending_frees = buf as *allocator.PendingFreeExtent
+            rb.pending_free_count = volume.allocator.pending_free_count
+        end
+
+        if volume.scratch_page_count > 0 and volume.scratch_pages ~= nil then
+            local bytes: u64 = volume.scratch_page_count * 8
+            local buf: *u8 = storage_io.allocate_memory(volume.backend, bytes)
+            if buf == nil then
+                free_rollback_state(volume, rb)
+                return format.STATUS_NO_MEMORY
+            end
+            crypto.copy_bytes(buf, volume.scratch_pages as *const u8, bytes)
+            rb.scratch_pages = buf as *u64
+            rb.scratch_page_count = volume.scratch_page_count
+        end
+
+        out_rb.* = rb
+        return format.STATUS_OK
+    end
+
+    function restore_rollback_state(volume: *VolumeState, rb: *const TransactionRollback): i32
+        if rb == nil or rb.working_generation ~= volume.allocator.current_generation then
+            return format.STATUS_OK
+        end
+
+        // Ensure allocator / scratch backing buffers have capacity before overwriting live state.
+        if rb.free_extent_count > volume.allocator.free_extent_capacity then
+            local elem_sz: u64 = sizeof(allocator.FreeExtent) as u64
+            local raw: *u8 = storage_io.allocate_memory(volume.backend, rb.free_extent_count * elem_sz)
+            if raw == nil then
+                return format.STATUS_NO_MEMORY
+            end
+            if volume.allocator.free_extents ~= nil and volume.allocator.free_extent_capacity > 0 then
+                storage_io.free_memory(volume.backend, volume.allocator.free_extents as *u8, volume.allocator.free_extent_capacity * elem_sz)
+            end
+            volume.allocator.free_extents = raw as *allocator.FreeExtent
+            volume.allocator.free_extent_capacity = rb.free_extent_count
+        end
+        if rb.pending_free_count > volume.allocator.pending_free_capacity then
+            local elem_sz: u64 = sizeof(allocator.PendingFreeExtent) as u64
+            local raw: *u8 = storage_io.allocate_memory(volume.backend, rb.pending_free_count * elem_sz)
+            if raw == nil then
+                return format.STATUS_NO_MEMORY
+            end
+            if volume.allocator.pending_frees ~= nil and volume.allocator.pending_free_capacity > 0 then
+                storage_io.free_memory(volume.backend, volume.allocator.pending_frees as *u8, volume.allocator.pending_free_capacity * elem_sz)
+            end
+            volume.allocator.pending_frees = raw as *allocator.PendingFreeExtent
+            volume.allocator.pending_free_capacity = rb.pending_free_count
+        end
+        if rb.scratch_page_count > volume.scratch_page_capacity then
+            local raw: *u8 = storage_io.allocate_memory(volume.backend, rb.scratch_page_count * 8)
+            if raw == nil then
+                return format.STATUS_NO_MEMORY
+            end
+            if volume.scratch_pages ~= nil and volume.scratch_page_capacity > 0 then
+                storage_io.free_memory(volume.backend, volume.scratch_pages as *u8, volume.scratch_page_capacity * 8)
+            end
+            volume.scratch_pages = raw as *u64
+            volume.scratch_page_capacity = rb.scratch_page_count
+        end
+
+        // Atomically restore CoW roots, SubvolumeRecord, SharedReferenceTree, free extents, pending frees & scratch pages.
+        crypto.copy_bytes(&volume.root_subvolume as *u8, &rb.root_subvolume as *const u8, sizeof(format.SubvolumeRecord) as u64)
+        copy_pointer(&volume.superblock.subvolume_tree, &rb.subvolume_tree)
+        volume.superblock.next_subvolume_id = rb.next_subvolume_id
+        copy_pointer(&volume.allocator.shared_reference_root, &rb.shared_reference_root)
+        volume.allocator.free_blocks = rb.free_blocks
+        volume.allocator.free_trees_dirty = rb.free_trees_dirty
+        volume.dirty = rb.dirty
+
+        if rb.free_extent_count > 0 and rb.free_extents ~= nil then
+            crypto.copy_bytes(
+                volume.allocator.free_extents as *u8,
+                rb.free_extents as *const u8,
+                rb.free_extent_count * (sizeof(allocator.FreeExtent) as u64)
+            )
+        end
+        volume.allocator.free_extent_count = rb.free_extent_count
+
+        if rb.pending_free_count > 0 and rb.pending_frees ~= nil then
+            crypto.copy_bytes(
+                volume.allocator.pending_frees as *u8,
+                rb.pending_frees as *const u8,
+                rb.pending_free_count * (sizeof(allocator.PendingFreeExtent) as u64)
+            )
+        end
+        volume.allocator.pending_free_count = rb.pending_free_count
+
+        if rb.scratch_page_count > 0 and rb.scratch_pages ~= nil then
+            crypto.copy_bytes(
+                volume.scratch_pages as *u8,
+                rb.scratch_pages as *const u8,
+                rb.scratch_page_count * 8
+            )
+        end
+        volume.scratch_page_count = rb.scratch_page_count
+        return format.STATUS_OK
+    end
 
     function find_active_transaction(volume: *VolumeState, transaction_id: u64): *TransactionRecord
         if transaction_id == 0 then
@@ -4748,6 +6136,10 @@ bind_object_tree_hooks:
     end
 
     function release_transaction(volume: *VolumeState, tx: *TransactionRecord)
+        if tx.rollback ~= nil then
+            free_rollback_state(volume, tx.rollback)
+            tx.rollback = nil
+        end
         if tx.touched_objects ~= nil and tx.touched_capacity > 0 then
             storage_io.free_memory(
                 volume.backend,
@@ -4776,6 +6168,13 @@ bind_object_tree_hooks:
             return format.STATUS_INVALID
         end
 
+        // Capture full pre-transaction rollback snapshot before allocating slot.
+        local rb: *TransactionRollback = nil
+        local rb_st: i32 = capture_rollback_state(volume, &rb)
+        if rb_st ~= format.STATUS_OK then
+            return rb_st
+        end
+
         // Reuse an inactive slot if available.
         local chosen: *TransactionRecord = nil
         local idx: u64 = 0
@@ -4796,6 +6195,7 @@ bind_object_tree_hooks:
                 local elem_sz: u64 = sizeof(TransactionRecord) as u64
                 local raw: *u8 = storage_io.allocate_memory(volume.backend, new_cap * elem_sz)
                 if raw == nil then
+                    free_rollback_state(volume, rb)
                     return format.STATUS_NO_MEMORY
                 end
                 if volume.transactions ~= nil and volume.transaction_count > 0 then
@@ -4814,6 +6214,7 @@ bind_object_tree_hooks:
         volume.next_transaction_id += 1
         chosen.transaction_id = tx_id
         chosen.base_generation = volume.superblock.generation
+        chosen.rollback = rb
         chosen.active = 1
         chosen.conflicted = 0
         out_transaction_id.* = tx_id
@@ -4896,36 +6297,42 @@ bind_object_tree_hooks:
         end
 
         // Optimistic per-object MVCC validation against committed generations!
-        if tx.conflicted ~= 0 then
-            release_transaction(volume, tx)
-            return format.STATUS_CONFLICT
+        local is_conflict: bool = tx.conflicted ~= 0
+        if not is_conflict then
+            local committed_gen: u64 = volume.superblock.generation
+            local ti: u64 = 0
+            while ti < tx.touched_count do
+                local entry: *const TouchedObject = &tx.touched_objects[ti]
+                if entry.observed_mod_generation <= committed_gen and entry.observed_mod_generation > tx.base_generation then
+                    is_conflict = true
+                    break
+                end
+                local obj_rec: format.DirectoryRecord
+                local rd_st: i32 = read_object_in_tree(
+                    volume as *const VolumeState,
+                    &volume.root_subvolume.root_tree,
+                    format.ROOT_SUBVOLUME_ID,
+                    entry.object_id,
+                    &obj_rec
+                )
+                if rd_st ~= format.STATUS_OK then
+                    is_conflict = true
+                    break
+                end
+                if obj_rec.object.modified_generation <= committed_gen and obj_rec.object.modified_generation > tx.base_generation then
+                    is_conflict = true
+                    break
+                end
+                ti += 1
+            end
         end
 
-        local committed_gen: u64 = volume.superblock.generation
-        local ti: u64 = 0
-        while ti < tx.touched_count do
-            local entry: *const TouchedObject = &tx.touched_objects[ti]
-            if entry.observed_mod_generation <= committed_gen and entry.observed_mod_generation > tx.base_generation then
-                release_transaction(volume, tx)
-                return format.STATUS_CONFLICT
+        if is_conflict then
+            if tx.rollback ~= nil and tx.rollback.working_generation == volume.allocator.current_generation and volume.dirty ~= 0 then
+                restore_rollback_state(volume, tx.rollback as *const TransactionRollback)
             end
-            local obj_rec: format.DirectoryRecord
-            local rd_st: i32 = read_object_in_tree(
-                volume as *const VolumeState,
-                &volume.root_subvolume.root_tree,
-                format.ROOT_SUBVOLUME_ID,
-                entry.object_id,
-                &obj_rec
-            )
-            if rd_st ~= format.STATUS_OK then
-                release_transaction(volume, tx)
-                return format.STATUS_CONFLICT
-            end
-            if obj_rec.object.modified_generation <= committed_gen and obj_rec.object.modified_generation > tx.base_generation then
-                release_transaction(volume, tx)
-                return format.STATUS_CONFLICT
-            end
-            ti += 1
+            release_transaction(volume, tx)
+            return format.STATUS_CONFLICT
         end
 
         // Mark any OTHER active transaction that touched any overlapping object as conflicted.
@@ -4955,6 +6362,26 @@ bind_object_tree_hooks:
 
         local cp_st: i32 = persist_checkpoint_internal(volume, false)
         release_transaction(volume, tx)
+
+        // Refresh rollback snapshots for remaining active non-conflicted transactions
+        // onto the newly committed generation so their subsequent mutations roll back cleanly!
+        if cp_st == format.STATUS_OK then
+            local ref_idx: u64 = 0
+            while ref_idx < volume.transaction_count do
+                local rem: *TransactionRecord = &volume.transactions[ref_idx]
+                if rem.active ~= 0 and rem.conflicted == 0 then
+                    local fresh_rb: *TransactionRollback = nil
+                    if capture_rollback_state(volume, &fresh_rb) == format.STATUS_OK then
+                        if rem.rollback ~= nil then
+                            free_rollback_state(volume, rem.rollback)
+                        end
+                        rem.rollback = fresh_rb
+                    end
+                end
+                ref_idx += 1
+            end
+        end
+
         return cp_st
     end
 
@@ -4970,8 +6397,38 @@ bind_object_tree_hooks:
         if tx == nil then
             return format.STATUS_NOT_FOUND
         end
+
+        local restore_st: i32 = format.STATUS_OK
+        local did_restore: bool = false
+        if tx.rollback ~= nil and tx.rollback.working_generation == volume.allocator.current_generation then
+            restore_st = restore_rollback_state(volume, tx.rollback as *const TransactionRollback)
+            did_restore = true
+        end
+
         release_transaction(volume, tx)
-        return format.STATUS_OK
+
+        if did_restore and restore_st == format.STATUS_OK then
+            local idx: u64 = 0
+            while idx < volume.transaction_count do
+                local other: *TransactionRecord = &volume.transactions[idx]
+                if other.active ~= 0 then
+                    if other.touched_count > 0 then
+                        other.conflicted = 1
+                    else
+                        local fresh_rb: *TransactionRollback = nil
+                        if capture_rollback_state(volume, &fresh_rb) == format.STATUS_OK then
+                            if other.rollback ~= nil then
+                                free_rollback_state(volume, other.rollback)
+                            end
+                            other.rollback = fresh_rb
+                        end
+                    end
+                end
+                idx += 1
+            end
+        end
+
+        return restore_st
     end
 
     // ========================================================================

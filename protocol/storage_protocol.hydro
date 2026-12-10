@@ -104,6 +104,15 @@ export const OBJECT_INFO_FLAG_HAS_CONTENT_DIGEST: u16 = 1 << 7
 
 export const LIST_ENTRY_FLAG_NAME_TRUNCATED: u16 = 1 << 0
 
+// RenameChildRequest.rename_flags
+export const RENAME_FLAG_REPLACE: u32 = 1 << 0
+
+// OPERATION_SNAPSHOT_CONTROL MessageHeader.auxiliary sub-operations
+export const SNAPSHOT_OP_CREATE: u32           = 1
+export const SNAPSHOT_OP_DELETE: u32           = 2
+export const SNAPSHOT_OP_LIST: u32             = 3
+export const SNAPSHOT_OP_ROLLBACK_SUBTREE: u32 = 4
+
 export const CASE_SENSITIVE: u16              = 0
 export const CASE_INSENSITIVE_PRESERVING: u16 = 1
 export const CASE_INSENSITIVE_UPPER: u16      = 2
@@ -268,6 +277,22 @@ export struct SetObjectInfoRequest
     reserved1:            u32
 end
 const assert(sizeof(SetObjectInfoRequest) == 48)
+
+export struct SnapshotListEntry
+    snapshot_id:        u64
+    generation:         u64
+    parent_snapshot_id: u64
+    used_bytes:         u64
+    flags:              u32
+    name_bytes:         u32
+end
+const assert(sizeof(SnapshotListEntry) == 40)
+
+export struct SnapshotRollbackSubtreeRequest
+    snapshot_id: u64
+    path:        NameSpan
+end
+const assert(sizeof(SnapshotRollbackSubtreeRequest) == 32)
 
 region text
 

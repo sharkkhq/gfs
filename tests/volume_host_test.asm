@@ -157,19 +157,65 @@ region rodata, alloc, align=8
     str_hydro_added:    byte "hydro_added.bin"
     STR_HYDRO_ADDED_LEN = 15
 
-    msg_s1: byte "[GFS VOLUME TEST] 1/6 PASS: 210+ nested objects, 5000B external name, 150-level dir, 1.5MiB multi-extent, 6000B ext attr, LZ4 & export\n"
+    // Suite 7 strings (Wave 2: RENAME_FLAG_REPLACE, real abort_transaction rollback, list_snapshots & rollback_subtree)
+    str_w2_dir_a:       byte "w2_dir_a"
+    STR_W2_DIR_A_LEN = 8
+    str_w2_dir_b:       byte "w2_dir_b"
+    STR_W2_DIR_B_LEN = 8
+    str_w2_src:         byte "src.bin"
+    STR_W2_SRC_LEN = 7
+    str_w2_dst:         byte "dst.bin"
+    STR_W2_DST_LEN = 7
+    str_w2_cross_dst:   byte "cross_dst.bin"
+    STR_W2_CROSS_DST_LEN = 13
+    str_w2_nonempty:    byte "nonempty_dir"
+    STR_W2_NONEMPTY_LEN = 12
+    str_w2_empty_dir:   byte "empty_dir"
+    STR_W2_EMPTY_DIR_LEN = 9
+    str_w2_child:       byte "child.txt"
+    STR_W2_CHILD_LEN = 9
+    str_w2_aborted_dir: byte "tx_aborted_dir"
+    STR_W2_ABORTED_DIR_LEN = 14
+    str_w2_aborted_bin: byte "aborted_payload.bin"
+    STR_W2_ABORTED_BIN_LEN = 19
+    str_w2_aborted_ren: byte "aborted_renamed.bin"
+    STR_W2_ABORTED_REN_LEN = 19
+    str_w2_survived:    byte "after_abort_ok.txt"
+    STR_W2_SURVIVED_LEN = 18
+    str_w2_survived_d:  byte "survived-cleanly"
+    STR_W2_SURVIVED_D_LEN = 16
+    str_w2_system:      byte "System"
+    STR_W2_SYSTEM_LEN = 6
+    str_w2_home:        byte "Home"
+    STR_W2_HOME_LEN = 4
+    str_w2_app_exe:     byte "app.exe"
+    STR_W2_APP_EXE_LEN = 7
+    str_w2_extra_bad:   byte "extra_bad.txt"
+    STR_W2_EXTRA_BAD_LEN = 13
+    str_w2_notes:       byte "notes.txt"
+    STR_W2_NOTES_LEN = 9
+    str_w2_before:      byte "before"
+    STR_W2_BEFORE_LEN = 6
+    str_w2_after_user:  byte "after-concurrent-write"
+    STR_W2_AFTER_USER_LEN = 22
+    str_w2_missing:     byte "NoSuchSubtree"
+    STR_W2_MISSING_LEN = 13
+
+    msg_s1: byte "[GFS VOLUME TEST] 1/7 PASS: 210+ nested objects, 5000B external name, 150-level dir, 1.5MiB multi-extent, 6000B ext attr, LZ4 & export\n"
     MSG_S1_LEN = 135
-    msg_s2: byte "[GFS VOLUME TEST] 2/6 PASS: Remount readback, cross-dir rename LCA stats, cycle rejection, quota enforcement, truncate/sparse & delete\n"
+    msg_s2: byte "[GFS VOLUME TEST] 2/7 PASS: Remount readback, cross-dir rename LCA stats, cycle rejection, quota enforcement, truncate/sparse & delete\n"
     MSG_S2_LEN = 135
-    msg_s3: byte "[GFS VOLUME TEST] 3/6 PASS: O(1) snapshots (old vs live), O(1) reflinks, snapshot delete, CoW overwrite & audit_free_trees 0 leaks\n"
+    msg_s3: byte "[GFS VOLUME TEST] 3/7 PASS: O(1) snapshots (old vs live), O(1) reflinks, snapshot delete, CoW overwrite & audit_free_trees 0 leaks\n"
     MSG_S3_LEN = 131
-    msg_s4: byte "[GFS VOLUME TEST] 4/6 PASS: MVCC transactions (disjoint commits OK, concurrent same-object conflicts -> STATUS_CONFLICT, abort OK)\n"
+    msg_s4: byte "[GFS VOLUME TEST] 4/7 PASS: MVCC transactions (disjoint commits OK, concurrent same-object conflicts -> STATUS_CONFLICT, abort OK)\n"
     MSG_S4_LEN = 131
-    msg_s5: byte "[GFS VOLUME TEST] 5/6 PASS: Hostile power-cut torture (pre-flush1, torn Slot-0 superblock, pre-flush2 -> atomic recovery + scrub OK)\n"
+    msg_s5: byte "[GFS VOLUME TEST] 5/7 PASS: Hostile power-cut torture (pre-flush1, torn Slot-0 superblock, pre-flush2 -> atomic recovery + scrub OK)\n"
     MSG_S5_LEN = 133
-    msg_s6: byte "[GFS VOLUME TEST] 6/6 PASS: Reverse cross-oracle (gfs_tool.py pack -> volume.hydro mount/read/mutate/unmount -> exported for verify)\n"
-    MSG_S6_LEN = 133
-    msg_all: byte "[GFS VOLUME HOST TEST] ALL 6 SUITES PASSED (0 memory leaks)\n"
+    msg_s6: byte "[GFS VOLUME TEST] 6/7 PASS: Reverse cross-oracle + aborted mid-update tx (gfs_tool.py pack -> volume.hydro -> exported for verify)\n"
+    MSG_S6_LEN = 131
+    msg_s7: byte "[GFS VOLUME TEST] 7/7 PASS: Wave 2 RENAME_FLAG_REPLACE, real abort_transaction rollback, list_snapshots & scoped rollback_subtree\n"
+    MSG_S7_LEN = 130
+    msg_all: byte "[GFS VOLUME HOST TEST] ALL 7 SUITES PASSED (0 memory leaks)\n"
     MSG_ALL_LEN = 60
     msg_fail: byte "[GFS VOLUME HOST TEST] FAIL at step: "
     MSG_FAIL_LEN = 37
@@ -230,6 +276,14 @@ region bss, alloc, write, nobits, align=16
     id_file_b:          reserve u8[8]
     id_file_x:          reserve u8[8]
     id_file_y:          reserve u8[8]
+    snap_list_buf:      reserve u8[volume.SnapshotInfo.SIZE * 4]
+    snap_list_count:    reserve u8[8]
+    free_before_w2:     reserve u8[8]
+    id_w2_sys:          reserve u8[8]
+    id_w2_home:         reserve u8[8]
+    id_w2_app:          reserve u8[8]
+    id_w2_notes:        reserve u8[8]
+    id_w2_extra:        reserve u8[8]
     fail_buf:           reserve u8[8]
 end
 
@@ -2320,6 +2374,54 @@ region text, alloc, exec, align=16
         test eax, eax
         jnz .s6_fail
 
+        // Simulate an interrupted mid-update transaction (create + write + rename -> abort)
+        // on the Python-packed image BEFORE committing hydro_added.bin so gfs_tool.py verify
+        // audits exact block coverage after an aborted transaction!
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + tx1_id]
+        call volume.begin_transaction
+        test eax, eax
+        jnz .s6_fail
+
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_aborted_bin]
+        mov ecx, STR_W2_ABORTED_BIN_LEN
+        lea r8, [rip + id_tmp]
+        call volume.create_file
+        test eax, eax
+        jnz .s6_fail
+
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0xCC
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_tmp]
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s6_fail
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + tx1_id]
+        call volume.abort_transaction
+        test eax, eax
+        jnz .s6_fail
+
+        // Confirm aborted file is completely gone before committing unrelated hydro_added.bin!
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_aborted_bin]
+        mov ecx, STR_W2_ABORTED_BIN_LEN
+        lea r8, [rip + id_tmp]
+        lea r9, [rip + kind_tmp]
+        call volume.lookup_child
+        cmp eax, format.STATUS_NOT_FOUND
+        jne .s6_fail
+
         // Mutate the Python-packed image: create /hydro_added.bin (12,288 bytes = 3-block extent) + attribute!
         lea rdi, [rip + vol_state]
         mov esi, format.ROOT_DIRECTORY_ID
@@ -2376,6 +2478,750 @@ region text, alloc, exec, align=16
 
         lea rdi, [rip + msg_s6]
         mov esi, MSG_S6_LEN
+        call write_stdout
+
+        // ====================================================================
+        // SUITE 7: Wave 2 — RENAME_FLAG_REPLACE, Real abort_transaction Rollback,
+        //          list_snapshots & Scoped rollback_subtree + Snapshot Deletion
+        // ====================================================================
+        mov edi, VOL3_BLOCKS
+        call init_ramdisk
+
+        lea rdi, [rip + fmt_opts]
+        mov esi, volume.FormatOptions.SIZE
+        call crypto.zero_bytes
+        mov qword [rip + fmt_opts + volume.FormatOptions.total_blocks], VOL3_BLOCKS
+        mov dword [rip + fmt_opts + volume.FormatOptions.block_bytes], DISK_BLOCK_BYTES
+        mov dword [rip + fmt_opts + volume.FormatOptions.metadata_page_bytes], DISK_PAGE_BYTES
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + backend]
+        lea rdx, [rip + fmt_opts]
+        call volume.format_volume
+        test eax, eax
+        jnz .s7_fail_ren
+
+        // ---- 7a. Atomic Object Replace (RENAME_FLAG_REPLACE) ----
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_dir_a]
+        mov ecx, STR_W2_DIR_A_LEN
+        lea r8, [rip + id_branch_a]
+        call volume.create_directory
+        test eax, eax
+        jnz .s7_fail_ren
+
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_dir_b]
+        mov ecx, STR_W2_DIR_B_LEN
+        lea r8, [rip + id_branch_b]
+        call volume.create_directory
+        test eax, eax
+        jnz .s7_fail_ren
+
+        // Create /w2_dir_a/src.bin (16 KiB of 0xAA), /w2_dir_a/dst.bin (16 KiB of 0xBB),
+        // /w2_dir_b/cross_dst.bin (16 KiB of 0xCC), /w2_dir_b/nonempty_dir/child.txt, /w2_dir_b/empty_dir
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_branch_a]
+        lea rdx, [rip + str_w2_src]
+        mov ecx, STR_W2_SRC_LEN
+        lea r8, [rip + id_file_a]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_ren
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0xAA
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_file_a]
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_ren
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_branch_a]
+        lea rdx, [rip + str_w2_dst]
+        mov ecx, STR_W2_DST_LEN
+        lea r8, [rip + id_file_b]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_ren
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0xBB
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_file_b]
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_ren
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_branch_b]
+        lea rdx, [rip + str_w2_cross_dst]
+        mov ecx, STR_W2_CROSS_DST_LEN
+        lea r8, [rip + id_file_x]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_ren
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0xCC
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_file_x]
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_ren
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_branch_b]
+        lea rdx, [rip + str_w2_nonempty]
+        mov ecx, STR_W2_NONEMPTY_LEN
+        lea r8, [rip + id_sub_a]
+        call volume.create_directory
+        test eax, eax
+        jnz .s7_fail_ren
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_sub_a]
+        lea rdx, [rip + str_w2_child]
+        mov ecx, STR_W2_CHILD_LEN
+        lea r8, [rip + id_tmp]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_ren
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_branch_b]
+        lea rdx, [rip + str_w2_empty_dir]
+        mov ecx, STR_W2_EMPTY_DIR_LEN
+        lea r8, [rip + id_sub_b]
+        call volume.create_directory
+        test eax, eax
+        jnz .s7_fail_ren
+
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_ren
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_ren
+        mov rax, [rip + vol_state + volume.VolumeState.allocator + allocator.AllocatorState.free_blocks]
+        mov [rip + free_before_w2], rax
+
+        // Without RENAME_FLAG_REPLACE -> MUST return STATUS_EXISTS!
+        mov rax, [rip + id_branch_a]
+        mov [rip + rename_req + volume.RenameParams.source_directory_id], rax
+        lea rdx, [rip + str_w2_src]
+        mov [rip + rename_req + volume.RenameParams.source_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.source_name_bytes], STR_W2_SRC_LEN
+        mov [rip + rename_req + volume.RenameParams.target_directory_id], rax
+        lea rdx, [rip + str_w2_dst]
+        mov [rip + rename_req + volume.RenameParams.target_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.target_name_bytes], STR_W2_DST_LEN
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + rename_req]
+        xor edx, edx
+        call volume.rename_child_ex
+        cmp eax, format.STATUS_EXISTS
+        jne .s7_fail_ren
+
+        // Same-object replace (src.bin -> src.bin) -> STATUS_OK no-op!
+        lea rdx, [rip + str_w2_src]
+        mov [rip + rename_req + volume.RenameParams.target_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.target_name_bytes], STR_W2_SRC_LEN
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + rename_req]
+        mov edx, volume.RENAME_FLAG_REPLACE
+        call volume.rename_child_ex
+        test eax, eax
+        jnz .s7_fail_ren
+
+        // File over dir -> STATUS_INVALID!
+        mov rax, [rip + id_branch_b]
+        mov [rip + rename_req + volume.RenameParams.target_directory_id], rax
+        lea rdx, [rip + str_w2_empty_dir]
+        mov [rip + rename_req + volume.RenameParams.target_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.target_name_bytes], STR_W2_EMPTY_DIR_LEN
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + rename_req]
+        mov edx, volume.RENAME_FLAG_REPLACE
+        call volume.rename_child_ex
+        cmp eax, format.STATUS_INVALID
+        jne .s7_fail_ren
+
+        // Dir over file -> STATUS_INVALID!
+        mov rax, [rip + id_branch_b]
+        mov [rip + rename_req + volume.RenameParams.source_directory_id], rax
+        lea rdx, [rip + str_w2_empty_dir]
+        mov [rip + rename_req + volume.RenameParams.source_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.source_name_bytes], STR_W2_EMPTY_DIR_LEN
+        mov rax, [rip + id_branch_a]
+        mov [rip + rename_req + volume.RenameParams.target_directory_id], rax
+        lea rdx, [rip + str_w2_dst]
+        mov [rip + rename_req + volume.RenameParams.target_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.target_name_bytes], STR_W2_DST_LEN
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + rename_req]
+        mov edx, volume.RENAME_FLAG_REPLACE
+        call volume.rename_child_ex
+        cmp eax, format.STATUS_INVALID
+        jne .s7_fail_ren
+
+        // Dir over non-empty dir -> STATUS_BUSY!
+        mov rax, [rip + id_branch_b]
+        mov [rip + rename_req + volume.RenameParams.target_directory_id], rax
+        lea rdx, [rip + str_w2_nonempty]
+        mov [rip + rename_req + volume.RenameParams.target_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.target_name_bytes], STR_W2_NONEMPTY_LEN
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + rename_req]
+        mov edx, volume.RENAME_FLAG_REPLACE
+        call volume.rename_child_ex
+        cmp eax, format.STATUS_BUSY
+        jne .s7_fail_ren
+
+        // Same-dir atomic file replace: /w2_dir_a/src.bin -> /w2_dir_a/dst.bin!
+        mov rax, [rip + id_branch_a]
+        mov [rip + rename_req + volume.RenameParams.source_directory_id], rax
+        lea rdx, [rip + str_w2_src]
+        mov [rip + rename_req + volume.RenameParams.source_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.source_name_bytes], STR_W2_SRC_LEN
+        mov [rip + rename_req + volume.RenameParams.target_directory_id], rax
+        lea rdx, [rip + str_w2_dst]
+        mov [rip + rename_req + volume.RenameParams.target_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.target_name_bytes], STR_W2_DST_LEN
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + rename_req]
+        mov edx, volume.RENAME_FLAG_REPLACE
+        call volume.rename_child_ex
+        test eax, eax
+        jnz .s7_fail_ren
+
+        // Cross-dir atomic file replace: /w2_dir_a/dst.bin -> /w2_dir_b/cross_dst.bin!
+        mov rax, [rip + id_branch_a]
+        mov [rip + rename_req + volume.RenameParams.source_directory_id], rax
+        lea rdx, [rip + str_w2_dst]
+        mov [rip + rename_req + volume.RenameParams.source_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.source_name_bytes], STR_W2_DST_LEN
+        mov rax, [rip + id_branch_b]
+        mov [rip + rename_req + volume.RenameParams.target_directory_id], rax
+        lea rdx, [rip + str_w2_cross_dst]
+        mov [rip + rename_req + volume.RenameParams.target_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.target_name_bytes], STR_W2_CROSS_DST_LEN
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + rename_req]
+        mov edx, volume.RENAME_FLAG_REPLACE
+        call volume.rename_child_ex
+        test eax, eax
+        jnz .s7_fail_ren
+
+        // Drain P1 deferred frees across 3 checkpoints and verify old extents reclaimed!
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_ren
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_ren
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_ren
+
+        // Two 16 KiB (4-block) extents retired -> free_blocks MUST have grown by >= 8 blocks!
+        mov rax, [rip + vol_state + volume.VolumeState.allocator + allocator.AllocatorState.free_blocks]
+        mov rbx, [rip + free_before_w2]
+        add rbx, 8
+        cmp rax, rbx
+        jb .s7_fail_ren
+
+        // Verify /w2_dir_b/cross_dst.bin contains 16 KiB of 0xAA!
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_branch_b]
+        lea rdx, [rip + str_w2_cross_dst]
+        mov ecx, STR_W2_CROSS_DST_LEN
+        lea r8, [rip + id_file_x]
+        lea r9, [rip + kind_tmp]
+        call volume.lookup_child
+        test eax, eax
+        jnz .s7_fail_ren
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0xAA
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_file_x]
+        xor edx, edx
+        lea rcx, [rip + small_read_buf]
+        mov r8d, 16384
+        lea r9, [rip + bytes_read_tmp]
+        call volume.read_file
+        test eax, eax
+        jnz .s7_fail_ren
+        cmp qword [rip + bytes_read_tmp], 16384
+        jne .s7_fail_ren
+        lea rdi, [rip + small_read_buf]
+        lea rsi, [rip + small_write_buf]
+        mov edx, 16384
+        call crypto.compare_bytes
+        test eax, eax
+        jnz .s7_fail_ren
+
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + checked_pages]
+        lea rdx, [rip + checked_objects]
+        call volume.verify_volume
+        test eax, eax
+        jnz .s7_fail_ren
+
+        // ---- 7b. Real abort_transaction Rollback (create + write + rename -> abort -> unrelated commit) ----
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + tx1_id]
+        call volume.begin_transaction
+        test eax, eax
+        jnz .s7_fail_abt
+
+        // Create /tx_aborted_dir + /tx_aborted_dir/aborted_payload.bin (16 KiB of 0xDD) + rename to aborted_renamed.bin
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_aborted_dir]
+        mov ecx, STR_W2_ABORTED_DIR_LEN
+        lea r8, [rip + id_tmp]
+        call volume.create_directory
+        test eax, eax
+        jnz .s7_fail_abt
+        mov r12, [rip + id_tmp]
+
+        lea rdi, [rip + vol_state]
+        mov rsi, r12
+        lea rdx, [rip + str_w2_aborted_bin]
+        mov ecx, STR_W2_ABORTED_BIN_LEN
+        lea r8, [rip + id_tmp]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_abt
+        mov r13, [rip + id_tmp]
+
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0xDD
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, r13
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_abt
+
+        mov [rip + rename_req + volume.RenameParams.source_directory_id], r12
+        lea rdx, [rip + str_w2_aborted_bin]
+        mov [rip + rename_req + volume.RenameParams.source_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.source_name_bytes], STR_W2_ABORTED_BIN_LEN
+        mov [rip + rename_req + volume.RenameParams.target_directory_id], r12
+        lea rdx, [rip + str_w2_aborted_ren]
+        mov [rip + rename_req + volume.RenameParams.target_name], rdx
+        mov qword [rip + rename_req + volume.RenameParams.target_name_bytes], STR_W2_ABORTED_REN_LEN
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + rename_req]
+        xor edx, edx
+        call volume.rename_child_ex
+        test eax, eax
+        jnz .s7_fail_abt
+
+        // Also overwrite /w2_dir_b/cross_dst.bin with 0xEE inside the tx!
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0xEE
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_file_x]
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_abt
+
+        // ABORT transaction -> MUST revert ALL mutations and restore allocator free_extents!
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + tx1_id]
+        call volume.abort_transaction
+        test eax, eax
+        jnz .s7_fail_abt
+
+        // Commit an unrelated file /after_abort_ok.txt -> aborted changes MUST NOT persist!
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_survived]
+        mov ecx, STR_W2_SURVIVED_LEN
+        lea r8, [rip + id_tmp]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_abt
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_tmp]
+        xor edx, edx
+        lea rcx, [rip + str_w2_survived_d]
+        mov r8d, STR_W2_SURVIVED_D_LEN
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_abt
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_abt
+
+        // Assert /tx_aborted_dir is GONE!
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_aborted_dir]
+        mov ecx, STR_W2_ABORTED_DIR_LEN
+        lea r8, [rip + id_tmp]
+        lea r9, [rip + kind_tmp]
+        call volume.lookup_child
+        cmp eax, format.STATUS_NOT_FOUND
+        jne .s7_fail_abt
+
+        // Assert /w2_dir_b/cross_dst.bin STILL has 0xAA (NOT 0xEE)!
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0xAA
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_file_x]
+        xor edx, edx
+        lea rcx, [rip + small_read_buf]
+        mov r8d, 16384
+        lea r9, [rip + bytes_read_tmp]
+        call volume.read_file
+        test eax, eax
+        jnz .s7_fail_abt
+        lea rdi, [rip + small_read_buf]
+        lea rsi, [rip + small_write_buf]
+        mov edx, 16384
+        call crypto.compare_bytes
+        test eax, eax
+        jnz .s7_fail_abt
+
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + checked_pages]
+        lea rdx, [rip + checked_objects]
+        call volume.verify_volume
+        test eax, eax
+        jnz .s7_fail_abt
+
+        // ---- 7c. list_snapshots & Scoped rollback_subtree ("System" vs "/Home") ----
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_system]
+        mov ecx, STR_W2_SYSTEM_LEN
+        lea r8, [rip + id_w2_sys]
+        call volume.create_directory
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_home]
+        mov ecx, STR_W2_HOME_LEN
+        lea r8, [rip + id_w2_home]
+        call volume.create_directory
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // /System/app.exe = 16 KiB extent filled with 0x31 ('1')
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_sys]
+        lea rdx, [rip + str_w2_app_exe]
+        mov ecx, STR_W2_APP_EXE_LEN
+        lea r8, [rip + id_w2_app]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_snap
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0x31
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_app]
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // /Home/notes.txt = "before"
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_home]
+        lea rdx, [rip + str_w2_notes]
+        mov ecx, STR_W2_NOTES_LEN
+        lea r8, [rip + id_w2_notes]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_snap
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_notes]
+        xor edx, edx
+        lea rcx, [rip + str_w2_before]
+        mov r8d, STR_W2_BEFORE_LEN
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // Take snapshot snap1
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + snap1_id]
+        call volume.create_snapshot
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // Verify list_snapshots returns 1 snapshot matching snap1_id!
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + snap_list_buf]
+        mov edx, 4
+        lea rcx, [rip + snap_list_count]
+        call volume.list_snapshots
+        test eax, eax
+        jnz .s7_fail_snap
+        cmp qword [rip + snap_list_count], 1
+        jne .s7_fail_snap
+        mov rax, [rip + snap1_id]
+        cmp [rip + snap_list_buf + volume.SnapshotInfo.snapshot_id], rax
+        jne .s7_fail_snap
+
+        // Update /System/app.exe -> 16 KiB of 0x32 ('2'), add /System/extra_bad.txt,
+        // AND concurrently write /Home/notes.txt = "after-concurrent-write"!
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0x32
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_app]
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_sys]
+        lea rdx, [rip + str_w2_extra_bad]
+        mov ecx, STR_W2_EXTRA_BAD_LEN
+        lea r8, [rip + id_w2_extra]
+        call volume.create_file
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_notes]
+        xor edx, edx
+        lea rcx, [rip + str_w2_after_user]
+        mov r8d, STR_W2_AFTER_USER_LEN
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // Edge case 1: nonexistent snapshot -> STATUS_NOT_FOUND
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + snap1_id]
+        add rsi, 999
+        lea rdx, [rip + str_w2_system]
+        mov ecx, STR_W2_SYSTEM_LEN
+        call volume.rollback_subtree
+        cmp eax, format.STATUS_NOT_FOUND
+        jne .s7_fail_snap
+
+        // Edge case 2: nonexistent subtree in snapshot -> STATUS_NOT_FOUND
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + snap1_id]
+        lea rdx, [rip + str_w2_missing]
+        mov ecx, STR_W2_MISSING_LEN
+        call volume.rollback_subtree
+        cmp eax, format.STATUS_NOT_FOUND
+        jne .s7_fail_snap
+
+        // Edge case 3: immutable file inside live /System -> STATUS_ACCESS_DENIED!
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_extra]
+        mov edx, format.OBJECT_FLAG_IMMUTABLE
+        call volume.set_object_flags
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + snap1_id]
+        lea rdx, [rip + str_w2_system]
+        mov ecx, STR_W2_SYSTEM_LEN
+        call volume.rollback_subtree
+        cmp eax, format.STATUS_ACCESS_DENIED
+        jne .s7_fail_snap
+
+        // Clear immutability on /System/extra_bad.txt
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_extra]
+        xor edx, edx
+        call volume.set_object_flags
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // Execute scoped rollback_subtree(snap1, "System") -> STATUS_OK!
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + snap1_id]
+        lea rdx, [rip + str_w2_system]
+        mov ecx, STR_W2_SYSTEM_LEN
+        call volume.rollback_subtree
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // Look up restored /System and /System/app.exe (fresh object IDs!)
+        lea rdi, [rip + vol_state]
+        mov esi, format.ROOT_DIRECTORY_ID
+        lea rdx, [rip + str_w2_system]
+        mov ecx, STR_W2_SYSTEM_LEN
+        lea r8, [rip + id_w2_sys]
+        lea r9, [rip + kind_tmp]
+        call volume.lookup_child
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // /System/extra_bad.txt MUST be gone!
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_sys]
+        lea rdx, [rip + str_w2_extra_bad]
+        mov ecx, STR_W2_EXTRA_BAD_LEN
+        lea r8, [rip + id_tmp]
+        lea r9, [rip + kind_tmp]
+        call volume.lookup_child
+        cmp eax, format.STATUS_NOT_FOUND
+        jne .s7_fail_snap
+
+        // /System/app.exe MUST equal 16 KiB of 0x31 ('1')!
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_sys]
+        lea rdx, [rip + str_w2_app_exe]
+        mov ecx, STR_W2_APP_EXE_LEN
+        lea r8, [rip + id_w2_app]
+        lea r9, [rip + kind_tmp]
+        call volume.lookup_child
+        test eax, eax
+        jnz .s7_fail_snap
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0x31
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_app]
+        xor edx, edx
+        lea rcx, [rip + small_read_buf]
+        mov r8d, 16384
+        lea r9, [rip + bytes_read_tmp]
+        call volume.read_file
+        test eax, eax
+        jnz .s7_fail_snap
+        cmp qword [rip + bytes_read_tmp], 16384
+        jne .s7_fail_snap
+        lea rdi, [rip + small_read_buf]
+        lea rsi, [rip + small_write_buf]
+        mov edx, 16384
+        call crypto.compare_bytes
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // /Home/notes.txt MUST STILL equal "after-concurrent-write"!
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_notes]
+        xor edx, edx
+        lea rcx, [rip + small_read_buf]
+        mov r8d, 256
+        lea r9, [rip + bytes_read_tmp]
+        call volume.read_file
+        test eax, eax
+        jnz .s7_fail_snap
+        cmp qword [rip + bytes_read_tmp], STR_W2_AFTER_USER_LEN
+        jne .s7_fail_snap
+        lea rdi, [rip + small_read_buf]
+        lea rsi, [rip + str_w2_after_user]
+        mov edx, STR_W2_AFTER_USER_LEN
+        call crypto.compare_bytes
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // verify_volume passes right after rollback!
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + checked_pages]
+        lea rdx, [rip + checked_objects]
+        call volume.verify_volume
+        test eax, eax
+        jnz .s7_fail_snap
+
+        // Subsequent write after rollback + delete_snapshot + verify_volume + clean unmount!
+        lea rdi, [rip + small_write_buf]
+        mov esi, 16384
+        mov edx, 0x33
+        call fill_pattern
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + id_w2_app]
+        xor edx, edx
+        lea rcx, [rip + small_write_buf]
+        mov r8d, 16384
+        call volume.write_file
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        mov rsi, [rip + snap1_id]
+        call volume.delete_snapshot
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        call volume.checkpoint_volume
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        lea rsi, [rip + checked_pages]
+        lea rdx, [rip + checked_objects]
+        call volume.verify_volume
+        test eax, eax
+        jnz .s7_fail_snap
+
+        lea rdi, [rip + vol_state]
+        call volume.unmount_volume
+        test eax, eax
+        jnz .s7_fail_snap
+        call destroy_ramdisk
+
+        lea rdi, [rip + msg_s7]
+        mov esi, MSG_S7_LEN
         call write_stdout
 
         // Free big work buffers & exit cleanly!
@@ -2468,6 +3314,15 @@ region text, alloc, exec, align=16
         jmp fail_step
     .s6_fail:
         mov edi, 0x3036                     // "60"
+        jmp fail_step
+    .s7_fail_ren:
+        mov edi, 0x3137                     // "71"
+        jmp fail_step
+    .s7_fail_abt:
+        mov edi, 0x3237                     // "72"
+        jmp fail_step
+    .s7_fail_snap:
+        mov edi, 0x3337                     // "73"
         jmp fail_step
 
     // Emit all imported library code regions

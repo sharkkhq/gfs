@@ -32,8 +32,10 @@ export const TRANSFER_FLAG_MEDIA_DURABLE: u32 = 1 << 0
 export const TRANSFER_FLAG_END_OF_FILE: u32   = 1 << 1
 
 // OPERATION_SNAPSHOT_CONTROL auxiliary sub-operations
-export const SNAPSHOT_OP_CREATE: u32 = 1
-export const SNAPSHOT_OP_DELETE: u32 = 2
+export const SNAPSHOT_OP_CREATE: u32           = 1
+export const SNAPSHOT_OP_DELETE: u32           = 2
+export const SNAPSHOT_OP_LIST: u32             = 3
+export const SNAPSHOT_OP_ROLLBACK_SUBTREE: u32 = 4
 
 // Default full session rights mask for writable root mounts
 export const DEFAULT_ROOT_RIGHTS_RW: u32 =
@@ -195,6 +197,7 @@ bind_server_object_tree_hooks:
     function compute_volume_capabilities(vol: *const volume.VolumeState): u64
         local caps: u64 =
             protocol.CAPABILITY_ATOMIC_RENAME
+            | protocol.CAPABILITY_ATOMIC_OBJECT_REPLACE
             | protocol.CAPABILITY_ATOMIC_TRANSACTION
             | protocol.CAPABILITY_DURABLE_FLUSH
             | protocol.CAPABILITY_SPARSE_FILES
@@ -1902,7 +1905,7 @@ bind_server_object_tree_hooks:
         rparams.target_name = dst_span.data
         rparams.target_name_bytes = dst_span.byte_count
 
-        local rn_st: i32 = volume.rename_child(&server.volume, &rparams)
+        local rn_st: i32 = volume.rename_child_ex(&server.volume, &rparams, req.rename_flags)
         if rn_st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, rn_st, 0, 0, 0)
             return
@@ -2349,6 +2352,80 @@ bind_server_object_tree_hooks:
         write_simple_reply(ctx, req_header, format.STATUS_OK, 0, 0, 0)
     end
 
+    // Pure-integer u64 decimal formatter (zero hardware divide instructions).
+    function format_u64_decimal(value: u64, dst: *u8, cap: u64): u64
+        if cap == 0 then
+            return 0
+        end
+        if value == 0 then
+            dst[0] = 0x30 // '0'
+            return 1
+        end
+        local rev: [24]u8
+        local rev_len: u64 = 0
+        local cur: u64 = value
+        while cur > 0 and rev_len < 24 do
+            // Divide cur by 10 iteratively via shift-subtract.
+            local q: u64 = 0
+            local r: u64 = 0
+            local bit: u32 = 64
+            local one: u64 = 1
+            while bit > 0 do
+                bit -= 1
+                r = (r << 1) | ((cur >> (bit as u64)) & one)
+                if r >= 10 then
+                    r -= 10
+                    q = q | (one << (bit as u64))
+                end
+            end
+            rev[rev_len] = (0x30 + (r as u32)) as u8
+            rev_len += 1
+            cur = q
+        end
+        local written: u64 = 0
+        while rev_len > 0 and written < cap do
+            rev_len -= 1
+            dst[written] = rev[rev_len]
+            written += 1
+        end
+        return written
+    end
+
+    function build_snapshot_name_attr_key(snap_id: u64, dst: *u8): u64
+        // "snapshot.name." (14 bytes) + decimal snap_id
+        dst[0]  = 0x73 // 's'
+        dst[1]  = 0x6E // 'n'
+        dst[2]  = 0x61 // 'a'
+        dst[3]  = 0x70 // 'p'
+        dst[4]  = 0x73 // 's'
+        dst[5]  = 0x68 // 'h'
+        dst[6]  = 0x6F // 'o'
+        dst[7]  = 0x74 // 't'
+        dst[8]  = 0x2E // '.'
+        dst[9]  = 0x6E // 'n'
+        dst[10] = 0x61 // 'a'
+        dst[11] = 0x6D // 'm'
+        dst[12] = 0x65 // 'e'
+        dst[13] = 0x2E // '.'
+        local digits: u64 = format_u64_decimal(snap_id, ((dst as usize) + 14) as *u8, 24)
+        return 14 + digits
+    end
+
+    function build_default_snapshot_name(snap_id: u64, dst: *u8): u64
+        // "snapshot-" (9 bytes) + decimal snap_id
+        dst[0] = 0x73 // 's'
+        dst[1] = 0x6E // 'n'
+        dst[2] = 0x61 // 'a'
+        dst[3] = 0x70 // 'p'
+        dst[4] = 0x73 // 's'
+        dst[5] = 0x68 // 'h'
+        dst[6] = 0x6F // 'o'
+        dst[7] = 0x74 // 't'
+        dst[8] = 0x2D // '-'
+        local digits: u64 = format_u64_decimal(snap_id, ((dst as usize) + 9) as *u8, 24)
+        return 9 + digits
+    end
+
     function handle_snapshot_control(
         server: *StorageServer,
         session: *ClientSession,
@@ -2357,19 +2434,53 @@ bind_server_object_tree_hooks:
         payload_len: u64,
         ctx: *RequestContext
     )
-        // Volume-wide snapshot creation/deletion requires root volume authority.
+        // Volume-wide snapshot management requires root volume authority.
         if session.root_object_id ~= format.ROOT_DIRECTORY_ID then
             write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
             return
         end
 
         if req_header.auxiliary == SNAPSHOT_OP_CREATE then
+            // Optional inline UTF-8 snapshot name (1..64 bytes, no NUL or '/').
+            local has_name: bool = payload_len > 0
+            if has_name then
+                if payload_len > 64 then
+                    write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+                    return
+                end
+                local ni: u64 = 0
+                while ni < payload_len do
+                    local ch: u8 = payload_ptr[ni]
+                    if ch == 0 or ch == 0x2F then
+                        write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+                        return
+                    end
+                    ni += 1
+                end
+            end
+
             local snap_id: u64 = 0
             local st: i32 = volume.create_snapshot(&server.volume, &snap_id)
             if st ~= format.STATUS_OK then
                 write_simple_reply(ctx, req_header, st, 0, 0, 0)
                 return
             end
+
+            if has_name then
+                local attr_key: [40]u8
+                local attr_key_len: u64 = build_snapshot_name_attr_key(snap_id, &attr_key[0])
+                local attr_req: volume.AttributeParams
+                crypto.zero_bytes(&attr_req as *u8, sizeof(volume.AttributeParams) as u64)
+                attr_req.name = &attr_key[0]
+                attr_req.name_bytes = attr_key_len
+                attr_req.value = payload_ptr
+                attr_req.value_bytes = payload_len
+                local as_st: i32 = volume.set_attribute(&server.volume, format.ROOT_DIRECTORY_ID, &attr_req)
+                if as_st == format.STATUS_OK then
+                    volume.checkpoint_volume(&server.volume)
+                end
+            end
+
             local hdr_sz: u64 = sizeof(protocol.MessageHeader) as u64
             if (ctx.reply_capacity as u64) >= hdr_sz + 8 then
                 local pay_dst: *u8 = ((ctx.reply_buffer as usize) + (hdr_sz as usize)) as *u8
@@ -2391,12 +2502,135 @@ bind_server_object_tree_hooks:
                 write_simple_reply(ctx, req_header, st, 0, 0, 0)
                 return
             end
+            // Clean up optional snapshot name attribute if present.
+            local attr_key: [40]u8
+            local attr_key_len: u64 = build_snapshot_name_attr_key(snap_id, &attr_key[0])
+            volume.delete_attribute(&server.volume, format.ROOT_DIRECTORY_ID, &attr_key[0], attr_key_len)
+
             local cp_st: i32 = volume.checkpoint_volume(&server.volume)
             if cp_st ~= format.STATUS_OK then
                 write_simple_reply(ctx, req_header, cp_st, 0, 0, 0)
                 return
             end
             write_simple_reply(ctx, req_header, format.STATUS_OK, 0, 0, 0)
+            return
+        elseif req_header.auxiliary == SNAPSHOT_OP_LIST then
+            local total_count: u64 = 0
+            local cnt_st: i32 = volume.list_snapshots(&server.volume, nil, 0, &total_count)
+            if cnt_st ~= format.STATUS_OK then
+                write_simple_reply(ctx, req_header, cnt_st, 0, 0, 0)
+                return
+            end
+            if total_count == 0 then
+                write_simple_reply(ctx, req_header, format.STATUS_OK, 0, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+                return
+            end
+
+            local info_sz: u64 = sizeof(volume.SnapshotInfo) as u64
+            local snaps_bytes: u64 = total_count * info_sz
+            local snaps: *volume.SnapshotInfo = storage_io.allocate_memory(server.volume.backend, snaps_bytes) as *volume.SnapshotInfo
+            if snaps == nil then
+                write_simple_reply(ctx, req_header, format.STATUS_NO_MEMORY, 0, 0, 0)
+                return
+            end
+            local actual_count: u64 = 0
+            local ls_st: i32 = volume.list_snapshots(&server.volume, snaps, total_count, &actual_count)
+            if ls_st ~= format.STATUS_OK then
+                storage_io.free_memory(server.volume.backend, snaps as *u8, snaps_bytes)
+                write_simple_reply(ctx, req_header, ls_st, 0, 0, 0)
+                return
+            end
+
+            local hdr_sz: u64 = sizeof(protocol.MessageHeader) as u64
+            local max_payload: u64 = (ctx.reply_capacity as u64) - hdr_sz
+            if max_payload > (shim_sdk.INLINE_PAYLOAD_LIMIT as u64) then
+                max_payload = shim_sdk.INLINE_PAYLOAD_LIMIT as u64
+            end
+            local pay_base: *u8 = ((ctx.reply_buffer as usize) + (hdr_sz as usize)) as *u8
+            local entry_hdr_sz: u64 = sizeof(protocol.SnapshotListEntry) as u64
+
+            local write_off: u64 = 0
+            local packed: u32 = 0
+            local idx: u64 = 0
+            while idx < actual_count do
+                local s: *const volume.SnapshotInfo = &snaps[idx]
+                local name_buf: [64]u8
+                local name_len: u64 = 0
+
+                local attr_key: [40]u8
+                local attr_key_len: u64 = build_snapshot_name_attr_key(s.snapshot_id, &attr_key[0])
+                local attr_req: volume.AttributeParams
+                crypto.zero_bytes(&attr_req as *u8, sizeof(volume.AttributeParams) as u64)
+                attr_req.name = &attr_key[0]
+                attr_req.name_bytes = attr_key_len
+                attr_req.value_buffer = &name_buf[0]
+                attr_req.value_capacity = 64
+
+                if volume.get_attribute(&server.volume, format.ROOT_DIRECTORY_ID, &attr_req) == format.STATUS_OK
+                    and attr_req.value_bytes > 0
+                    and attr_req.value_bytes <= 64
+                then
+                    name_len = attr_req.value_bytes
+                else
+                    name_len = build_default_snapshot_name(s.snapshot_id, &name_buf[0])
+                end
+
+                local padded_name: u64 = format.align_up_8(name_len)
+                local needed: u64 = entry_hdr_sz + padded_name
+                if write_off + needed > max_payload then
+                    break
+                end
+
+                local wire: protocol.SnapshotListEntry
+                wire.snapshot_id = s.snapshot_id
+                wire.generation = s.snapshot_generation
+                wire.parent_snapshot_id = s.parent_snapshot_id
+                wire.used_bytes = s.used_bytes
+                wire.flags = s.flags
+                wire.name_bytes = name_len as u32
+
+                local dst_hdr: *u8 = ((pay_base as usize) + (write_off as usize)) as *u8
+                crypto.copy_bytes(dst_hdr, &wire as *const u8, entry_hdr_sz)
+                local dst_name: *u8 = ((dst_hdr as usize) + (entry_hdr_sz as usize)) as *u8
+                if padded_name > 0 then
+                    crypto.zero_bytes(dst_name, padded_name)
+                    crypto.copy_bytes(dst_name, &name_buf[0], name_len)
+                end
+
+                write_off += needed
+                packed += 1
+                idx += 1
+            end
+
+            storage_io.free_memory(server.volume.backend, snaps as *u8, snaps_bytes)
+            write_simple_reply(ctx, req_header, format.STATUS_OK, write_off as u32, packed, protocol.MESSAGE_FLAG_INLINE_DATA)
+            return
+        elseif req_header.auxiliary == SNAPSHOT_OP_ROLLBACK_SUBTREE then
+            local fixed_sz: u64 = sizeof(protocol.SnapshotRollbackSubtreeRequest) as u64
+            if payload_len < fixed_sz then
+                write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+                return
+            end
+
+            local req: protocol.SnapshotRollbackSubtreeRequest
+            crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
+
+            local snap_id: u64 = req.snapshot_id
+            if snap_id == 0 then
+                snap_id = req_header.object_id
+            end
+
+            local inline_base: *const u8 = ((payload_ptr as usize) + (fixed_sz as usize)) as *const u8
+            local inline_len: u64 = payload_len - fixed_sz
+            local path_span: client.ByteSpan
+            local sp_st: i32 = resolve_name_span_bytes(session, &req.path, inline_base, inline_len, false, &path_span)
+            if sp_st ~= format.STATUS_OK then
+                write_simple_reply(ctx, req_header, sp_st, 0, 0, 0)
+                return
+            end
+
+            local rb_st: i32 = volume.rollback_subtree(&server.volume, snap_id, path_span.data, path_span.byte_count)
+            write_simple_reply(ctx, req_header, rb_st, 0, 0, 0)
             return
         end
 
