@@ -53,6 +53,23 @@ export const DEFAULT_ROOT_RIGHTS_RO: u32 =
     | shim_sdk.RIGHT_INSPECT
     | shim_sdk.RIGHT_ENUMERATE
 
+// Handover session flags (HandoverSessionEntry.flags):
+//   Bit 16: low 16 bits hold the original pre-wired handle slot (4..30).
+export const HANDOVER_SESSION_FLAG_PREWIRED_SLOT: u64 = 1 << 16
+
+// Reserved session_id offset matching KEY_HANDOVER - KEY_SESSION_BASE (0x20000 - 0x10000)
+// so session Port user_keys can never collide with KEY_HANDOVER.
+const RESERVED_HANDOVER_SESSION_ID: u64 = 0x10000
+
+// Wire-identical 32-byte session snapshot matching user/lib/handover.asm StorageHandoverSession.
+export struct HandoverSessionEntry
+    session_id:     u64
+    root_object_id: u64
+    rights:         u64
+    flags:          u64
+end
+const assert(sizeof(HandoverSessionEntry) == 32)
+
 // ============================================================================
 // Frozen Wire & Server State Structures (layout=c, Exact Size Proofs)
 // ============================================================================
@@ -597,6 +614,39 @@ bind_server_object_tree_hooks:
         return format.STATUS_OK
     end
 
+    function alloc_session_slot(server: *StorageServer): (i32, *ClientSession)
+        // Reuse an inactive session slot if available.
+        local idx: u64 = 0
+        while idx < server.session_count do
+            if server.sessions[idx].active == 0 then
+                return format.STATUS_OK, &server.sessions[idx]
+            end
+            idx += 1
+        end
+
+        if server.session_count == server.session_capacity then
+            local new_cap: u64 = INITIAL_ARRAY_CAPACITY
+            if server.session_capacity > 0 then
+                new_cap = server.session_capacity * 2
+            end
+            local elem_sz: u64 = sizeof(ClientSession) as u64
+            local raw: *u8 = storage_io.allocate_memory(server.volume.backend, new_cap * elem_sz)
+            if raw == nil then
+                return format.STATUS_NO_MEMORY, nil
+            end
+            if server.sessions ~= nil and server.session_count > 0 then
+                crypto.copy_bytes(raw, server.sessions as *const u8, server.session_count * elem_sz)
+                storage_io.free_memory(server.volume.backend, server.sessions as *u8, server.session_capacity * elem_sz)
+            end
+            server.sessions = raw as *ClientSession
+            server.session_capacity = new_cap
+        end
+
+        local chosen: *ClientSession = &server.sessions[server.session_count]
+        server.session_count += 1
+        return format.STATUS_OK, chosen
+    end
+
     export function register_session(
         server: *StorageServer,
         channel_handle: u64,
@@ -611,42 +661,17 @@ bind_server_object_tree_hooks:
             return format.STATUS_INVALID
         end
 
-        // Reuse an inactive session slot if available.
-        local chosen: *ClientSession = nil
-        local idx: u64 = 0
-        while idx < server.session_count do
-            if server.sessions[idx].active == 0 then
-                chosen = &server.sessions[idx]
-                break
-            end
-            idx += 1
-        end
-
-        if chosen == nil then
-            if server.session_count == server.session_capacity then
-                local new_cap: u64 = INITIAL_ARRAY_CAPACITY
-                if server.session_capacity > 0 then
-                    new_cap = server.session_capacity * 2
-                end
-                local elem_sz: u64 = sizeof(ClientSession) as u64
-                local raw: *u8 = storage_io.allocate_memory(server.volume.backend, new_cap * elem_sz)
-                if raw == nil then
-                    return format.STATUS_NO_MEMORY
-                end
-                if server.sessions ~= nil and server.session_count > 0 then
-                    crypto.copy_bytes(raw, server.sessions as *const u8, server.session_count * elem_sz)
-                    storage_io.free_memory(server.volume.backend, server.sessions as *u8, server.session_capacity * elem_sz)
-                end
-                server.sessions = raw as *ClientSession
-                server.session_capacity = new_cap
-            end
-            chosen = &server.sessions[server.session_count]
-            server.session_count += 1
+        local slot_st, chosen = alloc_session_slot(server)
+        if slot_st ~= format.STATUS_OK then
+            return slot_st
         end
 
         crypto.zero_bytes(chosen as *u8, sizeof(ClientSession) as u64)
         local sid: u64 = server.next_session_id
-        server.next_session_id += 1
+        if sid == 0 or sid == RESERVED_HANDOVER_SESSION_ID then
+            sid += 1
+        end
+        server.next_session_id = sid + 1
         chosen.session_id = sid
         chosen.channel_handle = channel_handle
         chosen.root_object_id = root_object_id
@@ -686,6 +711,160 @@ bind_server_object_tree_hooks:
             idx += 1
         end
         return count
+    end
+
+    // Enumerates active sessions by 0-based ordinal (used by storage.asm to unbind/re-bind
+    // every pre-wired and derived client ChannelEnd across live handover).
+    export function get_active_session_at(
+        server: *const StorageServer,
+        ordinal: u64,
+        out_session_id: *u64,
+        out_channel_handle: *u64
+    ): i32
+        if server == nil or out_session_id == nil or out_channel_handle == nil then
+            return format.STATUS_INVALID
+        end
+        if server.sessions == nil then
+            return format.STATUS_NOT_FOUND
+        end
+        local seen: u64 = 0
+        local idx: u64 = 0
+        while idx < server.session_count do
+            local sess: *const ClientSession = &server.sessions[idx]
+            if sess.active ~= 0 then
+                if seen == ordinal then
+                    out_session_id.* = sess.session_id
+                    out_channel_handle.* = sess.channel_handle
+                    return format.STATUS_OK
+                end
+                seen += 1
+            end
+            idx += 1
+        end
+        return format.STATUS_NOT_FOUND
+    end
+
+    // Serializes all active ClientSessions into HandoverSessionEntry[] (matching StorageHandoverSession).
+    // Passing out_entries == nil queries the exact active count into out_count without writing.
+    export function export_handover_sessions(
+        server: *const StorageServer,
+        out_entries: *HandoverSessionEntry,
+        max_entries: u64,
+        out_count: *u64
+    ): i32
+        if server == nil or out_count == nil then
+            return format.STATUS_INVALID
+        end
+        local active_total: u64 = get_active_session_count(server)
+        out_count.* = active_total
+        if out_entries == nil then
+            return format.STATUS_OK
+        end
+        if active_total > max_entries then
+            return format.STATUS_OUT_OF_RANGE
+        end
+        if server.sessions == nil then
+            return format.STATUS_OK
+        end
+
+        local written: u64 = 0
+        local idx: u64 = 0
+        while idx < server.session_count do
+            local sess: *const ClientSession = &server.sessions[idx]
+            if sess.active ~= 0 then
+                local dst: *HandoverSessionEntry = &out_entries[written]
+                dst.session_id = sess.session_id
+                dst.root_object_id = sess.root_object_id
+                dst.rights = sess.rights_ceiling as u64
+                local slot_num: u64 = sess.channel_handle & 0xFFFF
+                if slot_num >= 4 and slot_num < 31 then
+                    dst.flags = HANDOVER_SESSION_FLAG_PREWIRED_SLOT | slot_num
+                else
+                    dst.flags = 0
+                end
+                written += 1
+            end
+            idx += 1
+        end
+        return format.STATUS_OK
+    end
+
+    // Restores a confined ClientSession from a validated HandoverBlob during standby activation.
+    // Verifies root_object_id exists on the mounted volume and avoids KEY_HANDOVER collisions.
+    export function restore_session(
+        server: *StorageServer,
+        channel_handle: u64,
+        requested_session_id: u64,
+        root_object_id: u64,
+        rights_ceiling: u32,
+        out_session_id: *u64
+    ): i32
+        if server == nil or out_session_id == nil then
+            return format.STATUS_INVALID
+        end
+        if root_object_id == format.INVALID_OBJECT_ID then
+            return format.STATUS_INVALID
+        end
+        if server.unmounted ~= 0 or server.volume.mounted == 0 then
+            return format.STATUS_IO_ERROR
+        end
+
+        local rec: format.DirectoryRecord
+        local rd_st: i32 = volume.get_object_record(&server.volume, root_object_id, &rec)
+        if rd_st ~= format.STATUS_OK then
+            return rd_st
+        end
+
+        local slot_st, chosen = alloc_session_slot(server)
+        if slot_st ~= format.STATUS_OK then
+            return slot_st
+        end
+
+        local sid: u64 = 0
+        if requested_session_id ~= 0
+            and requested_session_id ~= RESERVED_HANDOVER_SESSION_ID
+            and find_session_mut(server, requested_session_id) == nil
+        then
+            sid = requested_session_id
+            if sid >= server.next_session_id then
+                server.next_session_id = sid + 1
+                if server.next_session_id == RESERVED_HANDOVER_SESSION_ID then
+                    server.next_session_id += 1
+                end
+            end
+        else
+            sid = server.next_session_id
+            if sid == 0 or sid == RESERVED_HANDOVER_SESSION_ID then
+                sid += 1
+            end
+            server.next_session_id = sid + 1
+        end
+
+        crypto.zero_bytes(chosen as *u8, sizeof(ClientSession) as u64)
+        chosen.session_id = sid
+        chosen.channel_handle = channel_handle
+        chosen.root_object_id = root_object_id
+        chosen.active_transaction_id = 0
+        chosen.rights_ceiling = rights_ceiling
+        chosen.next_slab_id = 1
+        chosen.active = 1
+        out_session_id.* = sid
+        return format.STATUS_OK
+    end
+
+    // Flushes a crash-durable GeodeFS checkpoint barrier prior to live handover cutover.
+    // Keeps the volume mounted in memory so HO_OP_RESUME_LOCAL can resume immediately on abort.
+    export function flush_for_handover(server: *StorageServer): i32
+        if server == nil then
+            return format.STATUS_INVALID
+        end
+        if server.unmounted ~= 0 or server.volume.mounted == 0 then
+            return format.STATUS_IO_ERROR
+        end
+        if server.volume.read_only ~= 0 or (server.volume.superblock.flags & format.VOLUME_FLAG_READ_ONLY) ~= 0 then
+            return format.STATUS_OK
+        end
+        return volume.checkpoint_volume(&server.volume)
     end
 
     // Pops one active SlabEntry from session_id so storage.asm can unmap & close its VmObj handle.

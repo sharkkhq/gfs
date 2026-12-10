@@ -114,7 +114,9 @@ region rodata, alloc, align=8
     MSG_S9_LEN = 98
     msg_s10: byte "[STORAGE SERVER TEST] 10/10 PASS: Wave 2 RENAME_FLAG_REPLACE, real TX_ABORT rollback, SNAPSHOT_OP_LIST/ROLLBACK_SUBTREE & 0 leaks\n"
     MSG_S10_LEN = 130
-    msg_all: byte "[STORAGE SERVER HOST TEST] ALL 10 SUITES PASSED (0 memory leaks)\n"
+    msg_s11: byte "[STORAGE SERVER TEST] 11/11 PASS: Wave 5A-2 handover export/flush/restore_session, root confinement & 0 leaks\n"
+    MSG_S11_LEN = 110
+    msg_all: byte "[STORAGE SERVER HOST TEST] ALL 11 SUITES PASSED (0 memory leaks)\n"
     MSG_ALL_LEN = 65
     msg_fail: byte "[STORAGE SERVER HOST TEST] FAIL at step: "
     MSG_FAIL_LEN = 41
@@ -178,6 +180,12 @@ region bss, alloc, write, nobits, align=16
     id_w2_app:        reserve u64
     id_w2_staged:     reserve u64
     id_w2_notes:      reserve u64
+    server2:          reserve u8[srv.StorageServer.SIZE]
+    ho_entries:       reserve u8[srv.HandoverSessionEntry.SIZE * 4]
+    ho_cnt:           reserve u64
+    ho_sid:           reserve u64
+    ho_ch:            reserve u64
+    ho_sid2:          reserve u64
     id_w2_aborted:    reserve u64
 
     long_name_buf:    reserve u8[LONG_NAME_BYTES]
@@ -2948,6 +2956,197 @@ region text, alloc, exec, align=16
         test eax, eax
         jnz .fail_96
 
+        lea rdi, [rip + msg_s10]
+        mov esi, MSG_S10_LEN
+        call write_stdout
+
+        // ====================================================================
+        // SUITE 11: Wave 5A-2 Live Handover (export/flush/restore_session)
+        // ====================================================================
+        // Register a derived confined session (slot 37 -> non-prewired) alongside pre-wired Slot 4 root_sid
+        lea rdi, [rip + server]
+        mov esi, 0x10025                                // derived channel handle (slot 37)
+        mov rdx, [rip + id_docs]
+        mov ecx, srv.DEFAULT_ROOT_RIGHTS_RO
+        lea r8, [rip + ho_sid]
+        call srv.register_session
+        test eax, eax
+        jnz .fail_B0
+
+        // Verify get_active_session_at enumerates both active sessions cleanly
+        lea rdi, [rip + server]
+        xor esi, esi
+        lea rdx, [rip + ho_sid2]
+        lea rcx, [rip + ho_ch]
+        call srv.get_active_session_at
+        test eax, eax
+        jnz .fail_B0
+        mov rax, [rip + root_sid]
+        cmp [rip + ho_sid2], rax
+        jne .fail_B0
+        cmp qword [rip + ho_ch], 0x10004
+        jne .fail_B0
+
+        lea rdi, [rip + server]
+        mov esi, 1
+        lea rdx, [rip + ho_sid2]
+        lea rcx, [rip + ho_ch]
+        call srv.get_active_session_at
+        test eax, eax
+        jnz .fail_B0
+        mov rax, [rip + ho_sid]
+        cmp [rip + ho_sid2], rax
+        jne .fail_B0
+        cmp qword [rip + ho_ch], 0x10025
+        jne .fail_B0
+
+        lea rdi, [rip + server]
+        mov esi, 2
+        lea rdx, [rip + ho_sid2]
+        lea rcx, [rip + ho_ch]
+        call srv.get_active_session_at
+        cmp eax, format.STATUS_NOT_FOUND
+        jne .fail_B0
+
+        // Flush crash-durable checkpoint barrier (volume stays mounted for HO_OP_RESUME_LOCAL!)
+        lea rdi, [rip + server]
+        call srv.flush_for_handover
+        test eax, eax
+        jnz .fail_B1
+
+        // Query count & export HandoverSessionEntry[]
+        lea rdi, [rip + server]
+        xor esi, esi
+        xor edx, edx
+        lea rcx, [rip + ho_cnt]
+        call srv.export_handover_sessions
+        test eax, eax
+        jnz .fail_B1
+        cmp qword [rip + ho_cnt], 2
+        jne .fail_B1
+
+        lea rdi, [rip + server]
+        lea rsi, [rip + ho_entries]
+        mov edx, 4
+        lea rcx, [rip + ho_cnt]
+        call srv.export_handover_sessions
+        test eax, eax
+        jnz .fail_B1
+        // Entry 0: root_sid on Slot 4 -> flags == HANDOVER_SESSION_FLAG_PREWIRED_SLOT | 4
+        mov rax, [rip + root_sid]
+        cmp [rip + ho_entries + srv.HandoverSessionEntry.session_id], rax
+        jne .fail_B1
+        cmp qword [rip + ho_entries + srv.HandoverSessionEntry.root_object_id], format.ROOT_DIRECTORY_ID
+        jne .fail_B1
+        mov rax, srv.HANDOVER_SESSION_FLAG_PREWIRED_SLOT | 4
+        cmp [rip + ho_entries + srv.HandoverSessionEntry.flags], rax
+        jne .fail_B1
+        // Entry 1: confined /docs RO session on Slot 37 -> flags == 0
+        mov rax, [rip + id_docs]
+        cmp [rip + ho_entries + srv.HandoverSessionEntry.SIZE + srv.HandoverSessionEntry.root_object_id], rax
+        jne .fail_B1
+        cmp qword [rip + ho_entries + srv.HandoverSessionEntry.SIZE + srv.HandoverSessionEntry.rights], srv.DEFAULT_ROOT_RIGHTS_RO
+        jne .fail_B1
+        cmp qword [rip + ho_entries + srv.HandoverSessionEntry.SIZE + srv.HandoverSessionEntry.flags], 0
+        jne .fail_B1
+
+        // Standby v(N+1) mount on the checkpointed disk & restore sessions
+        lea rdi, [rip + server2]
+        lea rsi, [rip + backend]
+        mov edx, DISK_TOTAL_BLOCKS
+        mov ecx, DISK_BLOCK_BYTES
+        call srv.mount_and_start
+        test eax, eax
+        jnz .fail_B2
+
+        // Negative guard 1: nonexistent root_object_id MUST fail with STATUS_NOT_FOUND
+        lea rdi, [rip + server2]
+        mov esi, 0x10004
+        mov edx, 1
+        mov rcx, 0xdeadbeef
+        mov r8d, srv.DEFAULT_ROOT_RIGHTS_RO
+        lea r9, [rip + ho_sid2]
+        call srv.restore_session
+        cmp eax, format.STATUS_NOT_FOUND
+        jne .fail_B2
+
+        // Negative guard 2: requested_session_id == 0x10000 (reserved KEY_HANDOVER offset) MUST NOT assign 0x10000!
+        lea rdi, [rip + server2]
+        mov esi, 0x10004
+        mov edx, 0x10000
+        mov ecx, format.ROOT_DIRECTORY_ID
+        mov r8d, srv.DEFAULT_ROOT_RIGHTS_RW
+        lea r9, [rip + ho_sid2]
+        call srv.restore_session
+        test eax, eax
+        jnz .fail_B2
+        cmp qword [rip + ho_sid2], 0x10000
+        je .fail_B2
+
+        // Restore exported entry 1 (confined /docs RO session) into server2
+        lea rdi, [rip + server2]
+        mov esi, 0x10005
+        mov rdx, [rip + ho_entries + srv.HandoverSessionEntry.SIZE + srv.HandoverSessionEntry.session_id]
+        mov rcx, [rip + ho_entries + srv.HandoverSessionEntry.SIZE + srv.HandoverSessionEntry.root_object_id]
+        mov r8d, [rip + ho_entries + srv.HandoverSessionEntry.SIZE + srv.HandoverSessionEntry.rights]
+        lea r9, [rip + ho_sid2]
+        call srv.restore_session
+        test eax, eax
+        jnz .fail_B3
+
+        // Verify restored session on server2 sees /docs as root (parent_object_id == 0!)
+        mov edi, protocol.OPERATION_GET_OBJECT_INFO
+        xor esi, esi
+        xor edx, edx
+        xor ecx, ecx
+        xor r8d, r8d
+        call write_raw_header
+        mov r12, rax
+        mov rax, [rip + ho_sid2]
+        mov [rip + req_ctx + srv.RequestContext.session_id], rax
+        lea rax, [rip + req_buf]
+        mov [rip + req_ctx + srv.RequestContext.request_buffer], rax
+        mov dword [rip + req_ctx + srv.RequestContext.request_bytes], protocol.MessageHeader.SIZE
+        mov dword [rip + req_ctx + srv.RequestContext.reserved0], 0
+        mov qword [rip + req_ctx + srv.RequestContext.incoming_handle], 0
+        lea rax, [rip + rep_buf]
+        mov [rip + req_ctx + srv.RequestContext.reply_buffer], rax
+        mov dword [rip + req_ctx + srv.RequestContext.reply_capacity], 4096
+        mov dword [rip + req_ctx + srv.RequestContext.out_reply_bytes], 0
+        lea rdi, [rip + server2]
+        lea rsi, [rip + req_ctx]
+        lea rdx, [rip + action]
+        call srv.handle_request
+        test eax, eax
+        jnz .fail_B3
+        cmp dword [rip + rep_buf + protocol.MessageHeader.status], format.STATUS_OK
+        jne .fail_B3
+        lea rdi, [rip + rep_buf]
+        mov esi, [rip + req_ctx + srv.RequestContext.out_reply_bytes]
+        mov rdx, r12
+        lea rcx, [rip + obj_info]
+        call client.parse_object_info_reply
+        test eax, eax
+        jnz .fail_B3
+        mov rax, [rip + id_docs]
+        cmp [rip + obj_info + protocol.ObjectInfo.object_id], rax
+        jne .fail_B3
+        cmp qword [rip + obj_info + protocol.ObjectInfo.parent_object_id], 0
+        jne .fail_B3
+
+        // Cleanly discard standby server2 (never writing to disk) & close extra derived session on server
+        lea rdi, [rip + server2]
+        call srv.destroy_server
+        lea rdi, [rip + server]
+        mov rsi, [rip + ho_sid]
+        call srv.close_session
+        test eax, eax
+        jnz .fail_B4
+
+        lea rdi, [rip + msg_s11]
+        mov esi, MSG_S11_LEN
+        call write_stdout
+
         // UNMOUNT -> returns ACTION_SHUTDOWN!
         mov edi, protocol.OPERATION_UNMOUNT
         xor esi, esi
@@ -2985,9 +3184,6 @@ region text, alloc, exec, align=16
         mov esi, DISK_TOTAL_BYTES
         call munmap_anon
 
-        lea rdi, [rip + msg_s10]
-        mov esi, MSG_S10_LEN
-        call write_stdout
         lea rdi, [rip + msg_all]
         mov esi, MSG_ALL_LEN
         call write_stdout
@@ -3203,6 +3399,21 @@ region text, alloc, exec, align=16
         jmp fail_step
     .fail_A5:
         mov edi, 0x3541
+        jmp fail_step
+    .fail_B0:
+        mov edi, 0x3042
+        jmp fail_step
+    .fail_B1:
+        mov edi, 0x3142
+        jmp fail_step
+    .fail_B2:
+        mov edi, 0x3242
+        jmp fail_step
+    .fail_B3:
+        mov edi, 0x3342
+        jmp fail_step
+    .fail_B4:
+        mov edi, 0x3442
         jmp fail_step
 
     // Emit all imported library code regions

@@ -6,12 +6,15 @@
 //   Slot 0 = H_SELF_PROC  (OBJ_PROC)
 //   Slot 1 = H_SELF_SPACE (OBJ_VMSPACE)
 //   Slot 2 = H_SELF_JOB   (OBJ_JOB)
-//   Slot 3 = H_BLOCK_DEV  (DEV_KIND_BLK BlockVolume)
-//   Slot 4..31 = Pre-wired client ChannelEnds (auto-discovered via SYS_HANDLE_INSPECT)
+//   Slot 3 = H_BLOCK_DEV        (DEV_KIND_BLK BlockVolume)
+//   Slot 4..30 = Pre-wired client ChannelEnds (auto-discovered via SYS_HANDLE_INSPECT)
+//   Slot 31 = H_STORAGE_HANDOVER (optional OBJ_CHANNEL_END live-handover control channel)
 //
 // Entry Argument (`entry_arg` in abi.arg0):
 //   0 = Mount existing GFS v1 volume (exits with status 1 without writing a byte if blank/non-GFS!)
 //   1 = Format a fresh GFS v1 volume on H_BLOCK_DEV, then serve (or exit 0 if no client channels)
+//   2 = Standby handover target: wait on Slot 31 for HO_OP_ACTIVATE + sealed RO HandoverBlob,
+//       validate, mount H_BLOCK_DEV, restore & bind client sessions, reply HO_OP_READY, and serve!
 
 import "l0/types.asm" as typ
 import "l0/mm_types.asm" as mm
@@ -23,9 +26,11 @@ import "l0/errors.asm" as err
 import "std/crypto/blake3.asm" as blake3
 import "std/crypto/chacha20_poly1305.asm" as aead
 import "std/compress/lz4.asm" as lz4
+import "std/hash/crc32c.asm" as crc
 import "std/mem.asm" as mem
 import "user/lib/system_calls.asm" as usys
 import "user/lib/console_messages.asm" as pcon
+import "user/lib/handover.asm" as handover
 import "user/gfs/core/format.asm" as format
 import "user/gfs/core/crypto.asm" as crypto
 import "user/gfs/core/storage_io.asm" as storage_io
@@ -51,9 +56,10 @@ H_SELF_PROC               = pcon.H_SLOT_SELF_PROC   // Slot 0 = OBJ_PROC
 H_SELF_SPACE              = pcon.H_SLOT_SELF_SPACE  // Slot 1 = OBJ_VMSPACE
 H_SELF_JOB                = pcon.H_SLOT_SELF_JOB    // Slot 2 = OBJ_JOB
 H_BLOCK_DEV               = (1 << 16) | 3           // Slot 3 = DEV_KIND_BLK
+H_STORAGE_HANDOVER        = (1 << 16) | 31          // Slot 31 = optional handover control ChannelEnd
 
 DISCOVER_SLOT_FIRST       = 4
-DISCOVER_SLOT_END         = 32
+DISCOVER_SLOT_END         = 31                      // Slots 4..30 = up to 27 pre-wired client sessions
 
 PORT_CAPACITY             = ipc.PORT_MAX_CQ         // 64
 IO_BOUNCE_BYTES           = 131072                  // 128 KiB (32 pages <= 61-desc VirtIO-Blk SG limit & NVMe MDTS)
@@ -64,6 +70,11 @@ DEFAULT_METADATA_BYTES    = 16384
 // Port user_key ranges (disjoint, zero ambiguity)
 KEY_BLOCK_IO              = 1
 KEY_SESSION_BASE          = 0x10000
+KEY_HANDOVER              = 0x20000
+
+// Live handover defensive limits
+HANDOVER_MAX_BLOB_BYTES   = 16777216                // 16 MiB defensive upper bound on HandoverBlob VmObj
+HANDOVER_MAX_DISCOVERED   = 36                      // 27 pre-wired slots (4..30) + up to 7 moved ChannelEnds
 
 // Dynamic VmObj-backed memory allocator geometry (zero fixed heap cap!)
 LARGE_ALLOC_THRESHOLD     = 32768                   // >= 32 KiB: direct SYS_VMOBJ_CREATE + SYS_VM_MAP
@@ -75,11 +86,20 @@ SLAB_MAX_CHUNK_BYTES      = 1048576                 // grows dynamically up to 1
 MAP_AS_MEMORY_RO_RIGHTS   = typ.RIGHT_READ | typ.RIGHT_MAP | typ.RIGHT_INSPECT | typ.RIGHT_DUP | typ.RIGHT_TRANSFER
 
 // ============================================================================
+// Read-Only Data (W^X SEG_RO)
+// ============================================================================
+
+region rodata, alloc, align=16
+    emit crc.rodata
+end
+
+// ============================================================================
 // Service BSS State (Zero-Initialized, W^X SEG_RW)
 // ============================================================================
 
 region bss, write, nobits, align=16
     service_port_h:         reserve u64
+    handover_ctl_h:         reserve u64
     io_bounce_vmo_h:        reserve u64
     io_bounce_dma_h:        reserve u64
     io_bounce_va:           reserve u64
@@ -110,6 +130,10 @@ region bss, write, nobits, align=16
     rx_frame_buf:           reserve u8[ipc.CHAN_MAX_MSG_BYTES]
     tx_frame_buf:           reserve u8[ipc.CHAN_MAX_MSG_BYTES]
     rx_handles_buf:         reserve u64[ipc.CHAN_MAX_MSG_HANDLES]
+    ho_tx_buf:              reserve u8[handover.HandoverControlMsg.SIZE]
+    ho_extra_handles:       reserve u64[ipc.CHAN_MAX_MSG_HANDLES]
+    ho_disc_handles:        reserve u64[HANDOVER_MAX_DISCOVERED]
+    ho_disc_matched:        reserve u64[HANDOVER_MAX_DISCOVERED]
 
     storage_backend:        reserve u8[storage_io.StorageBackend.SIZE]
     format_options:         reserve u8[volume.FormatOptions.SIZE]
@@ -1466,6 +1490,1410 @@ region text, exec, align=16
         end
 
     // ========================================================================
+    // Live Handover Support (H_STORAGE_HANDOVER Slot 31, Handover v1)
+    // ========================================================================
+
+    // close_handle_array(arg0=arr_ptr, arg1=start_idx, arg2=count)
+    align 4
+    close_handle_array:
+        do
+            let arr @ abi.s0, idx @ abi.s1, cnt @ abi.s2
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let t0 @ abi.t0, t1 @ abi.t1
+
+            frame save abi.lr, abi.s0, abi.s1, abi.s2, align 16
+                arr := a0
+                idx := a1
+                cnt := a2
+                while idx <u cnt do
+                    t0 := idx
+                    t0 <<= 3
+                    t0 += arr
+                    a1 = mem64[t0]
+                    if a1 ~= 0 then
+                        t1 = 0
+                        mem64[t0] = t1
+                        a0 = sc.SYS_HANDLE_CLOSE
+                        a2 = 0
+                        a3 = 0
+                        a4 = 0
+                        a5 = 0
+                        invoke usys.u_syscall5
+                    end
+                    idx += 1
+                end
+            end
+            ret
+        end
+
+    // clear_pending_events() — discards queued client PortEvents prior to quiesce/rebind
+    align 4
+    clear_pending_events:
+        do
+            let t0 @ abi.t0, t1 @ abi.t1
+            t1 = 0
+            addr @t0, pending_events_head
+            mem64[t0] = t1
+            addr @t0, pending_events_tail
+            mem64[t0] = t1
+            ret
+        end
+
+    // compute_initial_session_rights(arg0=blk_rights)
+    align 4
+    compute_initial_session_rights:
+        do
+            let blk_r @ abi.arg0, t0 @ abi.t0, t1 @ abi.t1
+            t0 := blk_r
+            t0 &= typ.RIGHT_WRITE
+            addr @t1, server_state
+            blk_r:32 = mem32[t1 + srv.StorageServer.volume + volume.VolumeState.read_only]
+            if t0 ~= 0 then
+                if blk_r:32 == 0 then
+                    movi @t1, srv.DEFAULT_ROOT_RIGHTS_RW
+                    goto .store
+                end
+            end
+            movi @t1, srv.DEFAULT_ROOT_RIGHTS_RO
+        .store:
+            addr @t0, initial_session_rights
+            mem32[t0] = t1:32
+            ret
+        end
+
+    // validate_handover_ctrl_msg(arg0=buf, arg1=msg_bytes) -> ret0=err.OK or negative err
+    align 4
+    validate_handover_ctrl_msg:
+        do
+            let buf @ abi.arg0, mlen @ abi.arg1, r0 @ abi.ret0, t0 @ abi.t0, t1 @ abi.t1
+            if mlen ~= handover.HandoverControlMsg.SIZE then
+                r0 = err.ERR_INVAL
+                ret
+            end
+            t0:32 = mem32[buf + handover.HandoverControlMsg.magic]
+            movi @t1:32, handover.HANDOVER_MAGIC
+            if t0:32 ~= t1:32 then
+                r0 = err.ERR_INVAL
+                ret
+            end
+            t0 = mem16[buf + handover.HandoverControlMsg.ver_major]
+            if t0 ~= handover.HANDOVER_VER_MAJOR then
+                r0 = err.ERR_UNSUPPORTED
+                ret
+            end
+            r0 = err.OK
+            ret
+        end
+
+    // recv_handover_msg() -> (ret0=msg_bytes|(handle_count<<32), ret1=err)
+    align 4
+    recv_handover_msg:
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
+
+            addr @t0, handover_ctl_h
+            a1 = mem64[t0]
+            if a1 == 0 then
+                r0 = 0
+                r1 = err.ERR_BAD_HANDLE
+                ret
+            end
+
+            frame save abi.lr, align 16
+                addr @t0, chan_desc_buf
+                addr @t1, rx_frame_buf
+                mem64[t0 + ipc.ChanMsgDesc.bytes_ptr] = t1
+                addr @t1, rx_handles_buf
+                mem64[t0 + ipc.ChanMsgDesc.handles_ptr] = t1
+                movi @t1, ipc.CHAN_MAX_MSG_BYTES
+                mem32[t0 + ipc.ChanMsgDesc.bytes_len] = t1:32
+                t1 = ipc.CHAN_MAX_MSG_HANDLES
+                mem32[t0 + ipc.ChanMsgDesc.handles_len] = t1:32
+                t1 = 0
+                mem32[t0 + ipc.ChanMsgDesc.flags] = t1:32
+                mem32[t0 + ipc.ChanMsgDesc.pad] = t1:32
+
+                a0 = sc.SYS_CHAN_RECV
+                addr @t1, handover_ctl_h
+                a1 = mem64[t1]
+                addr @a2, chan_desc_buf
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+            end
+            ret
+        end
+
+    // send_handover_reply(arg0=op, arg1=epoch, arg2=aux, arg3=vmo_h) -> ret0=err
+    // Always consumes vmo_h (moved on success via GRANT_MOVE, closed on error).
+    align 4
+    send_handover_reply:
+        do
+            let vmo_h @ abi.s0, send_err @ abi.s1
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
+
+            frame save abi.lr, abi.s0, abi.s1, align 16
+                vmo_h := a3
+
+                addr @t0, handover_ctl_h
+                t0 = mem64[t0]
+                if t0 == 0 then
+                    if vmo_h ~= 0 then
+                        a0 = sc.SYS_HANDLE_CLOSE
+                        a1 := vmo_h
+                        a2 = 0
+                        a3 = 0
+                        a4 = 0
+                        a5 = 0
+                        invoke usys.u_syscall5
+                    end
+                    r0 = err.ERR_BAD_HANDLE
+                    goto .done
+                end
+
+                addr @t0, ho_tx_buf
+                movi @t1:32, handover.HANDOVER_MAGIC
+                mem32[t0 + handover.HandoverControlMsg.magic] = t1:32
+                t1 = handover.HANDOVER_VER_MAJOR
+                mem16[t0 + handover.HandoverControlMsg.ver_major] = t1
+                t1 = handover.HANDOVER_VER_MINOR
+                mem16[t0 + handover.HandoverControlMsg.ver_minor] = t1
+                mem32[t0 + handover.HandoverControlMsg.op] = a0:32
+                t1 = 0
+                mem32[t0 + handover.HandoverControlMsg.flags] = t1:32
+                mem64[t0 + handover.HandoverControlMsg.epoch] = a1
+                mem64[t0 + handover.HandoverControlMsg.aux] = a2
+
+                addr @t0, chan_desc_buf
+                addr @t1, ho_tx_buf
+                mem64[t0 + ipc.ChanMsgDesc.bytes_ptr] = t1
+                t1 = handover.HandoverControlMsg.SIZE
+                mem32[t0 + ipc.ChanMsgDesc.bytes_len] = t1:32
+                if vmo_h ~= 0 then
+                    addr @a0, tx_grant_buf
+                    mem64[a0 + st.HandleGrant.src_handle] = vmo_h
+                    t1 = 0
+                    mem32[a0 + st.HandleGrant.dst_slot] = t1:32
+                    movi @t1, MAP_AS_MEMORY_RO_RIGHTS
+                    mem32[a0 + st.HandleGrant.rights_mask] = t1:32
+                    t1 = st.GRANT_MOVE
+                    mem32[a0 + st.HandleGrant.flags] = t1:32
+                    t1 = 0
+                    mem32[a0 + st.HandleGrant.pad] = t1:32
+                    mem64[t0 + ipc.ChanMsgDesc.handles_ptr] = a0
+                    t1 = 1
+                    mem32[t0 + ipc.ChanMsgDesc.handles_len] = t1:32
+                else
+                    t1 = 0
+                    mem64[t0 + ipc.ChanMsgDesc.handles_ptr] = t1
+                    mem32[t0 + ipc.ChanMsgDesc.handles_len] = t1:32
+                end
+                t1 = 0
+                mem32[t0 + ipc.ChanMsgDesc.flags] = t1:32
+                mem32[t0 + ipc.ChanMsgDesc.pad] = t1:32
+
+                a0 = sc.SYS_CHAN_SEND
+                addr @t1, handover_ctl_h
+                a1 = mem64[t1]
+                addr @a2, chan_desc_buf
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                send_err := r1
+                if send_err ~= err.OK then
+                    if vmo_h ~= 0 then
+                        a0 = sc.SYS_HANDLE_CLOSE
+                        a1 := vmo_h
+                        a2 = 0
+                        a3 = 0
+                        a4 = 0
+                        a5 = 0
+                        invoke usys.u_syscall5
+                    end
+                end
+                r0 := send_err
+            .done:
+            end
+            ret
+        end
+
+    // unbind_all_sessions() — unbinds every active client session channel (4..30 + derived)
+    align 4
+    unbind_all_sessions:
+        do
+            let ord @ abi.s0
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, t0 @ abi.t0
+
+            frame save abi.lr, abi.s0, locals(sid: u64, ch_h: u64), align 16
+                ord = 0
+            .loop:
+                addr @a0, server_state
+                a1 := ord
+                addr_stack @a2, frame.sid
+                addr_stack @a3, frame.ch_h
+                invoke srv.get_active_session_at
+                if r0 ~= format.STATUS_OK then
+                    goto .done
+                end
+                a2 = mem64[stack + frame.ch_h]
+                if a2 ~= 0 then
+                    a0 = sc.SYS_PORT_BIND
+                    addr @t0, service_port_h
+                    a1 = mem64[t0]
+                    a3 = 0                              // PORT_BIND_UNBIND requires signals == 0
+                    a4 = 0
+                    a5 = ipc.PORT_BIND_UNBIND
+                    invoke usys.u_syscall5
+                end
+                ord += 1
+                goto .loop
+            .done:
+            end
+            ret
+        end
+
+    // rebind_all_sessions() — re-binds every active client session channel (4..30 + derived)
+    align 4
+    rebind_all_sessions:
+        do
+            let ord @ abi.s0
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, t0 @ abi.t0
+
+            frame save abi.lr, abi.s0, locals(sid: u64, ch_h: u64), align 16
+                ord = 0
+            .loop:
+                addr @a0, server_state
+                a1 := ord
+                addr_stack @a2, frame.sid
+                addr_stack @a3, frame.ch_h
+                invoke srv.get_active_session_at
+                if r0 ~= format.STATUS_OK then
+                    goto .done
+                end
+                a2 = mem64[stack + frame.ch_h]
+                if a2 ~= 0 then
+                    a0 = sc.SYS_PORT_BIND
+                    addr @t0, service_port_h
+                    a1 = mem64[t0]
+                    a3 = ipc.SIG_READABLE | ipc.SIG_PEER_CLOSED
+                    a4 = mem64[stack + frame.sid]
+                    movi @t0, KEY_SESSION_BASE
+                    a4 += t0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                end
+                ord += 1
+                goto .loop
+            .done:
+            end
+            ret
+        end
+
+    // execute_handover_prepare(arg0=req_epoch)
+    // Quiesces client channels, flushes GeodeFS checkpoint, exports sealed RO HandoverBlob,
+    // sends HO_OP_CHECKPOINT_OK, and waits for HO_OP_RESUME_LOCAL or HO_OP_RETIRE / peer close.
+    align 4
+    execute_handover_prepare:
+        do
+            let req_ep @ abi.s0, blob_vmo @ abi.s1, blob_va @ abi.s2, vmo_len @ abi.s3, total_len @ abi.s4
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
+
+            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(sess_cnt: u64, out_cnt: u64, fail_err: u64), align 16
+                req_ep := a0
+                blob_vmo = 0
+                blob_va = 0
+                vmo_len = 0
+                total_len = 0
+
+                // 1. Unbind every active client session channel (4..30 + derived) & drop stale queued client events
+                invoke unbind_all_sessions
+                invoke clear_pending_events
+
+                // 2. Flush crash-durable GeodeFS checkpoint barrier (keeps volume mounted for HO_OP_RESUME_LOCAL!)
+                addr @a0, server_state
+                invoke srv.flush_for_handover
+                if r0 ~= format.STATUS_OK then
+                    mem64[stack + frame.fail_err] = r0
+                    goto .prep_fail
+                end
+
+                // 3. Query active session count & size HandoverBlob VmObj
+                addr @a0, server_state
+                a1 = 0
+                a2 = 0
+                addr_stack @a3, frame.sess_cnt
+                invoke srv.export_handover_sessions
+                if r0 ~= format.STATUS_OK then
+                    mem64[stack + frame.fail_err] = r0
+                    goto .prep_fail
+                end
+
+                t0 = mem64[stack + frame.sess_cnt]
+                movi @t1, (HANDOVER_MAX_BLOB_BYTES - handover.HandoverBlobHeader.SIZE) >> 5
+                if t0 >u t1 then
+                    t1 = err.ERR_RANGE
+                    mem64[stack + frame.fail_err] = t1
+                    goto .prep_fail
+                end
+                t0 <<= 5                                // * StorageHandoverSession.SIZE (32)
+                total_len := t0
+                total_len += handover.HandoverBlobHeader.SIZE
+
+                a0 := total_len
+                invoke align_up_page
+                vmo_len := r0
+
+                a0 = sc.SYS_VMOBJ_CREATE
+                movi @a1, H_SELF_JOB
+                a2 := vmo_len
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    mem64[stack + frame.fail_err] = r1
+                    goto .prep_fail
+                end
+                blob_vmo := r0
+
+                movi @a0, H_SELF_SPACE
+                a1 = 0
+                a2 := blob_vmo
+                a3 = 0
+                a4 := vmo_len
+                a5 = mm.VM_PROT_READ | mm.VM_PROT_WRITE
+                invoke usys.u_sys_vm_map
+                if r1 ~= err.OK then
+                    mem64[stack + frame.fail_err] = r1
+                    goto .prep_fail
+                end
+                blob_va := r0
+
+                // 4. Populate HandoverBlobHeader + StorageHandoverSession[] + Castagnoli CRC32C
+                movi @t1:32, handover.HANDOVER_BLOB_MAGIC
+                mem32[blob_va + handover.HandoverBlobHeader.magic] = t1:32
+                t1 = handover.HO_SVC_STORAGE
+                mem16[blob_va + handover.HandoverBlobHeader.service_kind] = t1
+                t1 = handover.HANDOVER_VER_MAJOR
+                mem16[blob_va + handover.HandoverBlobHeader.ver_major] = t1
+                t1 = handover.HANDOVER_VER_MINOR
+                mem16[blob_va + handover.HandoverBlobHeader.ver_minor] = t1
+                t1 = 0
+                mem16[blob_va + handover.HandoverBlobHeader.flags] = t1
+                mem32[blob_va + handover.HandoverBlobHeader._pad] = t1:32
+                mem64[blob_va + handover.HandoverBlobHeader.epoch] = req_ep
+                t0 := total_len
+                t0 -= handover.HandoverBlobHeader.SIZE
+                mem64[blob_va + handover.HandoverBlobHeader.payload_bytes] = t0
+                t0 = mem64[stack + frame.sess_cnt]
+                mem32[blob_va + handover.HandoverBlobHeader.entry_count] = t0:32
+                mem32[blob_va + handover.HandoverBlobHeader.crc32c] = t1:32
+                mem64[blob_va + handover.HandoverBlobHeader.reserved] = t1
+
+                if t0 ~= 0 then
+                    addr @a0, server_state
+                    a1 := blob_va
+                    a1 += handover.HandoverBlobHeader.SIZE
+                    a2 := t0
+                    addr_stack @a3, frame.out_cnt
+                    invoke srv.export_handover_sessions
+                    if r0 ~= format.STATUS_OK then
+                        mem64[stack + frame.fail_err] = r0
+                        goto .prep_fail
+                    end
+                end
+
+                a0 := blob_va
+                a1 := total_len
+                invoke handover.finalize_blob_header
+                if r0 ~= err.OK then
+                    mem64[stack + frame.fail_err] = r0
+                    goto .prep_fail
+                end
+
+                // 5. Unmap RW BEFORE sealing RO (kernel requires write_maps == 0!)
+                a0 = sc.SYS_VM_UNMAP
+                movi @a1, H_SELF_SPACE
+                a2 := blob_va
+                a3 := vmo_len
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                blob_va = 0
+
+                a0 = sc.SYS_VMOBJ_SEAL_EXEC
+                a1 := blob_vmo
+                a2 = mm.VMO_SEAL_FLAG_READ_ONLY
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    mem64[stack + frame.fail_err] = r1
+                    goto .prep_fail
+                end
+
+                // 6. Send HO_OP_CHECKPOINT_OK moving sealed RO HandoverBlob VmObj (aux = total_len)
+                a0 = handover.HO_OP_CHECKPOINT_OK
+                a1 := req_ep
+                a2 := total_len
+                a3 := blob_vmo
+                blob_vmo = 0                            // ownership transferred to send_handover_reply
+                invoke send_handover_reply
+                if r0 ~= err.OK then
+                    invoke rebind_all_sessions
+                    goto .done
+                end
+
+                // 7. Quiesced wait: block at 0% CPU for HO_OP_RESUME_LOCAL or HO_OP_RETIRE / peer close
+            .quiesced_recv:
+                invoke recv_handover_msg
+                movi @t0, err.ERR_PEER_CLOSED
+                if r1 == t0 then
+                    // Peer closed while quiesced: exit cleanly WITHOUT writing to disk!
+                    a0 = 0
+                    invoke exit_service
+                end
+                movi @t0, err.ERR_AGAIN
+                if r1 == t0 then
+                .quiesced_wait:
+                    a0 = sc.SYS_PORT_WAIT
+                    addr @t0, service_port_h
+                    a1 = mem64[t0]
+                    addr @a2, port_event_buf
+                    a3 = 1
+                    a4 = 0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                    if r1 ~= err.OK then
+                        goto .quiesced_wait
+                    end
+                    addr @t0, port_event_buf
+                    t1 = mem16[t0 + ipc.PortEvent.kind]
+                    if t1 ~= ipc.PORT_EV_READY then
+                        goto .quiesced_wait
+                    end
+                    a0 = mem64[t0 + ipc.PortEvent.user_key]
+                    movi @t1, KEY_HANDOVER
+                    if a0 ~= t1 then
+                        // Ignore stale pre-quiesce client readiness events; rebind triggers fresh level check!
+                        goto .quiesced_wait
+                    end
+                    a1 = mem64[t0 + ipc.PortEvent.result0]
+                    t1 := a1
+                    t1 &= ipc.SIG_READABLE
+                    if t1 == 0 then
+                        a1 &= ipc.SIG_PEER_CLOSED
+                        if a1 ~= 0 then
+                            a0 = 0
+                            invoke exit_service
+                        end
+                        goto .quiesced_wait
+                    end
+                    goto .quiesced_recv
+                end
+                if r1 ~= err.OK then
+                    goto .quiesced_wait
+                end
+
+                // Unpack msg_bytes & close any unexpected moved handles
+                t0 := r0
+                movi @t1, 0xffffffff
+                t0 &= t1
+                mem64[stack + frame.out_cnt] = t0       // save msg_bytes
+                t1 := r0
+                t1 >>= 32
+                if t1 ~= 0 then
+                    addr @a0, rx_handles_buf
+                    a1 = 0
+                    a2 := t1
+                    invoke close_handle_array
+                end
+
+                addr @a0, rx_frame_buf
+                a1 = mem64[stack + frame.out_cnt]
+                invoke validate_handover_ctrl_msg
+                if r0 ~= err.OK then
+                    goto .quiesced_recv
+                end
+
+                addr @t0, rx_frame_buf
+                a0:32 = mem32[t0 + handover.HandoverControlMsg.op]
+                a1 = mem64[t0 + handover.HandoverControlMsg.epoch]
+                if a0:32 == handover.HO_OP_RESUME_LOCAL then
+                    mem64[stack + frame.out_cnt] = a1   // preserve epoch across helpers
+                    invoke clear_pending_events
+                    invoke rebind_all_sessions
+                    a0 = handover.HO_OP_READY
+                    a1 = mem64[stack + frame.out_cnt]
+                    a2 = 0
+                    a3 = 0
+                    invoke send_handover_reply
+                    goto .done
+                end
+                if a0:32 == handover.HO_OP_RETIRE then
+                    // v(N+1) now owns the disk: exit 0 cleanly WITHOUT writing a single byte to H_BLOCK_DEV!
+                    a0 = 0
+                    invoke exit_service
+                end
+                if a0:32 == handover.HO_OP_PING then
+                    a0 = handover.HO_OP_PONG
+                    a2 = 0
+                    a3 = 0
+                    invoke send_handover_reply
+                    goto .quiesced_recv
+                end
+                goto .quiesced_recv
+
+            .prep_fail:
+                if blob_va ~= 0 then
+                    a0 = sc.SYS_VM_UNMAP
+                    movi @a1, H_SELF_SPACE
+                    a2 := blob_va
+                    a3 := vmo_len
+                    a4 = 0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                end
+                if blob_vmo ~= 0 then
+                    a0 = sc.SYS_HANDLE_CLOSE
+                    a1 := blob_vmo
+                    a2 = 0
+                    a3 = 0
+                    a4 = 0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                end
+                invoke rebind_all_sessions
+                a0 = handover.HO_OP_CHECKPOINT_FAIL
+                a1 := req_ep
+                a2 = mem64[stack + frame.fail_err]
+                a3 = 0
+                invoke send_handover_reply
+            .done:
+            end
+            ret
+        end
+
+    // handle_handover_event(arg0=ready_signals) — dispatches messages on Slot 31 H_STORAGE_HANDOVER
+    align 4
+    handle_handover_event:
+        do
+            let sigs @ abi.s0, msg_len @ abi.s1
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
+
+            frame save abi.lr, abi.s0, abi.s1, align 16
+                sigs := a0
+            .recv_loop:
+                invoke recv_handover_msg
+                movi @t0, err.ERR_AGAIN
+                if r1 == t0 then
+                    t0 := sigs
+                    t0 &= ipc.SIG_PEER_CLOSED
+                    if t0 ~= 0 then
+                        goto .detach_ctl
+                    end
+                    goto .done
+                end
+                movi @t0, err.ERR_PEER_CLOSED
+                if r1 == t0 then
+                .detach_ctl:
+                    addr @t0, handover_ctl_h
+                    a2 = mem64[t0]
+                    if a2 ~= 0 then
+                        t1 = 0
+                        mem64[t0] = t1
+                        a0 = sc.SYS_PORT_BIND
+                        addr @t0, service_port_h
+                        a1 = mem64[t0]
+                        a3 = 0
+                        a4 = 0
+                        a5 = ipc.PORT_BIND_UNBIND
+                        invoke usys.u_syscall5
+                    end
+                    goto .done
+                end
+                if r1 ~= err.OK then
+                    goto .done
+                end
+
+                t0 := r0
+                movi @t1, 0xffffffff
+                t0 &= t1
+                msg_len := t0
+                t1 := r0
+                t1 >>= 32
+                if t1 ~= 0 then
+                    addr @a0, rx_handles_buf
+                    a1 = 0
+                    a2 := t1
+                    invoke close_handle_array
+                end
+
+                addr @a0, rx_frame_buf
+                a1 := msg_len
+                invoke validate_handover_ctrl_msg
+                if r0 ~= err.OK then
+                    goto .recv_loop
+                end
+
+                addr @t0, rx_frame_buf
+                a0:32 = mem32[t0 + handover.HandoverControlMsg.op]
+                a1 = mem64[t0 + handover.HandoverControlMsg.epoch]
+                if a0:32 == handover.HO_OP_PING then
+                    a0 = handover.HO_OP_PONG
+                    a2 = 0
+                    a3 = 0
+                    invoke send_handover_reply
+                    goto .recv_loop
+                end
+                if a0:32 == handover.HO_OP_PREPARE then
+                    a0 := a1
+                    invoke execute_handover_prepare
+                    goto .recv_loop
+                end
+                if a0:32 == handover.HO_OP_RETIRE then
+                    a0 = 0
+                    invoke exit_service
+                end
+                goto .recv_loop
+            .done:
+            end
+            ret
+        end
+
+    // is_blob_entry_used(arg0=entry_idx, arg1=disc_count) -> ret0=1 if already matched, else 0
+    align 4
+    is_blob_entry_used:
+        do
+            let target @ abi.arg0, cnt @ abi.arg1, r0 @ abi.ret0, t0 @ abi.t0, t1 @ abi.t1
+            let a2 @ abi.arg2, a3 @ abi.arg3
+            a2 := target
+            a2 += 1                                     // ho_disc_matched stores entry_idx + 1 (0 = unmatched)
+            addr @t0, ho_disc_matched
+            a3 = 0
+            while a3 <u cnt do
+                t1 = mem64[t0]
+                if t1 == a2 then
+                    r0 = 1
+                    ret
+                end
+                t0 += 8
+                a3 += 1
+            end
+            r0 = 0
+            ret
+        end
+
+    // run_standby_activation(arg0=total_blks, arg1=blk_rights)
+    // Standby handover target (entry_arg == 2): waits for HO_OP_ACTIVATE + sealed RO HandoverBlob,
+    // validates blob, mounts H_BLOCK_DEV, restores & binds client sessions, and replies HO_OP_READY.
+    align 4
+    run_standby_activation:
+        do
+            let total_blks @ abi.s0, blk_rights @ abi.s1, blob_va @ abi.s2, blob_map_len @ abi.s3, req_ep @ abi.s4
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
+
+            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(req_aux: u64, extra_cnt: u64, blob_vmo: u64, blob_val_len: u64, entry_cnt: u64, disc_cnt: u64, restored_cnt: u64, new_sid: u64, idx_j: u64, idx_i: u64, fail_err: u64, msg_len: u64), align 16
+                total_blks := a0
+                blk_rights := a1
+                blob_va = 0
+                blob_map_len = 0
+                req_ep = 0
+                t0 = 0
+                mem64[stack + frame.extra_cnt] = t0
+                mem64[stack + frame.blob_vmo] = t0
+
+            .sb_recv:
+                invoke recv_handover_msg
+                movi @t0, err.ERR_PEER_CLOSED
+                if r1 == t0 then
+                    a0 = 1
+                    invoke exit_service
+                end
+                movi @t0, err.ERR_AGAIN
+                if r1 == t0 then
+                .sb_wait:
+                    a0 = sc.SYS_PORT_WAIT
+                    addr @t0, service_port_h
+                    a1 = mem64[t0]
+                    addr @a2, port_event_buf
+                    a3 = 1
+                    a4 = 0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                    if r1 ~= err.OK then
+                        goto .sb_wait
+                    end
+                    addr @t0, port_event_buf
+                    t1 = mem16[t0 + ipc.PortEvent.kind]
+                    if t1 ~= ipc.PORT_EV_READY then
+                        goto .sb_wait
+                    end
+                    a0 = mem64[t0 + ipc.PortEvent.user_key]
+                    movi @t1, KEY_HANDOVER
+                    if a0 ~= t1 then
+                        goto .sb_wait
+                    end
+                    a1 = mem64[t0 + ipc.PortEvent.result0]
+                    t1 := a1
+                    t1 &= ipc.SIG_READABLE
+                    if t1 == 0 then
+                        a1 &= ipc.SIG_PEER_CLOSED
+                        if a1 ~= 0 then
+                            a0 = 1
+                            invoke exit_service
+                        end
+                        goto .sb_wait
+                    end
+                    goto .sb_recv
+                end
+                if r1 ~= err.OK then
+                    goto .sb_wait
+                end
+
+                // Unpack msg_bytes & copy received handles into ho_extra_handles[]
+                t0 := r0
+                movi @t1, 0xffffffff
+                t0 &= t1
+                mem64[stack + frame.msg_len] = t0
+                t1 := r0
+                t1 >>= 32
+                if t1 >u ipc.CHAN_MAX_MSG_HANDLES then
+                    t1 = ipc.CHAN_MAX_MSG_HANDLES
+                end
+                mem64[stack + frame.extra_cnt] = t1
+                a0 = 0
+                while a0 <u t1 do
+                    addr @a1, rx_handles_buf
+                    addr @a2, ho_extra_handles
+                    a3 := a0
+                    a3 <<= 3
+                    a1 += a3
+                    a2 += a3
+                    a4 = mem64[a1]
+                    mem64[a2] = a4
+                    a0 += 1
+                end
+
+                addr @a0, rx_frame_buf
+                a1 = mem64[stack + frame.msg_len]
+                invoke validate_handover_ctrl_msg
+                if r0 ~= err.OK then
+                    addr @a0, ho_extra_handles
+                    a1 = 0
+                    a2 = mem64[stack + frame.extra_cnt]
+                    invoke close_handle_array
+                    goto .sb_recv
+                end
+
+                addr @t0, rx_frame_buf
+                a0:32 = mem32[t0 + handover.HandoverControlMsg.op]
+                req_ep = mem64[t0 + handover.HandoverControlMsg.epoch]
+                t1 = mem64[t0 + handover.HandoverControlMsg.aux]
+                mem64[stack + frame.req_aux] = t1
+
+                if a0:32 == handover.HO_OP_PING then
+                    addr @a0, ho_extra_handles
+                    a1 = 0
+                    a2 = mem64[stack + frame.extra_cnt]
+                    invoke close_handle_array
+                    a0 = handover.HO_OP_PONG
+                    a1 := req_ep
+                    a2 = 0
+                    a3 = 0
+                    invoke send_handover_reply
+                    goto .sb_recv
+                end
+                if a0:32 == handover.HO_OP_RETIRE then
+                    addr @a0, ho_extra_handles
+                    a1 = 0
+                    a2 = mem64[stack + frame.extra_cnt]
+                    invoke close_handle_array
+                    a0 = 0
+                    invoke exit_service
+                end
+                if a0:32 ~= handover.HO_OP_ACTIVATE then
+                    addr @a0, ho_extra_handles
+                    a1 = 0
+                    a2 = mem64[stack + frame.extra_cnt]
+                    invoke close_handle_array
+                    goto .sb_recv
+                end
+
+                // 1. Validate HandoverBlob VmObj handle (ho_extra_handles[0])
+                t0 = mem64[stack + frame.extra_cnt]
+                if t0 == 0 then
+                    t1 = err.ERR_INVAL
+                    mem64[stack + frame.fail_err] = t1
+                    goto .sb_fail
+                end
+                addr @t0, ho_extra_handles
+                a1 = mem64[t0]
+                mem64[stack + frame.blob_vmo] = a1
+
+                a0 = sc.SYS_HANDLE_INSPECT
+                a2 = 0
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    mem64[stack + frame.fail_err] = r1
+                    goto .sb_fail
+                end
+                t0 := r0
+                movi @t1, 0xffff
+                t0 &= t1
+                if t0 ~= typ.OBJ_VMOBJ then
+                    t1 = err.ERR_INVAL
+                    mem64[stack + frame.fail_err] = t1
+                    goto .sb_fail
+                end
+
+                // 2. Map HandoverBlob VmObj RO (supports both aux == exact_len and aux == 0 auto-size!)
+                t0 = mem64[stack + frame.req_aux]
+                if t0 == 0 then
+                    movi @blob_map_len, typ.PAGE_SIZE
+                    movi @a0, H_SELF_SPACE
+                    a1 = 0
+                    a2 = mem64[stack + frame.blob_vmo]
+                    a3 = 0
+                    a4 := blob_map_len
+                    a5 = mm.VM_PROT_READ
+                    invoke usys.u_sys_vm_map
+                    if r1 ~= err.OK then
+                        mem64[stack + frame.fail_err] = r1
+                        goto .sb_fail
+                    end
+                    blob_va := r0
+
+                    t0 = mem64[blob_va + handover.HandoverBlobHeader.payload_bytes]
+                    t1 := t0
+                    t1 += handover.HandoverBlobHeader.SIZE
+                    if t1 <u handover.HandoverBlobHeader.SIZE then
+                        t0 = err.ERR_RANGE
+                        mem64[stack + frame.fail_err] = t0
+                        goto .sb_fail
+                    end
+                    movi @t0, HANDOVER_MAX_BLOB_BYTES
+                    if t1 >u t0 then
+                        t0 = err.ERR_RANGE
+                        mem64[stack + frame.fail_err] = t0
+                        goto .sb_fail
+                    end
+                    mem64[stack + frame.blob_val_len] = t1
+                    movi @t0, typ.PAGE_SIZE
+                    if t1 >u t0 then
+                        a0 = sc.SYS_VM_UNMAP
+                        movi @a1, H_SELF_SPACE
+                        a2 := blob_va
+                        a3 := blob_map_len
+                        a4 = 0
+                        a5 = 0
+                        invoke usys.u_syscall5
+                        blob_va = 0
+
+                        a0 = mem64[stack + frame.blob_val_len]
+                        invoke align_up_page
+                        blob_map_len := r0
+
+                        movi @a0, H_SELF_SPACE
+                        a1 = 0
+                        a2 = mem64[stack + frame.blob_vmo]
+                        a3 = 0
+                        a4 := blob_map_len
+                        a5 = mm.VM_PROT_READ
+                        invoke usys.u_sys_vm_map
+                        if r1 ~= err.OK then
+                            mem64[stack + frame.fail_err] = r1
+                            goto .sb_fail
+                        end
+                        blob_va := r0
+                    end
+                else
+                    if t0 <u handover.HandoverBlobHeader.SIZE then
+                        t1 = err.ERR_INVAL
+                        mem64[stack + frame.fail_err] = t1
+                        goto .sb_fail
+                    end
+                    movi @t1, HANDOVER_MAX_BLOB_BYTES
+                    if t0 >u t1 then
+                        t1 = err.ERR_RANGE
+                        mem64[stack + frame.fail_err] = t1
+                        goto .sb_fail
+                    end
+                    mem64[stack + frame.blob_val_len] = t0
+                    a0 := t0
+                    invoke align_up_page
+                    blob_map_len := r0
+
+                    movi @a0, H_SELF_SPACE
+                    a1 = 0
+                    a2 = mem64[stack + frame.blob_vmo]
+                    a3 = 0
+                    a4 := blob_map_len
+                    a5 = mm.VM_PROT_READ
+                    invoke usys.u_sys_vm_map
+                    if r1 ~= err.OK then
+                        mem64[stack + frame.fail_err] = r1
+                        goto .sb_fail
+                    end
+                    blob_va := r0
+                end
+
+                // 3. Validate HandoverBlobHeader + Castagnoli CRC32C for HO_SVC_STORAGE
+                a0 := blob_va
+                a1 = mem64[stack + frame.blob_val_len]
+                a2 = handover.HO_SVC_STORAGE
+                invoke handover.validate_blob_header
+                if r0 ~= err.OK then
+                    mem64[stack + frame.fail_err] = r0
+                    goto .sb_fail
+                end
+
+                // Verify entry_count fits within payload_bytes and every entry has non-zero root_object_id
+                t0:32 = mem32[blob_va + handover.HandoverBlobHeader.entry_count]
+                mem64[stack + frame.entry_cnt] = t0
+                t1 = mem64[blob_va + handover.HandoverBlobHeader.payload_bytes]
+                t1 >>= 5                                // payload_bytes / StorageHandoverSession.SIZE (32)
+                if t0 >u t1 then
+                    t1 = err.ERR_INVAL
+                    mem64[stack + frame.fail_err] = t1
+                    goto .sb_fail
+                end
+                a0 = 0
+                while a0 <u t0 do
+                    a1 := a0
+                    a1 <<= 5
+                    a1 += blob_va
+                    a1 += handover.HandoverBlobHeader.SIZE
+                    a2 = mem64[a1 + handover.StorageHandoverSession.root_object_id]
+                    if a2 == format.INVALID_OBJECT_ID then
+                        t1 = err.ERR_INVAL
+                        mem64[stack + frame.fail_err] = t1
+                        goto .sb_fail
+                    end
+                    a0 += 1
+                end
+
+                // 4. Mount GeodeFS volume from Slot 3 (H_BLOCK_DEV) in read-write mode
+                addr @a0, server_state
+                addr @a1, storage_backend
+                a2 := total_blks
+                movi @a3, DEFAULT_BLOCK_BYTES
+                invoke srv.mount_and_start
+                if r0 ~= format.STATUS_OK then
+                    mem64[stack + frame.fail_err] = r0
+                    goto .sb_fail
+                end
+
+                a0 := blk_rights
+                invoke compute_initial_session_rights
+
+                // 5. Collect client ChannelEnds: pre-wired Slots 4..30 + any moved ChannelEnds outside 4..30
+                addr @a0, ho_disc_matched
+                movi @a1, HANDOVER_MAX_DISCOVERED * 8
+                invoke mem.zero
+
+                t0 = 0
+                mem64[stack + frame.disc_cnt] = t0
+                mem64[stack + frame.restored_cnt] = t0
+
+                a0 = DISCOVER_SLOT_FIRST
+                mem64[stack + frame.idx_j] = a0
+            .sb_scan_slots:
+                a0 = mem64[stack + frame.idx_j]
+                if a0 >=u DISCOVER_SLOT_END then
+                    goto .sb_scan_extra
+                end
+                movi @t0, 1 << 16
+                t0 |= a0
+                mem64[stack + frame.new_sid] = t0       // temp save candidate handle
+                a0 = sc.SYS_HANDLE_INSPECT
+                a1 := t0
+                a2 = 0
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 == err.OK then
+                    t0 := r0
+                    movi @t1, 0xffff
+                    t0 &= t1
+                    if t0 == typ.OBJ_CHANNEL_END then
+                        a0 = mem64[stack + frame.disc_cnt]
+                        if a0 <u HANDOVER_MAX_DISCOVERED then
+                            addr @t0, ho_disc_handles
+                            t1 := a0
+                            t1 <<= 3
+                            t0 += t1
+                            t1 = mem64[stack + frame.new_sid]
+                            mem64[t0] = t1
+                            a0 += 1
+                            mem64[stack + frame.disc_cnt] = a0
+                        end
+                    end
+                end
+                a0 = mem64[stack + frame.idx_j]
+                a0 += 1
+                mem64[stack + frame.idx_j] = a0
+                goto .sb_scan_slots
+
+            .sb_scan_extra:
+                a0 = 1
+                mem64[stack + frame.idx_j] = a0
+            .sb_extra_loop:
+                a0 = mem64[stack + frame.idx_j]
+                a1 = mem64[stack + frame.extra_cnt]
+                if a0 >=u a1 then
+                    goto .sb_restore_pass1
+                end
+                addr @t0, ho_extra_handles
+                t1 := a0
+                t1 <<= 3
+                t0 += t1
+                a1 = mem64[t0]
+                if a1 ~= 0 then
+                    t1 = 0
+                    mem64[t0] = t1                      // take ownership from ho_extra_handles
+                    mem64[stack + frame.new_sid] = a1
+                    a0 = sc.SYS_HANDLE_INSPECT
+                    a2 = 0
+                    a3 = 0
+                    a4 = 0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                    if r1 == err.OK then
+                        t0 := r0
+                        movi @t1, 0xffff
+                        t0 &= t1
+                        if t0 == typ.OBJ_CHANNEL_END then
+                            t0 = mem64[stack + frame.new_sid]
+                            t0 &= t1                    // slot number
+                            if t0 <u DISCOVER_SLOT_FIRST then
+                                goto .sb_add_extra_ch
+                            end
+                            if t0 >=u DISCOVER_SLOT_END then
+                            .sb_add_extra_ch:
+                                a0 = mem64[stack + frame.disc_cnt]
+                                if a0 <u HANDOVER_MAX_DISCOVERED then
+                                    addr @t0, ho_disc_handles
+                                    t1 := a0
+                                    t1 <<= 3
+                                    t0 += t1
+                                    t1 = mem64[stack + frame.new_sid]
+                                    mem64[t0] = t1
+                                    a0 += 1
+                                    mem64[stack + frame.disc_cnt] = a0
+                                end
+                            end
+                            goto .sb_extra_next
+                        end
+                    end
+                    // Unexpected non-ChannelEnd handle: close immediately (zero leaks!)
+                    a0 = sc.SYS_HANDLE_CLOSE
+                    a1 = mem64[stack + frame.new_sid]
+                    a2 = 0
+                    a3 = 0
+                    a4 = 0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                end
+            .sb_extra_next:
+                a0 = mem64[stack + frame.idx_j]
+                a0 += 1
+                mem64[stack + frame.idx_j] = a0
+                goto .sb_extra_loop
+
+                // 6a. Pass 1: exact pre-wired slot match for entries carrying HANDOVER_SESSION_FLAG_PREWIRED_SLOT
+            .sb_restore_pass1:
+                t0 = 0
+                mem64[stack + frame.idx_j] = t0
+            .sb_p1_outer:
+                a0 = mem64[stack + frame.idx_j]
+                a1 = mem64[stack + frame.disc_cnt]
+                if a0 >=u a1 then
+                    goto .sb_restore_pass2
+                end
+                t0 = 0
+                mem64[stack + frame.idx_i] = t0
+            .sb_p1_inner:
+                a0 = mem64[stack + frame.idx_i]
+                a1 = mem64[stack + frame.entry_cnt]
+                if a0 >=u a1 then
+                    goto .sb_p1_next_j
+                end
+                a1 = mem64[stack + frame.disc_cnt]
+                invoke is_blob_entry_used
+                if r0 ~= 0 then
+                    goto .sb_p1_next_i
+                end
+
+                a0 = mem64[stack + frame.idx_i]
+                a0 <<= 5
+                a0 += blob_va
+                a0 += handover.HandoverBlobHeader.SIZE
+                t0 = mem64[a0 + handover.StorageHandoverSession.flags]
+                movi @t1, srv.HANDOVER_SESSION_FLAG_PREWIRED_SLOT
+                t1 &= t0
+                if t1 == 0 then
+                    goto .sb_p1_next_i
+                end
+                movi @t1, 0xffff
+                t0 &= t1                                // entry slot
+
+                addr @a1, ho_disc_handles
+                a2 = mem64[stack + frame.idx_j]
+                a2 <<= 3
+                a1 += a2
+                a1 = mem64[a1]                          // channel_handle
+                a2 := a1
+                a2 &= t1                                // discovered slot
+                if a2 ~= t0 then
+                    goto .sb_p1_next_i
+                end
+
+                // Exact slot match! Mark matched and restore session with attenuated rights
+                addr @t0, ho_disc_matched
+                t1 = mem64[stack + frame.idx_j]
+                t1 <<= 3
+                t0 += t1
+                t1 = mem64[stack + frame.idx_i]
+                t1 += 1
+                mem64[t0] = t1
+
+                a2 = mem64[a0 + handover.StorageHandoverSession.session_id]
+                a3 = mem64[a0 + handover.StorageHandoverSession.root_object_id]
+                a4 = mem64[a0 + handover.StorageHandoverSession.rights]
+                addr @t0, initial_session_rights
+                t1:32 = mem32[t0]
+                a4 &= t1
+                addr @a0, server_state
+                addr_stack @a5, frame.new_sid
+                invoke srv.restore_session
+                if r0 ~= format.STATUS_OK then
+                    mem64[stack + frame.fail_err] = r0
+                    goto .sb_fail
+                end
+
+                addr @t0, ho_disc_handles
+                t1 = mem64[stack + frame.idx_j]
+                t1 <<= 3
+                t0 += t1
+                a2 = mem64[t0]
+                a0 = sc.SYS_PORT_BIND
+                addr @t0, service_port_h
+                a1 = mem64[t0]
+                a3 = ipc.SIG_READABLE | ipc.SIG_PEER_CLOSED
+                a4 = mem64[stack + frame.new_sid]
+                movi @t0, KEY_SESSION_BASE
+                a4 += t0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    mem64[stack + frame.fail_err] = r1
+                    goto .sb_fail
+                end
+                t0 = mem64[stack + frame.restored_cnt]
+                t0 += 1
+                mem64[stack + frame.restored_cnt] = t0
+                goto .sb_p1_next_j
+
+            .sb_p1_next_i:
+                a0 = mem64[stack + frame.idx_i]
+                a0 += 1
+                mem64[stack + frame.idx_i] = a0
+                goto .sb_p1_inner
+            .sb_p1_next_j:
+                a0 = mem64[stack + frame.idx_j]
+                a0 += 1
+                mem64[stack + frame.idx_j] = a0
+                goto .sb_p1_outer
+
+                // 6b. Pass 2: match remaining channels to next unused blob entry, or safe root fallback
+            .sb_restore_pass2:
+                t0 = 0
+                mem64[stack + frame.idx_j] = t0
+            .sb_p2_outer:
+                a0 = mem64[stack + frame.idx_j]
+                a1 = mem64[stack + frame.disc_cnt]
+                if a0 >=u a1 then
+                    goto .sb_restore_done
+                end
+                addr @t0, ho_disc_matched
+                t1 := a0
+                t1 <<= 3
+                t0 += t1
+                t1 = mem64[t0]
+                if t1 ~= 0 then
+                    goto .sb_p2_next_j
+                end
+
+                // Find first unused blob entry
+                t0 = 0
+                mem64[stack + frame.idx_i] = t0
+            .sb_p2_find:
+                a0 = mem64[stack + frame.idx_i]
+                a1 = mem64[stack + frame.entry_cnt]
+                if a0 >=u a1 then
+                    goto .sb_p2_fallback_root
+                end
+                a1 = mem64[stack + frame.disc_cnt]
+                invoke is_blob_entry_used
+                if r0 == 0 then
+                    goto .sb_p2_use_entry
+                end
+                a0 = mem64[stack + frame.idx_i]
+                a0 += 1
+                mem64[stack + frame.idx_i] = a0
+                goto .sb_p2_find
+
+            .sb_p2_use_entry:
+                addr @t0, ho_disc_matched
+                t1 = mem64[stack + frame.idx_j]
+                t1 <<= 3
+                t0 += t1
+                t1 = mem64[stack + frame.idx_i]
+                t1 += 1
+                mem64[t0] = t1
+
+                a0 = mem64[stack + frame.idx_i]
+                a0 <<= 5
+                a0 += blob_va
+                a0 += handover.HandoverBlobHeader.SIZE
+
+                addr @t0, ho_disc_handles
+                t1 = mem64[stack + frame.idx_j]
+                t1 <<= 3
+                t0 += t1
+                a1 = mem64[t0]
+                a2 = mem64[a0 + handover.StorageHandoverSession.session_id]
+                a3 = mem64[a0 + handover.StorageHandoverSession.root_object_id]
+                a4 = mem64[a0 + handover.StorageHandoverSession.rights]
+                addr @t0, initial_session_rights
+                t1:32 = mem32[t0]
+                a4 &= t1
+                addr @a0, server_state
+                addr_stack @a5, frame.new_sid
+                invoke srv.restore_session
+                if r0 ~= format.STATUS_OK then
+                    mem64[stack + frame.fail_err] = r0
+                    goto .sb_fail
+                end
+                goto .sb_p2_bind
+
+            .sb_p2_fallback_root:
+                // Safe fallback to root session (e.g. when entry_count == 0)
+                addr @t0, ho_disc_handles
+                t1 = mem64[stack + frame.idx_j]
+                t1 <<= 3
+                t0 += t1
+                a1 = mem64[t0]
+                addr @a0, server_state
+                a2 = format.ROOT_DIRECTORY_ID
+                addr @t0, initial_session_rights
+                a3:32 = mem32[t0]
+                addr_stack @a4, frame.new_sid
+                invoke srv.register_session
+                if r0 ~= format.STATUS_OK then
+                    mem64[stack + frame.fail_err] = r0
+                    goto .sb_fail
+                end
+
+            .sb_p2_bind:
+                addr @t0, ho_disc_handles
+                t1 = mem64[stack + frame.idx_j]
+                t1 <<= 3
+                t0 += t1
+                a2 = mem64[t0]
+                a0 = sc.SYS_PORT_BIND
+                addr @t0, service_port_h
+                a1 = mem64[t0]
+                a3 = ipc.SIG_READABLE | ipc.SIG_PEER_CLOSED
+                a4 = mem64[stack + frame.new_sid]
+                movi @t0, KEY_SESSION_BASE
+                a4 += t0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    mem64[stack + frame.fail_err] = r1
+                    goto .sb_fail
+                end
+                t0 = mem64[stack + frame.restored_cnt]
+                t0 += 1
+                mem64[stack + frame.restored_cnt] = t0
+
+            .sb_p2_next_j:
+                a0 = mem64[stack + frame.idx_j]
+                a0 += 1
+                mem64[stack + frame.idx_j] = a0
+                goto .sb_p2_outer
+
+                // 7. Release HandoverBlob mapping & handle, reply HO_OP_READY, and start serving!
+            .sb_restore_done:
+                a0 = sc.SYS_VM_UNMAP
+                movi @a1, H_SELF_SPACE
+                a2 := blob_va
+                a3 := blob_map_len
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                blob_va = 0
+
+                a0 = sc.SYS_HANDLE_CLOSE
+                a1 = mem64[stack + frame.blob_vmo]
+                a2 = 0
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                t0 = 0
+                mem64[stack + frame.blob_vmo] = t0
+
+                a0 = handover.HO_OP_READY
+                a1 := req_ep
+                a2 = mem64[stack + frame.restored_cnt]
+                a3 = 0
+                invoke send_handover_reply
+                goto .done
+
+            .sb_fail:
+                if blob_va ~= 0 then
+                    a0 = sc.SYS_VM_UNMAP
+                    movi @a1, H_SELF_SPACE
+                    a2 := blob_va
+                    a3 := blob_map_len
+                    a4 = 0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                end
+                addr @a0, ho_extra_handles
+                a1 = 0
+                a2 = mem64[stack + frame.extra_cnt]
+                invoke close_handle_array
+                a0 = handover.HO_OP_CHECKPOINT_FAIL
+                a1 := req_ep
+                a2 = mem64[stack + frame.fail_err]
+                a3 = 0
+                invoke send_handover_reply
+                a0 = 1
+                invoke exit_service
+            .done:
+            end
+            ret
+        end
+
+    // ========================================================================
     // Service Entry Point (_start(arg0 = entry_arg))
     // ========================================================================
 
@@ -1614,7 +3042,58 @@ region text, exec, align=16
                 addr @t1, blk_now_nanoseconds
                 mem64[t0 + storage_io.StorageBackend.now_nanoseconds_fn] = t1
 
-                // 4. Startup Format (entry_arg == 1) or Read-Only Probe & Mount (entry_arg != 1)
+                // 3b. Inspect optional Slot 31 (H_STORAGE_HANDOVER) and bind to service_port_h with KEY_HANDOVER
+                a0 = sc.SYS_HANDLE_INSPECT
+                movi @a1, H_STORAGE_HANDOVER
+                a2 = 0
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 == err.OK then
+                    t0 := r0
+                    movi @t1, 0xffff
+                    t0 &= t1
+                    if t0 == typ.OBJ_CHANNEL_END then
+                        movi @t0, H_STORAGE_HANDOVER
+                        addr @t1, handover_ctl_h
+                        mem64[t1] = t0
+
+                        a0 = sc.SYS_PORT_BIND
+                        addr @t1, service_port_h
+                        a1 = mem64[t1]
+                        a2 := t0
+                        a3 = ipc.SIG_READABLE | ipc.SIG_PEER_CLOSED
+                        movi @a4, KEY_HANDOVER
+                        a5 = 0
+                        invoke usys.u_syscall5
+                        if r1 ~= err.OK then
+                            t1 = 0
+                            addr @t0, handover_ctl_h
+                            mem64[t0] = t1
+                            if entry_arg == 2 then
+                                a0 = 1
+                                invoke exit_service
+                            end
+                        end
+                    end
+                end
+
+                // 4. Standby Handover Mode (entry_arg == 2): defer mount & session binding until HO_OP_ACTIVATE!
+                if entry_arg == 2 then
+                    addr @t0, handover_ctl_h
+                    t0 = mem64[t0]
+                    if t0 == 0 then
+                        a0 = 1
+                        invoke exit_service
+                    end
+                    a0 := total_blks
+                    a1 := blk_rights
+                    invoke run_standby_activation
+                    goto .main_loop
+                end
+
+                // 4b. Startup Format (entry_arg == 1) or Read-Only Probe & Mount (entry_arg == 0)
                 if entry_arg == 1 then
                     addr @a0, format_options
                     a1 = volume.FormatOptions.SIZE
@@ -1648,22 +3127,10 @@ region text, exec, align=16
                 end
 
                 // Compute initial rights ceiling for pre-wired root client channels
-                t0 := blk_rights
-                t0 &= typ.RIGHT_WRITE
-                addr @t1, server_state
-                a0:32 = mem32[t1 + srv.StorageServer.volume + volume.VolumeState.read_only]
-                if t0 ~= 0 then
-                    if a0:32 == 0 then
-                        movi @t1, srv.DEFAULT_ROOT_RIGHTS_RW
-                        goto .store_init_rights
-                    end
-                end
-                movi @t1, srv.DEFAULT_ROOT_RIGHTS_RO
-            .store_init_rights:
-                addr @t0, initial_session_rights
-                mem32[t0] = t1:32
+                a0 := blk_rights
+                invoke compute_initial_session_rights
 
-                // 5. Discover all pre-wired OBJ_CHANNEL_END handles in slots 4..31 and bind them to service_port_h
+                // 5. Discover all pre-wired OBJ_CHANNEL_END handles in slots 4..30 and bind them to service_port_h
                 ch_count = 0
                 slot_i = DISCOVER_SLOT_FIRST
                 while slot_i <u DISCOVER_SLOT_END do
@@ -1753,6 +3220,12 @@ region text, exec, align=16
                     goto .main_loop
                 end
                 a0 = mem64[t0 + ipc.PortEvent.user_key]
+                movi @t1, KEY_HANDOVER
+                if a0 == t1 then
+                    a0 = mem64[t0 + ipc.PortEvent.result0]
+                    invoke handle_handover_event
+                    goto .main_loop
+                end
                 movi @t1, KEY_SESSION_BASE
                 if a0 <u t1 then
                     goto .main_loop
@@ -1789,8 +3262,10 @@ region text, exec, align=16
     emit blake3.text
     emit aead.text
     emit lz4.text
+    emit crc.text
     emit mem.text
     emit usys.text
+    emit handover.text
     emit crypto.text
     emit storage_io.text
     emit format.text
