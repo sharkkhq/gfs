@@ -1,4 +1,4 @@
--- user/gfs/shim/shim.lua — Groudon 6-Callback Kahlua (Lua 5.5) Storage Shim SDK (`groudon.shim`)
+-- user/gfs/shim/shim.lua — Ruby 6-Callback Kahlua (Lua 5.5) Storage Shim SDK (`ruby.shim`)
 -- Normative Spec: user/gfs/docs/storage-protocol-v1.md
 -- Plain English inside and out. Zero C-isms. Zero arbitrary limits.
 -- Freestanding Lua 5.5 / Kahlua compatible (uses only string, table, math, and 64-bit bitwise operators).
@@ -103,7 +103,7 @@ local shim = {
     CASE_INSENSITIVE_PRESERVING = 1,
     CASE_INSENSITIVE_UPPER      = 2,
 
-    -- Groudon canonical handle rights (matching src/l0_abi/types.asm & shim_sdk.hydro)
+    -- Ruby canonical handle rights (matching src/l0_abi/types.asm & shim_sdk.hydro)
     RIGHT_NONE      = 0,
     RIGHT_READ      = 1 << 3,
     RIGHT_WRITE     = 1 << 4,
@@ -115,7 +115,7 @@ local shim = {
     RIGHT_FLUSH     = 1 << 19,
     RIGHT_DMA       = 1 << 20,
 
-    -- Canonical status codes (exact 1:1 match with Groudon L0 src/l0_abi/errors.asm)
+    -- Canonical status codes (exact 1:1 match with Ruby L0 src/l0_abi/errors.asm)
     STATUS_OK            = 0,
     STATUS_INVALID       = -1,
     STATUS_BAD_HANDLE    = -2,
@@ -945,7 +945,7 @@ function Session:dispatch(request)
     return internal.make_reply(request, shim.STATUS_UNSUPPORTED, nil, 0)
 end
 
--- Drive a Groudon ChannelEnd / Port message loop over an explicit transport adapter.
+-- Drive a Ruby ChannelEnd / Port message loop over an explicit transport adapter.
 function Session:serve_channel(transport)
     if type(transport) ~= "table" or type(transport.receive) ~= "function" or type(transport.send) ~= "function" then
         return shim.STATUS_INVALID
@@ -964,12 +964,12 @@ end
 -- Define a validated 6-callback filesystem shim driver.
 function shim.define(callbacks)
     if type(callbacks) ~= "table" then
-        error("groudon.shim.define expects a callback table")
+        error("ruby.shim.define expects a callback table")
     end
     for i = 1, #internal.MANDATORY_CALLBACKS do
         local name = internal.MANDATORY_CALLBACKS[i]
         if type(callbacks[name]) ~= "function" then
-            error("groudon.shim.define missing mandatory Tier-0 callback: " .. name)
+            error("ruby.shim.define missing mandatory Tier-0 callback: " .. name)
         end
     end
 

@@ -3,7 +3,7 @@
 
 [shim]
 name = "POSIX Tar Archive"
-identifier = "groudon.shim.tar"
+identifier = "ruby.shim.tar"
 summary = "Read-only POSIX ustar, GNU longname, and PAX .tar archive filesystem shim"
 format_name = "tar"
 runtime = "kahlua"

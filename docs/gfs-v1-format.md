@@ -1,10 +1,10 @@
-# GFS v1 — Groudon Filesystem On-Disk Format & Engine Specification
+# GFS v1 — GeodeFS On-Disk Format & Engine Specification
 
-> **Status:** Authoritative clean-break **v1** specification (`"GROUDFS1"`, `groudon-os/gfs`).
+> **Status:** Authoritative clean-break **v1** specification (`"GEODEFS1"`, `sharkkhq/gfs`).
 > **Core Invariants:**
 > 1. **Plain English inside and out** — zero C abbreviations, zero Unix jargon (`TreePage` for B+Tree pages, `Object` for files and directories, `*_nanoseconds`, `DirectoryStatistics`), and zero module-name stutter.
 > 2. **Zero arbitrary limits** — full 64-bit volume sizes, file sizes, extent sizes, object identifiers, attribute counts, key slots, and feature masks; arbitrary-length UTF-8 filenames, volume labels, and extended attributes (inline fast path with automatic external-extent overflow); iterative arbitrary-depth directory trees; dynamically growable runtime tables bounded strictly by `Job` memory budgets and real hardware capacity.
-> 3. **Userspace owns the work; the kernel owns the grants** — executes in a restartable userspace service (`storage.gex`) over Groudon's mediated zero-copy `BlockVolume` + `DmaBuf` + `Port` + `ChannelEnd` + `VmObj` capabilities.
+> 3. **Userspace owns the work; the kernel owns the grants** — executes in a restartable userspace service (`storage.exe`) over Ruby's mediated zero-copy `BlockVolume` + `DmaBuf` + `Port` + `ChannelEnd` + `VmObj` capabilities.
 > 4. **End-to-end Merkle integrity** — parent-pointer BLAKE3-256 (default), XXH3-128 (opt-in), or AEAD authentication tags (encrypted) catch bitrot, torn writes, phantom writes, and misdirected writes.
 
 ---
@@ -13,7 +13,7 @@
 
 | Property | Design Rule |
 | :--- | :--- |
-| **Byte Order & Magic** | Little-endian integers across `x86_64` and `aarch64`. All 8-byte on-disk magic fields are stored as `[8]u8` byte arrays so on-disk bytes read naturally in hex dumps and static magic probes (`"GROUDFS1"`, `"GFSPAGE1"`, `"GFSLOG01"`). |
+| **Byte Order & Magic** | Little-endian integers across `x86_64` and `aarch64`. All 8-byte on-disk magic fields are stored as `[8]u8` byte arrays so on-disk bytes read naturally in hex dumps and static magic probes (`"GEODEFS1"`, `"GFSPAGE1"`, `"GFSLOG01"`). |
 | **Data Block Size (`block_bytes`)** | Any power of two `>= max(4096, physical_sector_bytes)` (default `4096`; `16384` supported natively). **All** on-disk `block_address` and `block_count` fields across every struct and tree are strictly in `block_bytes` units. |
 | **Metadata Page Size (`metadata_page_bytes`)** | Any power of two `>= block_bytes` (default `16384`; `4096` supported for small images). All intra-page offsets and lengths are `u32`. |
 | **Volume & File Sizes** | Full `u64` blocks (`total_blocks`) and full `u64` byte counts (`size_bytes`, `logical_bytes`, `stored_bytes`, `slice_offset_bytes`, `slice_length_bytes`). |
@@ -44,7 +44,7 @@ Block N-1               : Backup Superblock (slot_block_address == backup_block_
    - If Slot 0 is valid, it directly provides `block_bytes` and `total_blocks`. Read Slots `1, 2, 3` at `1 * block_bytes`, `2 * block_bytes`, `3 * block_bytes`.
    - If Slot 0 is torn/corrupt, probe candidate power-of-two `block_bytes = 4096 << k` (`k = 0..16`, bounded by volume byte length) at `1 * block_bytes`, `2 * block_bytes`, `3 * block_bytes`, and the end-of-volume backup superblock at `volume_bytes - block_bytes`.
 2. A primary superblock slot `s` (`0..3`) is valid iff:
-   - `magic == "GROUDFS1"`, `format_version == 1`, `generation >= 1`,
+   - `magic == "GEODEFS1"`, `format_version == 1`, `generation >= 1`,
    - `block_bytes` is a power of two `>= 4096`, `metadata_page_bytes` is a power of two `>= block_bytes`,
    - `(generation & 3) == s` AND `slot_block_address == s`,
    - `superblock_digest == BLAKE3_256(superblock[0x000 .. 0x3E0])`.
@@ -95,7 +95,7 @@ Every `LeafSlot.value_offset` MUST be **8-byte aligned** (rounded down to a mult
 
 ```hydro
 // 8-byte natural-order magic constants (stored as [8]u8 on disk)
-// SUPERBLOCK_MAGIC = "GROUDFS1"
+// SUPERBLOCK_MAGIC = "GEODEFS1"
 // TREE_PAGE_MAGIC  = "GFSPAGE1"
 // INTENT_LOG_MAGIC = "GFSLOG01"
 export const FORMAT_VERSION_1: u32  = 1
@@ -202,7 +202,7 @@ const assert(sizeof(ExtentRecord) == 104)
 
 // 3. Volume Superblock — 1024 bytes (clean room for future roots; occupies bytes [0..1024) of >= 4 KiB slot)
 export struct Superblock
-    magic:                         [8]u8        // +0x000 "GROUDFS1"
+    magic:                         [8]u8        // +0x000 "GEODEFS1"
     format_version:                u32          // +0x008 FORMAT_VERSION_1 (1)
     flags:                         u32          // +0x00C VOLUME_FLAG_*
     generation:                    u64          // +0x010 monotonic checkpoint generation (>= 1; slot = gen & 3)

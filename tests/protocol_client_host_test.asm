@@ -27,10 +27,10 @@ region rodata, alloc, align=8
     str_with_nul:         byte "foo", 0, "bar"
     STR_WITH_NUL_LEN      = 7
 
-    str_nested_path:      byte "projects//groudon/./user///gfs/client.hydro/"
-    STR_NESTED_PATH_LEN   = 44
+    str_nested_path:      byte "projects//ruby/./user///gfs/client.hydro/"
+    STR_NESTED_PATH_LEN   = 41
     str_comp_projects:    byte "projects"
-    str_comp_groudon:     byte "groudon"
+    str_comp_ruby:        byte "ruby"
     str_comp_user:        byte "user"
     str_comp_gfs:         byte "gfs"
     str_comp_client:      byte "client.hydro"
@@ -50,7 +50,7 @@ region rodata, alloc, align=8
     STR_NUL_PATH_LEN      = 12
 
     str_fmt_gfs:          byte "gfs"
-    str_new_gvec:         byte "new.gvec"
+    str_new_vex:          byte "icon.vex"
     str_old_txt:          byte "old.txt"
     str_alpha:            byte "alpha"
     str_beta_txt:         byte "beta.txt"
@@ -564,7 +564,7 @@ _start:
 // Test 3: Iterative Arbitrary-Depth Relative Path Splitter
 // ============================================================================
 .t3:
-    // Walk "projects//groudon/./user///gfs/client.hydro/"
+    // Walk "projects//ruby/./user///gfs/client.hydro/"
     lea rdi, [rip + path_walker]
     lea rsi, [rip + str_nested_path]
     mov edx, STR_NESTED_PATH_LEN
@@ -588,18 +588,18 @@ _start:
     cmp eax, 1
     jne .t3_fail
 
-    // Component 2: "groudon" (7)
+    // Component 2: "ruby" (4)
     lea rdi, [rip + path_walker]
     lea rsi, [rip + comp_span]
     call client.next_path_component
     cmp eax, client.PATH_WALK_COMPONENT
     jne .t3_fail
     lea rbx, [rip + comp_span]
-    cmp qword [rbx + client.ByteSpan.byte_count], 7
+    cmp qword [rbx + client.ByteSpan.byte_count], 4
     jne .t3_fail
     mov rdi, [rbx + client.ByteSpan.data]
-    lea rsi, [rip + str_comp_groudon]
-    mov edx, 7
+    lea rsi, [rip + str_comp_ruby]
+    mov edx, 4
     call bytes_eq
     cmp eax, 1
     jne .t3_fail
@@ -1019,7 +1019,7 @@ _start:
     mov word  [rbx + client.CreateObjectParams.kind], proto.OBJECT_KIND_FILE
     mov word  [rbx + client.CreateObjectParams.create_flags], 1
     mov dword [rbx + client.CreateObjectParams.requested_rights], 0x3F
-    lea rax, [rip + str_new_gvec]
+    lea rax, [rip + str_new_vex]
     mov [rbx + client.CreateObjectParams.name + client.NameInput.inline_data], rax
     mov qword [rbx + client.CreateObjectParams.name + client.NameInput.byte_count], 8
 
@@ -1039,7 +1039,7 @@ _start:
     cmp word [rbx + 48 + proto.CreateObjectRequest.kind], proto.OBJECT_KIND_FILE
     jne .t5_fail
     lea rdi, [rbx + 80]
-    lea rsi, [rip + str_new_gvec]
+    lea rsi, [rip + str_new_vex]
     mov edx, 8
     call bytes_eq
     cmp eax, 1

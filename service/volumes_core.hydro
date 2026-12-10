@@ -635,7 +635,7 @@ region text
     end
 
     // Identify built-in filesystems statically from a read-only ProbeWindow:
-    //   - GFS v1:  "GROUDFS1" at 0 + format_version == 1 (LE u32) at 8
+    //   - GFS v1:  "GEODEFS1" at 0 + format_version == 1 (LE u32) at 8
     //   - FAT32:   0x55 0xAA at 510 + "FAT32   " at 82
     //   - exFAT:   "EXFAT   " at 3
     //   - NTFS:    "NTFS    " at 3
@@ -647,7 +647,7 @@ region text
             return FILESYSTEM_UNKNOWN
         end
 
-        // 1. Native GFS v1: "GROUDFS1" at offset 0 + format_version == 1 at offset 8
+        // 1. Native GFS v1: "GEODEFS1" at offset 0 + format_version == 1 at offset 8
         local gfs_header: *const u8 = probe_slice_at(window, 0, 12)
         if (gfs_header as u64) ~= 0 then
             if format.check_superblock_magic(gfs_header) then

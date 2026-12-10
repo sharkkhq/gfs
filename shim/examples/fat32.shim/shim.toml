@@ -1,13 +1,13 @@
 # user/gfs/shim/examples/fat32.shim/shim.toml — FAT32 / FAT16 Removable & ESP Volume Shim Manifest
-# Matched statically by volumes.gex BEFORE executing any untrusted parser code.
+# Matched statically by volumes.exe BEFORE executing any untrusted parser code.
 
 [shim]
 name = "FAT32 / FAT16 Volume"
-identifier = "groudon.shim.fat32"
+identifier = "ruby.shim.fat32"
 summary = "Sandboxed Tier-1 mutable FAT32 and FAT16 shim for EFI System Partitions and removable media"
 format_name = "fat32"
 runtime = "native"
-entry = "main.gex"
+entry = "main.exe"
 protocol_version = 1
 profile_tier = 1
 source_kind = "block_volume"

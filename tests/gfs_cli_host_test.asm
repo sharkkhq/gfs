@@ -137,7 +137,7 @@ _start:
     mov [rbx + 8*8], rax
     lea rax, [rip + s_d_sys]
     mov [rbx + 9*8], rax
-    lea rax, [rip + s_d_sysfonts]
+    lea rax, [rip + s_d_sysdocs]
     mov [rbx + 10*8], rax
     lea rax, [rip + s_f_mkdir]
     mov [rbx + 11*8], rax
@@ -149,7 +149,7 @@ _start:
     mov [rbx + 14*8], rax
     lea rax, [rip + s_d_sys]
     mov [rbx + 15*8], rax
-    lea rax, [rip + s_d_sysfonts]
+    lea rax, [rip + s_d_sysdocs]
     mov [rbx + 16*8], rax
     lea rax, [rip + s_f_seed]
     mov [rbx + 17*8], rax
@@ -258,7 +258,7 @@ _start:
     mov esi, MSG_PASS_3_LEN
     call write_msg
 
-    // ---- 4. Verify immutable flags & find extent block of System/Fonts/default.gfnt ----
+    // ---- 4. Verify immutable flags & find extent block of System/Docs/gfs-v1-format.md ----
     lea rdi, [rip + s_img]
     lea rsi, [rip + img_size_q]
     call io.open_image_readonly
@@ -331,7 +331,7 @@ _start:
     xor r8d, r8d
     call lookup_and_check_imm
 
-    // Check System (ro) -> Fonts (ro) -> default.gfnt (ro, extent-backed!)
+    // Check System (ro) -> Docs (ro) -> gfs-v1-format.md (ro, extent-backed!)
     mov rdi, rbx
     mov esi, format.ROOT_DIRECTORY_ID
     lea rdx, [rip + s_d_sys]
@@ -340,19 +340,19 @@ _start:
     call lookup_and_check_imm
     mov rdi, rbx
     mov rsi, rax
-    lea rdx, [rip + s_n_fonts]
-    mov ecx, 5
+    lea rdx, [rip + s_n_docs]
+    mov ecx, 4
     mov r8d, 1
     call lookup_and_check_imm
     mov rdi, rbx
     mov rsi, rax
-    lea rdx, [rip + s_n_defgfnt]
-    mov ecx, 12
+    lea rdx, [rip + s_n_specdoc]
+    mov ecx, 16
     mov r8d, 1
     call lookup_and_check_imm
-    mov [rip + gfnt_obj_id], rax
+    mov [rip + specdoc_obj_id], rax
 
-    // Look up RECORD_EXTENT at offset 0 for default.gfnt in root ObjectTree
+    // Look up RECORD_EXTENT at offset 0 for gfs-v1-format.md in root ObjectTree
     lea rdi, [rip + tree_ctx_buf]
     mov rsi, tree.TreeContext.SIZE
     call crypto.zero_bytes
@@ -373,7 +373,7 @@ _start:
     mov rsi, format.TreeKey.SIZE
     call crypto.zero_bytes
     lea r13, [rip + tree_key_buf]
-    mov rax, [rip + gfnt_obj_id]
+    mov rax, [rip + specdoc_obj_id]
     mov [r13 + format.TreeKey.primary_key], rax
     mov byte [r13 + format.TreeKey.record_kind], format.RECORD_EXTENT
 
@@ -864,12 +864,12 @@ s_f_seeddirro: byte "--seed-dir-ro", 0
 
 s_d_apps:      byte "Applications", 0
 s_d_sys:       byte "System", 0
-s_d_sysfonts:  byte "System/Fonts", 0
+s_d_sysdocs:   byte "System/Docs", 0
 s_d_home:      byte "Home", 0
 s_d_homedoc:   byte "Home/Documents", 0
 s_d_settings:  byte "Settings", 0
 s_seed1:       byte "Settings/startup.lua=user/startup.lua", 0
-s_seedro1:     byte "System/Fonts/default.gfnt=assets/rayquaza/fonts/fonts.gfnt", 0
+s_seedro1:     byte "System/Docs/gfs-v1-format.md=user/gfs/docs/gfs-v1-format.md", 0
 s_seeddirro1:  byte "Applications/Showcase.app=user/apps/showcase", 0
 s_seeddirro2:  byte "Applications/Calculator.app=user/apps/calculator", 0
 s_seed_missing: byte "bad.txt=/tmp/opencode/does_not_exist_12345", 0
@@ -882,8 +882,8 @@ s_p_startup:   byte "/Settings/startup.lua", 0
 s_n_showcase:  byte "Showcase.app", 0
 s_n_apptoml:   byte "app.toml", 0
 s_n_startup:   byte "startup.lua", 0
-s_n_fonts:     byte "Fonts", 0
-s_n_defgfnt:   byte "default.gfnt", 0
+s_n_docs:      byte "Docs", 0
+s_n_specdoc:   byte "gfs-v1-format.md", 0
 
 msg_pass_1: byte "[GFS CLI TEST] 1/11 PASS: pack multi-directory seeded image (--ro-dir, --mkdir, --seed, --seed-ro, --seed-dir-ro)\n"
 MSG_PASS_1_LEN = 114
@@ -944,8 +944,8 @@ text_end:
 
 argv_buf        = text_end
 img_size_q      = argv_buf + 256
-gfnt_obj_id     = img_size_q + 8
-got_bytes_q     = gfnt_obj_id + 8
+specdoc_obj_id  = img_size_q + 8
+got_bytes_q     = specdoc_obj_id + 8
 target_data_blk = got_bytes_q + 8
 flip_byte_buf   = target_data_blk + 8
 disk_state      = flip_byte_buf + 16

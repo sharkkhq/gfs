@@ -1,4 +1,4 @@
-// user/gfs/protocol/client.hydro — Groudon Storage Protocol v1 Client Library
+// user/gfs/protocol/client.hydro — Ruby Storage Protocol v1 (OSP v1) Client Library
 // Compiled by: .kyogre-pinned/hydro compile -t portable -I . user/gfs/protocol/client.hydro -o user/gfs/protocol/client.asm
 // Plain English inside and out. Zero C-isms. Zero arbitrary limits. Dual-arch sysv_x64 + aapcs64.
 

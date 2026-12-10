@@ -1,13 +1,13 @@
 # user/gfs/shim/examples/virtiofs.shim/shim.toml — QEMU / KVM virtio-fs Host Bridge Shim Manifest
-# Exposes a QEMU virtio-fs shared host directory over Groudon Storage Protocol v1 with zero kernel VFS.
+# Exposes a QEMU virtio-fs shared host directory over Ruby Storage Protocol v1 with zero kernel VFS.
 
 [shim]
 name = "VirtIO-FS Host Bridge"
-identifier = "groudon.shim.virtiofs"
+identifier = "ruby.shim.virtiofs"
 summary = "Sandboxed Tier-2 QEMU/KVM virtio-fs host-filesystem bridge over Storage Protocol v1"
 format_name = "virtiofs"
 runtime = "native"
-entry = "main.gex"
+entry = "main.exe"
 protocol_version = 1
 profile_tier = 2
 source_kind = "device"

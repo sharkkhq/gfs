@@ -74,7 +74,7 @@ region rodata, alloc, align=8
     str_tx_body:      byte "Committed inside MVCC transaction!"
     STR_TX_BODY_LEN   = 34
     str_attr_short_n: byte "user.author"
-    str_attr_short_v: byte "Groudon-GFS"
+    str_attr_short_v: byte "Ruby-GFS-v1"
     str_attr_big_n:   byte "user.slab_blob"
 
     msg_s1: byte "[STORAGE SERVER TEST] 1/9 PASS: Blank-disk read-only probe (0 writes), format & GET_VOLUME_INFO\n"
@@ -1573,7 +1573,7 @@ region text, alloc, exec, align=16
         // ====================================================================
         // SUITE 7: Extended Attributes (Inline + 6000B Slab GET/SET/DELETE)
         // ====================================================================
-        // 7a. Inline ATTRIBUTE_SET on /docs ("user.author" = "Groudon-GFS")
+        // 7a. Inline ATTRIBUTE_SET on /docs ("user.author" = "Ruby-GFS-v1")
         mov edi, protocol.OPERATION_ATTRIBUTE_SET
         mov rsi, [rip + id_docs]
         xor edx, edx

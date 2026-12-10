@@ -1,5 +1,5 @@
-// user/gfs/cli/gfs_groudon.asm — Native Dual-Arch Groudon OS GFS v1 Verifier & Confined RPC Worker
-// Artifact: /System/Commands/gfs.gex (100% PIC, Dual-Arch sysv_x64 + aapcs64, --no-simd, --emit gex, Strict W^X, 0 BSS)
+// user/gfs/cli/gfs_ruby.asm — Native Dual-Arch Ruby OS GeodeFS (GFS v1) Verifier & Confined RPC Worker
+// Artifact: /System/Commands/gfs.exe (100% PIC, Dual-Arch sysv_x64 + aapcs64, --no-simd, --emit gex, Strict W^X, 0 BSS)
 //
 // Reuses user/gfs/core/{format,crypto,storage_io,tree,allocator,volume}.asm directly with zero duplication.
 //
@@ -9,8 +9,8 @@
 //     mounts the image strictly read-only via volume.mount_volume, dispatches OP_VERIFY_IMAGE (full Merkle
 //     B+Tree + extent checksum scrub via volume.verify_volume) or OP_INFO_IMAGE (volume stats + object counts),
 //     unmounts and releases all temporary VmObjs cleanly, sends GfsReply on Slot 3, exits 0.
-//   Mode B — Interactive Shell Self-Check (Slot 3 != OBJ_CHANNEL_END, e.g. `run /System/Commands/gfs.gex`):
-//     Prints architecture, GFS v1 Merkle CoW B+Tree engine capabilities, and Slot 3..7 confinement self-audit
+//   Mode B — Interactive Shell Self-Check (Slot 3 != OBJ_CHANNEL_END, e.g. `run /System/Commands/gfs.exe`):
+//     Prints architecture, GeodeFS (GFS v1) Merkle CoW B+Tree engine capabilities, and Slot 3..7 confinement self-audit
 //     on H_PANE_CONSOLE, then exits 0.
 
 import "l0/types.asm" as typ
@@ -263,13 +263,13 @@ end
 
 region rodata, alloc, align=8
     if_arch x86
-        msg_banner: byte "[gfs.gex] Groudon GFS v1 Merkle CoW B+Tree tool (arch=x86_64, PIC, W^X, zero-SIMD, zero-BSS)\n", 0
+        msg_banner: byte "[gfs.exe] Ruby OS GeodeFS (GFS v1) Merkle CoW B+Tree tool (arch=x86_64, PIC, W^X, zero-SIMD, zero-BSS)\n", 0
     elseif_arch aarch64
-        msg_banner: byte "[gfs.gex] Groudon GFS v1 Merkle CoW B+Tree tool (arch=aarch64, PIC, W^X, zero-SIMD, zero-BSS)\n", 0
+        msg_banner: byte "[gfs.exe] Ruby OS GeodeFS (GFS v1) Merkle CoW B+Tree tool (arch=aarch64, PIC, W^X, zero-SIMD, zero-BSS)\n", 0
     end
-    msg_engine: byte "[gfs.gex] engine: GROUDFS1 superblock ring, BLAKE3-256 Merkle B+Trees, CoW extents, LZ4, AEAD, full scrub\n", 0
-    msg_mode:   byte "[gfs.gex] mode: interactive self-check (Slot 3 ChannelEnd enables confined OP_VERIFY_IMAGE / OP_INFO_IMAGE)\n", 0
-    msg_audit:  byte "[gfs.gex] confinement s3=? s4=? s5=? s6=? s7=?\n", 0
+    msg_engine: byte "[gfs.exe] engine: GEODEFS1 superblock ring, BLAKE3-256 Merkle B+Trees, CoW extents, LZ4, AEAD, full scrub\n", 0
+    msg_mode:   byte "[gfs.exe] mode: interactive self-check (Slot 3 ChannelEnd enables confined OP_VERIFY_IMAGE / OP_INFO_IMAGE)\n", 0
+    msg_audit:  byte "[gfs.exe] confinement s3=? s4=? s5=? s6=? s7=?\n", 0
 end
 
 // ============================================================================
@@ -1422,7 +1422,7 @@ region text, exec, align=16
                 addr @a0, msg_mode
                 invoke write_console_cstr
 
-                // Copy audit template "[gfs.gex] confinement s3=? s4=? s5=? s6=? s7=?\n"
+                // Copy audit template "[gfs.exe] confinement s3=? s4=? s5=? s6=? s7=?\n"
                 // '?' offsets are 25, 30, 35, 40, 45 (= 25 + i * 5)
                 addr @t0, msg_audit
                 addr_stack @t1, frame.audit_buf

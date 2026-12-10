@@ -133,7 +133,7 @@ class TestOnDiskFormatLayout(unittest.TestCase):
             key_table_tree=gfs.ZERO_BLOCK_POINTER,
         )
         raw = sb.pack_with_digest()
-        self.assertEqual(raw[0:8], b"GROUDFS1")
+        self.assertEqual(raw[0:8], b"GEODEFS1")
         self.assertEqual(struct.unpack_from("<I", raw, 8)[0], 1)
         self.assertEqual(struct.unpack_from("<Q", raw, 16)[0], 1)
         self.assertEqual(struct.unpack_from("<Q", raw, 24)[0], 1)
@@ -790,7 +790,7 @@ class TestLz4DecompressionAndVolume(unittest.TestCase):
 
     def test_lz4_extent_volume_verify_cat_and_tamper_guards(self) -> None:
         # Build a 32 KiB+ file compressed via RLE into a single ~150-byte LZ4 block (1 physical block vs 8 raw!)
-        header_lit = b"GroudonGFS!Z"  # 12 bytes, ends with 'Z'
+        header_lit = b"RubyGeode!1Z"  # 12 bytes, ends with 'Z'
         repeat_count = 32700          # match_len = 32700 (offset=1)
         footer_lit = b"END42"         # 5 trailing literals
         plain = header_lit + (b"Z" * repeat_count) + footer_lit
@@ -889,22 +889,22 @@ class TestSeedingAndImmutability(unittest.TestCase):
 
     def test_cli_pack_mkdir_seed_seed_ro_and_immutable(self) -> None:
         startup_path = os.path.join(self.tmp_dir, "startup.lua")
-        wallpaper_path = os.path.join(self.tmp_dir, "bg.gvec")
+        wallpaper_path = os.path.join(self.tmp_dir, "bg.vex")
         config_path = os.path.join(self.tmp_dir, "config.toml")
-        hello_gex_path = os.path.join(self.tmp_dir, "hello.gex")
+        hello_exe_path = os.path.join(self.tmp_dir, "hello.exe")
         tiny_app_path = os.path.join(self.tmp_dir, "tiny.app")
 
         startup_bytes = b'print("[startup.lua] boot")\n'
-        wallpaper_bytes = b"gvec 1\n" + (b"rect 0 0 100 100\n" * 400)  # > 4096 B extent-backed
+        wallpaper_bytes = b"vex 1\n" + (b"rect 0 0 100 100\n" * 400)  # > 4096 B extent-backed
         config_bytes = b'theme = "dark"\n'
-        hello_gex_bytes = b"GEX1" + bytes((i * 19 + 5) & 0xFF for i in range(12288))  # > 4096 B extent-backed
+        hello_exe_bytes = b"GEX1" + bytes((i * 19 + 5) & 0xFF for i in range(12288))  # > 4096 B extent-backed
         tiny_app_bytes = b"GAPP1_TINY_INLINE_PAYLOAD"
 
         for p, data in [
             (startup_path, startup_bytes),
             (wallpaper_path, wallpaper_bytes),
             (config_path, config_bytes),
-            (hello_gex_path, hello_gex_bytes),
+            (hello_exe_path, hello_exe_bytes),
             (tiny_app_path, tiny_app_bytes),
         ]:
             with open(p, "wb") as out:
@@ -918,7 +918,7 @@ class TestSeedingAndImmutability(unittest.TestCase):
             "--size",
             "4M",
             "--label",
-            "GroudonDisk",
+            "RubyDisk",
             "--ro-dir",
             "apps",
             "--immutable",
@@ -930,10 +930,10 @@ class TestSeedingAndImmutability(unittest.TestCase):
             ".trash",
             "--seed",
             f"startup.lua={startup_path}",
-            f"wallpapers/bg.gvec={wallpaper_path}",
+            f"wallpapers/bg.vex={wallpaper_path}",
             f"config.toml={config_path}",
             "--seed-ro",
-            f"apps/hello.gex={hello_gex_path}",
+            f"apps/hello.exe={hello_exe_path}",
             f"apps/tiny.app={tiny_app_path}",
         )
         self.assertEqual(res.returncode, 0, msg=res.stderr.decode())
@@ -948,10 +948,10 @@ class TestSeedingAndImmutability(unittest.TestCase):
         )
 
         with gfs.VolumeReader(img) as reader:
-            self.assertEqual(reader.get_volume_label(), "GroudonDisk")
+            self.assertEqual(reader.get_volume_label(), "RubyDisk")
 
             # Verify immutable directories and files persist OBJECT_FLAG_IMMUTABLE on disk
-            for imm_path in ("/apps", "/apps/hello.gex", "/apps/tiny.app", "/config.toml"):
+            for imm_path in ("/apps", "/apps/hello.exe", "/apps/tiny.app", "/config.toml"):
                 obj, _ = reader.get_object_record(reader.resolve_path(imm_path))
                 self.assertTrue(
                     obj.flags & gfs.OBJECT_FLAG_IMMUTABLE,
@@ -959,7 +959,7 @@ class TestSeedingAndImmutability(unittest.TestCase):
                 )
 
             # Verify mutable directories and files do NOT have OBJECT_FLAG_IMMUTABLE
-            for mut_path in ("/home", "/home/Documents", "/wallpapers", "/.trash", "/startup.lua", "/wallpapers/bg.gvec"):
+            for mut_path in ("/home", "/home/Documents", "/wallpapers", "/.trash", "/startup.lua", "/wallpapers/bg.vex"):
                 obj, _ = reader.get_object_record(reader.resolve_path(mut_path))
                 self.assertEqual(
                     obj.flags & gfs.OBJECT_FLAG_IMMUTABLE,
@@ -968,16 +968,16 @@ class TestSeedingAndImmutability(unittest.TestCase):
                 )
 
             # Verify inline vs extent flags coexist cleanly with OBJECT_FLAG_IMMUTABLE
-            hello_obj, _ = reader.get_object_record(reader.resolve_path("/apps/hello.gex"))
+            hello_obj, _ = reader.get_object_record(reader.resolve_path("/apps/hello.exe"))
             self.assertEqual(hello_obj.flags & gfs.OBJECT_FLAG_INLINE_DATA, 0)
             tiny_obj, _ = reader.get_object_record(reader.resolve_path("/apps/tiny.app"))
             self.assertTrue(tiny_obj.flags & gfs.OBJECT_FLAG_INLINE_DATA)
 
             # Verify exact contents
             self.assertEqual(reader.read_file_bytes(reader.resolve_path("/startup.lua")), startup_bytes)
-            self.assertEqual(reader.read_file_bytes(reader.resolve_path("/wallpapers/bg.gvec")), wallpaper_bytes)
+            self.assertEqual(reader.read_file_bytes(reader.resolve_path("/wallpapers/bg.vex")), wallpaper_bytes)
             self.assertEqual(reader.read_file_bytes(reader.resolve_path("/config.toml")), config_bytes)
-            self.assertEqual(reader.read_file_bytes(reader.resolve_path("/apps/hello.gex")), hello_gex_bytes)
+            self.assertEqual(reader.read_file_bytes(reader.resolve_path("/apps/hello.exe")), hello_exe_bytes)
             self.assertEqual(reader.read_file_bytes(reader.resolve_path("/apps/tiny.app")), tiny_app_bytes)
 
         # CLI stat / cat / verify checks
@@ -985,9 +985,9 @@ class TestSeedingAndImmutability(unittest.TestCase):
         self.assertEqual(stat_apps.returncode, 0, msg=stat_apps.stderr.decode())
         self.assertIn("immutable", stat_apps.stdout.decode())
 
-        cat_hello = run_cli("cat", img, "/apps/hello.gex")
+        cat_hello = run_cli("cat", img, "/apps/hello.exe")
         self.assertEqual(cat_hello.returncode, 0, msg=cat_hello.stderr.decode())
-        self.assertEqual(cat_hello.stdout, hello_gex_bytes)
+        self.assertEqual(cat_hello.stdout, hello_exe_bytes)
 
         # Mode B: pack WITH source_dir + repeatable flags combined
         src_dir = os.path.join(self.tmp_dir, "base_tree")
@@ -1042,7 +1042,7 @@ class TestSeedingAndImmutability(unittest.TestCase):
                 ("from_host.dat", host_file),
             ],
             readonly_seeds=[
-                ("apps/hello.gex", hello_bytes),
+                ("apps/hello.exe", hello_bytes),
             ],
             immutable_paths=["startup.lua"],
             immutable_dirs=["apps"],
@@ -1055,8 +1055,8 @@ class TestSeedingAndImmutability(unittest.TestCase):
         self.assertTrue(summary.ok, msg=summary.errors)
         self.assertEqual(summary.total_blocks, 1024)
         self.assertEqual(summary.generation, 1)
-        self.assertEqual(summary.object_count, 7)  # root, home, Documents, apps, startup.lua, from_host.dat, hello.gex
-        self.assertEqual(summary.extent_count, 1)  # apps/hello.gex (8 KiB)
+        self.assertEqual(summary.object_count, 7)  # root, home, Documents, apps, startup.lua, from_host.dat, hello.exe
+        self.assertEqual(summary.extent_count, 1)  # apps/hello.exe (8 KiB)
         self.assertEqual(
             summary.reserved_blocks + summary.allocated_blocks + summary.free_blocks,
             summary.total_blocks,
@@ -1076,8 +1076,8 @@ class TestSeedingAndImmutability(unittest.TestCase):
 
         with gfs.VolumeReader(disk) as reader:
             self.assertEqual(reader.read_file_bytes(reader.resolve_path("/from_host.dat")), host_bytes)
-            self.assertEqual(reader.read_file_bytes(reader.resolve_path("/apps/hello.gex")), hello_bytes)
-            for imm in ("/apps", "/apps/hello.gex", "/startup.lua"):
+            self.assertEqual(reader.read_file_bytes(reader.resolve_path("/apps/hello.exe")), hello_bytes)
+            for imm in ("/apps", "/apps/hello.exe", "/startup.lua"):
                 obj, _ = reader.get_object_record(reader.resolve_path(imm))
                 self.assertTrue(obj.flags & gfs.OBJECT_FLAG_IMMUTABLE)
             for mut in ("/home", "/home/Documents", "/from_host.dat"):
@@ -1090,13 +1090,13 @@ class TestSeedingAndImmutability(unittest.TestCase):
         (showcase_src / ".git" / "refs").mkdir(parents=True)
 
         bundle_files = {
-            "app.toml": b'[app]\nname = "Showcase"\nidentifier = "org.groudon.showcase"\nruntime = "kahlua"\n',
-            "icon.gvec": b"gvec 1\nrect 0 0 64 64\n",
+            "app.toml": b'[app]\nname = "Showcase"\nidentifier = "org.ruby.showcase"\nruntime = "kahlua"\n',
+            "icon.vex": b"vex 1\nrect 0 0 64 64\n",
             "view.uiml": b"<Window title=\"Showcase\"><VBox><Label text=\"Hello\" /></VBox></Window>\n",
             "style.css": b"Window { background: #1e1e2e; }\n",
             "main.lua": b'print("Showcase launched")\n',
             "README.md": b"# Showcase\nMust NOT be silently skipped by seed_directory.\n",
-            "assets/banner.gvec": b"gvec 1\n" + (b"rect 0 0 128 32\n" * 400),  # > 4096 B extent-backed
+            "assets/banner.vex": b"vex 1\n" + (b"rect 0 0 128 32\n" * 400),  # > 4096 B extent-backed
         }
         for rel_path, content in bundle_files.items():
             (showcase_src / rel_path).write_bytes(content)
@@ -1170,7 +1170,7 @@ class TestSeedingAndImmutability(unittest.TestCase):
                 self.assertEqual(reader.read_file_bytes(fid), expected_bytes)
 
             # Extent-backed asset inside --seed-dir-ro preserves both non-inline and immutable flags
-            banner_obj, _ = reader.get_object_record(reader.resolve_path("/Applications/Showcase.app/assets/banner.gvec"))
+            banner_obj, _ = reader.get_object_record(reader.resolve_path("/Applications/Showcase.app/assets/banner.vex"))
             self.assertEqual(banner_obj.flags & gfs.OBJECT_FLAG_INLINE_DATA, 0)
             self.assertTrue(banner_obj.flags & gfs.OBJECT_FLAG_IMMUTABLE)
 

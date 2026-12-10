@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Groudon Storage Shim Conformance & Manifest Verification Suite (`shim_verify.py`).
+"""Ruby Storage Shim Conformance & Manifest Verification Suite (`shim_verify.py`).
 
 Validates:
   1. Strict schema, static magic matching, least-privilege resource caps, and `noexec`
@@ -59,7 +59,7 @@ def parse_size_bytes(spec: Any, field_name: str, errors: list[str]) -> int | Non
 
 
 def validate_manifest_data(data: dict[str, Any], bundle_dir: Path | None = None) -> list[str]:
-    """Validate a parsed `shim.toml` dictionary against Groudon's zero-trust shim schema."""
+    """Validate a parsed `shim.toml` dictionary against Ruby's zero-trust shim schema."""
     errors: list[str] = []
 
     shim_sec = data.get("shim")
@@ -97,8 +97,8 @@ def validate_manifest_data(data: dict[str, Any], bundle_dir: Path | None = None)
     entry = shim_sec.get("entry", "")
     if runtime == "kahlua" and isinstance(entry, str) and not entry.endswith(".lua"):
         errors.append(f"[shim].entry: kahlua shim entry must end with '.lua', got {entry!r}")
-    if runtime == "native" and isinstance(entry, str) and not entry.endswith(".gex"):
-        errors.append(f"[shim].entry: native shim entry must end with '.gex', got {entry!r}")
+    if runtime == "native" and isinstance(entry, str) and not entry.endswith(".exe"):
+        errors.append(f"[shim].entry: native shim entry must end with '.exe', got {entry!r}")
     if bundle_dir is not None and runtime == "kahlua" and isinstance(entry, str):
         if not (bundle_dir / entry).is_file():
             errors.append(f"[shim].entry: kahlua entry file {entry!r} does not exist in {bundle_dir}")
@@ -354,10 +354,10 @@ def build_conformance_archives(tmp_dir: Path) -> tuple[Path, Path, str, str]:
     # Benign root dot entry (common in real `tar -cf archive.tar .`)
     archive += build_tar_member(b"./", typeflag=b"5")
     # Normal files & nested directory tree
-    archive += build_tar_member(b"hello.txt", payload=b"Hello from Groudon ustar shim!\n")
+    archive += build_tar_member(b"hello.txt", payload=b"Hello from Ruby ustar shim!\n")
     archive += build_tar_member(b"docs/", typeflag=b"5")
     archive += build_tar_member(b"docs/guide/", typeflag=b"5")
-    archive += build_tar_member(b"docs/guide/intro.txt", payload=b"Groudon zero-VFS storage protocol v1")
+    archive += build_tar_member(b"docs/guide/intro.txt", payload=b"Ruby OS zero-VFS storage protocol v1")
     archive += build_tar_member(b"binary.bin", payload=all_256_bytes)
     archive += build_tar_member(b"empty.bin", payload=b"")
     # Symbolic links
@@ -469,7 +469,7 @@ local intro_id = intro_rep.payload.object_id
 
 local full_read = session:dispatch({{ operation = shim.OPERATION_READ_BYTES, object_id = intro_id, file_offset = 0, byte_count = 1024 }})
 assert(full_read.status == shim.STATUS_OK)
-assert(full_read.payload.data == "Groudon zero-VFS storage protocol v1")
+assert(full_read.payload.data == "Ruby OS zero-VFS storage protocol v1")
 assert(full_read.payload.end_of_file == true)
 
 local slice_read = session:dispatch({{ operation = shim.OPERATION_READ_BYTES, object_id = intro_id, file_offset = 8, byte_count = 8 }})
@@ -599,7 +599,7 @@ assert(c_guide.status == shim.STATUS_OK)
 local c_intro = confined:dispatch({{ operation = shim.OPERATION_OPEN_CHILD, object_id = c_guide.payload.object_id, name = "intro.txt" }})
 assert(c_intro.status == shim.STATUS_OK)
 local c_read = confined:dispatch({{ operation = shim.OPERATION_READ_BYTES, object_id = c_intro.payload.object_id, file_offset = 0, byte_count = 7 }})
-assert(c_read.status == shim.STATUS_OK and c_read.payload.data == "Groudon")
+assert(c_read.status == shim.STATUS_OK and c_read.payload.data == "Ruby OS")
 -- Attempting to amplify rights in nested DERIVE_ROOT stays monotonically bounded
 local nested_derive = confined:dispatch({{
     operation = shim.OPERATION_DERIVE_ROOT,
@@ -736,9 +736,9 @@ assert(ms:dispatch({{ operation = shim.OPERATION_CREATE_OBJECT, object_id = 0, n
 local cr = ms:dispatch({{ operation = shim.OPERATION_CREATE_OBJECT, object_id = 0, name = "report.txt", kind = shim.OBJECT_KIND_FILE }})
 assert(cr.status == shim.STATUS_OK)
 local fid = cr.payload.object_id
-assert(ms:dispatch({{ operation = shim.OPERATION_WRITE_BYTES, object_id = fid, file_offset = 0, data = "Groudon Tier-1" }}).status == shim.STATUS_OK)
+assert(ms:dispatch({{ operation = shim.OPERATION_WRITE_BYTES, object_id = fid, file_offset = 0, data = "Ruby OS Tier-1" }}).status == shim.STATUS_OK)
 assert(ms:dispatch({{ operation = shim.OPERATION_SET_FILE_SIZE, object_id = fid, size_bytes = 7 }}).status == shim.STATUS_OK)
-assert(ms:dispatch({{ operation = shim.OPERATION_READ_BYTES, object_id = fid, file_offset = 0, byte_count = 32 }}).payload.data == "Groudon")
+assert(ms:dispatch({{ operation = shim.OPERATION_READ_BYTES, object_id = fid, file_offset = 0, byte_count = 32 }}).payload.data == "Ruby OS")
 assert(ms:dispatch({{ operation = shim.OPERATION_RENAME_CHILD, object_id = 0, destination_directory_id = 0, source_name = "report.txt", destination_name = "final.txt" }}).status == shim.STATUS_OK)
 assert(ms:dispatch({{ operation = shim.OPERATION_FLUSH, object_id = 0 }}).status == shim.STATUS_OK)
 assert(ms.driver_state.flushed == 1)

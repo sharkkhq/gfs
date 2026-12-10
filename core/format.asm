@@ -6,10 +6,10 @@ ROOT_DIRECTORY_ID = 1
 ROOT_SUBVOLUME_ID = 1
 TIMESTAMP_UNKNOWN = -9223372036854775808
 SUPERBLOCK_MAGIC_0 = 71
-SUPERBLOCK_MAGIC_1 = 82
+SUPERBLOCK_MAGIC_1 = 69
 SUPERBLOCK_MAGIC_2 = 79
-SUPERBLOCK_MAGIC_3 = 85
-SUPERBLOCK_MAGIC_4 = 68
+SUPERBLOCK_MAGIC_3 = 68
+SUPERBLOCK_MAGIC_4 = 69
 SUPERBLOCK_MAGIC_5 = 70
 SUPERBLOCK_MAGIC_6 = 83
 SUPERBLOCK_MAGIC_7 = 49
@@ -704,7 +704,7 @@ write_superblock_magic:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 82
+            t0 = 69
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
@@ -722,7 +722,7 @@ write_superblock_magic:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 85
+            t0 = 68
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
@@ -731,7 +731,7 @@ write_superblock_magic:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 68
+            t0 = 69
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             t0 := r_s0
@@ -796,7 +796,7 @@ check_superblock_magic:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 82
+            t1 = 69
             if t0 == t1 then
                 t0 = 1
             else
@@ -828,7 +828,7 @@ check_superblock_magic:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 85
+            t1 = 68
             if t0 == t1 then
                 t0 = 1
             else
@@ -844,7 +844,7 @@ check_superblock_magic:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem8[t0]
-            t1 = 68
+            t1 = 69
             if t0 == t1 then
                 t0 = 1
             else

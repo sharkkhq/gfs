@@ -29,7 +29,7 @@ ROOT_DIRECTORY_ID = 1
 ROOT_SUBVOLUME_ID = 1
 TIMESTAMP_UNKNOWN = -(1 << 63)
 
-SUPERBLOCK_MAGIC = b"GROUDFS1"
+SUPERBLOCK_MAGIC = b"GEODEFS1"
 TREE_PAGE_MAGIC = b"GFSPAGE1"
 INTENT_LOG_MAGIC = b"GFSLOG01"
 
@@ -3742,7 +3742,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
 def build_argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="gfs_tool.py",
-        description="Groudon Filesystem (GFS v1) reference formatter, packer, reader, inspector, and Merkle verifier.",
+        description="GeodeFS (GFS v1) reference formatter, packer, reader, inspector, and Merkle verifier.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 

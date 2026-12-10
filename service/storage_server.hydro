@@ -19,7 +19,7 @@ const INITIAL_ARRAY_CAPACITY: u64 = 16
 const STACK_NAME_SCRATCH_BYTES: u64 = 512
 
 // Structured action flags returned by handle_request for storage.asm to execute
-// Groudon kernel handle operations without embedding syscalls inside Hydro.
+// Ruby kernel handle operations without embedding syscalls inside Hydro.
 export const ACTION_NONE: u32              = 0
 export const ACTION_DERIVE_CHANNEL: u32    = 1 << 0
 export const ACTION_REGISTER_SLAB: u32     = 1 << 1

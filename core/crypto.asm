@@ -46,7 +46,7 @@ AEAD_MATERIAL_BYTES    = AEAD_KEY_BYTES + AEAD_NONCE_BYTES // 44
 
 LZ4_SCRATCH_BYTES      = lz4.LZ4_SCRATCH_BYTES  // 4096
 
-// Status codes matching user/gfs/core/format.hydro & Groudon L0 src/l0_abi/errors.asm
+// Status codes matching user/gfs/core/format.hydro & Ruby L0 src/l0_abi/errors.asm
 RESULT_OK              = 0
 RESULT_INVALID         = -1
 RESULT_AUTH_FAILED     = -13

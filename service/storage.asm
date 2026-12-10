@@ -1,4 +1,4 @@
-// user/gfs/service/storage.asm — Groudon Bare-Metal Userspace GFS v1 Service (storage.gex)
+// user/gfs/service/storage.asm — Ruby Bare-Metal Userspace GeodeFS (GFS v1) Service (storage.exe)
 // Dual-Arch (`sysv_x64` + `aapcs64`), 100% PIC, W^X `GEX_KIND_USER` (0 RWX pages).
 // Plain English inside and out. Zero C-isms. Zero arbitrary limits.
 //

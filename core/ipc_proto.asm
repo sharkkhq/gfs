@@ -1,7 +1,7 @@
 // user/gfs/core/ipc_proto.asm — Confined GFS v1 Worker IPC Wire Protocol (0 bytes emitted on import)
 // Dual-Arch (`sysv_x64` + `aapcs64`), little-endian, compile-time layout proofs.
 //
-// Handle Slot Convention for confined worker invocation (/System/Commands/gfs.gex):
+// Handle Slot Convention for confined worker invocation (/System/Commands/gfs.exe):
 //   Slot 0..2: Standard self handles (SelfProc, SelfVmSpace, SelfJob)
 //   Slot 3:    HANDLE_GFS_CTL — OBJ_CHANNEL_END carrying GfsRequest / GfsReply + 1 RO disk-image VmObj
 //

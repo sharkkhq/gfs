@@ -1,9 +1,9 @@
 -- user/gfs/shim/examples/tar.shim/main.lua — POSIX ustar / GNU / PAX `.tar` Archive Shim
--- Built on Groudon's 6-callback Kahlua Shim SDK (`user/gfs/shim/shim.lua`).
+-- Built on Ruby's 6-callback Kahlua Shim SDK (`user/gfs/shim/shim.lua`).
 -- Tier 0 Read-Only Tree + CAPABILITY_SYMBOLIC_LINKS_READ.
 -- Plain English inside and out. Zero arbitrary limits. Strict path-escape rejection.
 
-local shim = rawget(_G, "groudon_shim") or require("shim")
+local shim = rawget(_G, "ruby_shim") or require("shim")
 
 local tar = {}
 
@@ -357,7 +357,7 @@ function tar.parse_archive(source, volume_info)
     return state, shim.STATUS_OK
 end
 
--- Build the 6-callback + read_symbolic_link tar shim driver via groudon.shim
+-- Build the 6-callback + read_symbolic_link tar shim driver via ruby.shim
 local tar_shim = shim.define({
     mount = function(context)
         local volume_info = {

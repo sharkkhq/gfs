@@ -1,4 +1,4 @@
-// user/gfs/core/format.hydro — GFS v1 Authoritative On-Disk Format & Constants
+// user/gfs/core/format.hydro — GeodeFS (GFS v1) Authoritative On-Disk Format & Constants
 // Compiled by: hydro compile -t portable -I . user/gfs/core/format.hydro -o user/gfs/core/format.asm
 // Plain English inside and out. Zero C-isms. Zero arbitrary limits. Dual-arch x86_64 + aarch64.
 
@@ -9,12 +9,12 @@ export const ROOT_SUBVOLUME_ID: u64 = 1
 export const TIMESTAMP_UNKNOWN: i64 = -9223372036854775807 - 1
 
 // Natural-order 8-byte magic prefixes (written byte-by-byte to [8]u8)
-// Superblock: "GROUDFS1"
+// Superblock: "GEODEFS1"
 export const SUPERBLOCK_MAGIC_0: u8 = 0x47 // 'G'
-export const SUPERBLOCK_MAGIC_1: u8 = 0x52 // 'R'
+export const SUPERBLOCK_MAGIC_1: u8 = 0x45 // 'E'
 export const SUPERBLOCK_MAGIC_2: u8 = 0x4F // 'O'
-export const SUPERBLOCK_MAGIC_3: u8 = 0x55 // 'U'
-export const SUPERBLOCK_MAGIC_4: u8 = 0x44 // 'D'
+export const SUPERBLOCK_MAGIC_3: u8 = 0x44 // 'D'
+export const SUPERBLOCK_MAGIC_4: u8 = 0x45 // 'E'
 export const SUPERBLOCK_MAGIC_5: u8 = 0x46 // 'F'
 export const SUPERBLOCK_MAGIC_6: u8 = 0x53 // 'S'
 export const SUPERBLOCK_MAGIC_7: u8 = 0x31 // '1'
@@ -116,7 +116,7 @@ export const SUBVOLUME_FLAG_READ_ONLY: u32 = 1 << 0
 export const SUBVOLUME_FLAG_SNAPSHOT: u32  = 1 << 1
 export const SUBVOLUME_FLAG_ENCRYPTED: u32 = 1 << 2
 
-// Canonical error codes (exact 1:1 match with Groudon L0 src/l0_abi/errors.asm)
+// Canonical error codes (exact 1:1 match with Ruby L0 src/l0_abi/errors.asm)
 export const STATUS_OK: i32             = 0
 export const STATUS_INVALID: i32        = -1  // ERR_INVAL
 export const STATUS_BAD_HANDLE: i32     = -2  // ERR_BAD_HANDLE

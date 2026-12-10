@@ -1,4 +1,4 @@
-// user/gfs/protocol/storage_protocol.hydro — Groudon Storage Protocol v1 Wire Types & Helpers
+// user/gfs/protocol/storage_protocol.hydro — Ruby Storage Protocol v1 (OSP v1) Wire Types & Helpers
 // Compiled by: hydro compile -t portable -I . user/gfs/protocol/storage_protocol.hydro -o user/gfs/protocol/storage_protocol.asm
 // Plain English inside and out. Zero C-isms. Zero arbitrary limits. Dual-arch x86_64 + aarch64.
 

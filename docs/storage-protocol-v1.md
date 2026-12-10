@@ -1,7 +1,7 @@
-# Groudon Storage Protocol (`v1`) & Sandboxed Shim Specification
+# Ruby Storage Protocol (`v1`) & Sandboxed Shim Specification
 
-> **Status:** Authoritative **v1** userspace storage protocol (`"GSTOR001"`, `groudon-os/gfs`).
-> **Core Premise:** Groudon's native filesystem (`storage.gex` serving **GFS v1**) and every foreign or virtual filesystem shim (**FAT32, exFAT, ext4, Btrfs, APFS, NTFS, ISO9660, `virtio-fs`, `9P2000.L`, `.tar`, `.zip`, `GRD1`, SFTP, SMB, S3**) speak the **exact same capability-first userspace protocol** over Groudon's `ChannelEnd`, `Port`, and `VmObj` primitives — with **zero kernel VFS code**, **plain English everywhere**, and **zero arbitrary limits**.
+> **Status:** Authoritative **v1** userspace storage protocol (`"GSTOR001"`, `sharkkhq/gfs`).
+> **Core Premise:** Ruby's native filesystem (`storage.exe` serving **GeodeFS / GFS v1**) and every foreign or virtual filesystem shim (**FAT32, exFAT, ext4, Btrfs, APFS, NTFS, ISO9660, `virtio-fs`, `9P2000.L`, `.tar`, `.zip`, `GRD1`, SFTP, SMB, S3**) speak the **exact same capability-first userspace protocol** over Ruby's `ChannelEnd`, `Port`, and `VmObj` primitives — with **zero kernel VFS code**, **plain English everywhere**, and **zero arbitrary limits**.
 
 ---
 
@@ -22,7 +22,7 @@
 
 1. **Inline Frame Payload (`<= 3840` bytes):** Fast zero-mapping path for small metadata, directory entries, attributes, and small files.
 2. **Registered `VmObj` Transfer Slabs:** Clients register reusable `VmObj` buffers via `OPERATION_REGISTER_SLAB(vmo) -> slab_id` and release them via `OPERATION_UNREGISTER_SLAB(slab_id)`. All bulk reads, writes, directory listings, and arbitrarily long names transfer directly through registered slabs with zero per-op handle passing.
-3. **Zero-Copy Immutable `VmObj` View (`OPERATION_MAP_AS_MEMORY`):** Providers return an immutable read-only `VmObj` (`VMO_F_SEALED_RO` or attenuated `RIGHT_READ | RIGHT_MAP`) backed by their `Job`-budgeted cache or direct `BlockVolume` DMA, allowing zero-copy shared mappings across processes (`milotic.gex`, `fonts.gfnt`, `icons.gvp`, executables).
+3. **Zero-Copy Immutable `VmObj` View (`OPERATION_MAP_AS_MEMORY`):** Providers return an immutable read-only `VmObj` (`VMO_F_SEALED_RO` or attenuated `RIGHT_READ | RIGHT_MAP`) backed by their `Job`-budgeted cache or direct `BlockVolume` DMA, allowing zero-copy shared mappings across processes (`milotic.exe`, `fonts.glyf`, `icons.vpk`, executables).
 4. **Optional SPSC Shared Rings (`OPERATION_ATTACH_RINGS`) & Extent Leases (`OPERATION_ACQUIRE_EXTENT_LEASE`):** High-IOPS providers attach two `PortRingHeader`-formatted `VmObj`s (arbitrary power-of-two ring capacity `>= 16`, signaled via `ChannelEnd` doorbell or `(VmObj, offset)` futex). Tier-3 native GFS can additionally delegate revocable, LBA-confined sub-`BlockVolume` handles for zero-hop multi-GB DMA.
 
 ---
@@ -151,7 +151,7 @@ export struct MessageHeader
     transaction_id: u64   // +0x18 0 = standalone; >0 = active transaction ID
     operation:      u16   // +0x20 OPERATION_*
     flags:          u16   // +0x22 MESSAGE_FLAG_*
-    status:         i32   // +0x24 0 on request; canonical Groudon OK / ERR_* on reply
+    status:         i32   // +0x24 0 on request; canonical Ruby OK / ERR_* on reply
     payload_bytes:  u32   // +0x28 byte length of payload immediately following header
     auxiliary:      u32   // +0x2C opcode-specific flags, rights mask, or sub-operation
 end
@@ -280,7 +280,7 @@ export struct TransferReply
     bytes_transferred: u64 // +0x08 actual bytes read/written
     updated_size:      u64 // +0x10 updated file size after WRITE / SET_FILE_SIZE
     content_version:   u64 // +0x18 updated object content_version
-    status:            i32 // +0x20 OK (0) or canonical negative Groudon error
+    status:            i32 // +0x20 OK (0) or canonical negative Ruby error
     flags:             u32 // +0x24 MEDIA_DURABLE | END_OF_FILE
     reserved0:         u64 // +0x28 zero
     reserved1:         u64 // +0x30 zero
@@ -313,10 +313,10 @@ const assert(sizeof(SetObjectInfoRequest) == 48)
 
 ## 5. Sandboxed Auto-Mount, `.shim` Bundles & Ecosystem SDK
 
-1. **Zero-Trust `volumes.gex` Pipeline:**
-   - `overseer.gex` stays minimal and grants raw disk `BlockVolume` handles + `/System/Shims` read-only directory to `volumes.gex`.
-   - `volumes.gex` spawns a disposable `partition_scanner.gex` `Job` (`2 MiB` RAM, `500 ms` timeout) to discover GPT/MBR partition slices.
-   - `volumes.gex` matches partition GPT GUIDs + static magic bytes declared in `/System/Shims/<Name>.shim/shim.toml` **before executing any untrusted parser code**.
+1. **Zero-Trust `volumes.exe` Pipeline:**
+   - `overseer.exe` stays minimal and grants raw disk `BlockVolume` handles + `/System/Shims` read-only directory to `volumes.exe`.
+   - `volumes.exe` spawns a disposable `partition_scanner.exe` `Job` (`2 MiB` RAM, `500 ms` timeout) to discover GPT/MBR partition slices.
+   - `volumes.exe` matches partition GPT GUIDs + static magic bytes declared in `/System/Shims/<Name>.shim/shim.toml` **before executing any untrusted parser code**.
    - Each mounted volume runs its shim in an isolated `Job` holding **only** its partition-confined `BlockVolume` (removable media strips `RIGHT_EXEC`) and its Storage Protocol `ChannelEnd`.
 2. **App-Local Zero-Privilege Mounts:**
    - Archives (`.tar`, `.zip`, `.iso`, `GRD1`) and cloud shares (`s3://`, `sftp://`) launch directly in a child `Job` holding only a single read-only `File` handle or `network` `ChannelEnd` — zero global mount table, instant teardown on close.

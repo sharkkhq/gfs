@@ -78,8 +78,8 @@ region rodata, alloc, align=8
     path_py_packed:     byte "/tmp/opencode/gfs_py_packed.img", 0
     path_py_mutated:    byte "/tmp/opencode/gfs_py_mutated.img", 0
 
-    str_vol_label:      byte "Groudon-Hydro-Volume"
-    STR_VOL_LABEL_LEN = 20
+    str_vol_label:      byte "Ruby-Hydro-Volume"
+    STR_VOL_LABEL_LEN = 17
     str_attr_label:     byte "volume.label"
     STR_ATTR_LABEL_LEN = 12
     str_attr_big:       byte "user.huge_metadata"

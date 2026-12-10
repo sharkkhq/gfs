@@ -1,13 +1,13 @@
-// user/gfs/shim/shim_sdk.hydro — Groudon Storage Protocol v1 Server-Side Validation & Framing SDK
+// user/gfs/shim/shim_sdk.hydro — Ruby Storage Protocol v1 (OSP v1) Server-Side Validation & Framing SDK
 // Compiled by: .kyogre-pinned/hydro compile -t portable -I . user/gfs/shim/shim_sdk.hydro -o user/gfs/shim/shim_sdk.asm
-// Shared by native storage.gex and third-party Hydro and Kyogre filesystem shims.
+// Shared by native storage.exe and third-party Hydro and Kyogre filesystem shims.
 // Plain English inside and out. Zero C-isms. Zero arbitrary limits. Dual-arch x86_64 + aarch64.
 
 import "user/gfs/protocol/storage_protocol.hydro" as protocol
 import "user/gfs/core/format.hydro" as format
 import "user/gfs/core/crypto.asm" as crypto
 
-// Groudon canonical handle rights bits (matching src/l0_abi/types.asm)
+// Ruby canonical handle rights bits (matching src/l0_abi/types.asm)
 export const RIGHT_NONE: u32      = 0
 export const RIGHT_READ: u32      = 1 << 3   // 0x0000_0008
 export const RIGHT_WRITE: u32     = 1 << 4   // 0x0000_0010
@@ -111,7 +111,7 @@ region text
         return format.STATUS_OK
     end
 
-    // Map every Storage Protocol v1 OPERATION_* to its minimum required Groudon RIGHT_* bitmask.
+    // Map every Storage Protocol v1 OPERATION_* to its minimum required Ruby RIGHT_* bitmask.
     // Unknown operations fail closed by returning RIGHTS_UNKNOWN_OPERATION (0xFFFF_FFFF).
     export function operation_required_rights(operation: u16): u32
         // Tier 0 — Read-Only Tree
