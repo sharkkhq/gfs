@@ -6,7 +6,7 @@
 //   Slot 0 = H_SELF_PROC  (OBJ_PROC)
 //   Slot 1 = H_SELF_SPACE (OBJ_VMSPACE)
 //   Slot 2 = H_SELF_JOB   (OBJ_JOB)
-//   Slot 3 = H_BLOCK_DEV        (DEV_KIND_BLK BlockVolume)
+//   Slot 3 = H_BLOCK_DEV        (DEV_KIND_BLK BlockVolume or GBLK001 OBJ_CHANNEL_END)
 //   Slot 4..30 = Pre-wired client ChannelEnds (auto-discovered via SYS_HANDLE_INSPECT)
 //   Slot 31 = H_STORAGE_HANDOVER (optional OBJ_CHANNEL_END live-handover control channel)
 //
@@ -31,6 +31,7 @@ import "std/mem.asm" as mem
 import "user/lib/system_calls.asm" as usys
 import "user/lib/console_messages.asm" as pcon
 import "user/lib/handover.asm" as handover
+import "user/lib/driver.asm" as drv
 import "user/gfs/core/format.asm" as format
 import "user/gfs/core/crypto.asm" as crypto
 import "user/gfs/core/storage_io.asm" as storage_io
@@ -62,6 +63,8 @@ DISCOVER_SLOT_FIRST       = 4
 DISCOVER_SLOT_END         = 31                      // Slots 4..30 = up to 27 pre-wired client sessions
 
 PORT_CAPACITY             = ipc.PORT_MAX_CQ         // 64
+BLK_CHAN_PORT_CAPACITY    = 2                       // Dedicated 2-slot Port for synchronous GBLK001 replies
+BLK_SECTOR_SHIFT          = 9                       // 1 << 9 == devt.BLOCK_SECTOR_BYTES (512)
 IO_BOUNCE_BYTES           = 131072                  // 128 KiB (32 pages <= 61-desc VirtIO-Blk SG limit & NVMe MDTS)
 DEFAULT_BLOCK_BYTES       = 4096
 DEFAULT_BLOCK_SHIFT       = 12
@@ -69,6 +72,8 @@ DEFAULT_METADATA_BYTES    = 16384
 
 // Port user_key ranges (disjoint, zero ambiguity)
 KEY_BLOCK_IO              = 1
+KEY_BLK_CHAN_RX           = 2
+KEY_BLK_CHAN_WR           = 3
 KEY_SESSION_BASE          = 0x10000
 KEY_HANDOVER              = 0x20000
 
@@ -100,6 +105,10 @@ end
 region bss, write, nobits, align=16
     service_port_h:         reserve u64
     handover_ctl_h:         reserve u64
+    blk_is_channel:         reserve u64
+    blk_chan_port_h:        reserve u64
+    blk_cap_sectors:        reserve u64
+    blk_rpc_seq:            reserve u64
     io_bounce_vmo_h:        reserve u64
     io_bounce_dma_h:        reserve u64
     io_bounce_va:           reserve u64
@@ -125,6 +134,11 @@ region bss, write, nobits, align=16
     dev_info_buf:           reserve u8[devt.DevInfo.SIZE]
     io_submit_buf:          reserve u8[ipc.IoSubmitEntry.SIZE]
     port_event_buf:         reserve u8[ipc.PortEvent.SIZE]
+    blk_chan_desc_buf:      reserve u8[ipc.ChanMsgDesc.SIZE]
+    blk_port_event_buf:     reserve u8[ipc.PortEvent.SIZE]
+    blk_req_buf:            reserve u8[drv.DrvBlkReq.SIZE + devt.BLOCK_SECTOR_BYTES]
+    blk_resp_buf:           reserve u8[drv.DrvBlkResp.SIZE + devt.BLOCK_SECTOR_BYTES]
+    blk_rx_handles_buf:     reserve u64[ipc.CHAN_MAX_MSG_HANDLES]
     chan_desc_buf:          reserve u8[ipc.ChanMsgDesc.SIZE]
     tx_grant_buf:           reserve u8[st.HandleGrant.SIZE]
     rx_frame_buf:           reserve u8[ipc.CHAN_MAX_MSG_BYTES]
@@ -141,6 +155,146 @@ region bss, write, nobits, align=16
     request_ctx:            reserve u8[srv.RequestContext.SIZE]
     dispatch_action:        reserve u8[srv.DispatchAction.SIZE]
     slab_tmp:               reserve u8[srv.SlabEntry.SIZE]
+end
+
+// ============================================================================
+// Machine-Checked Contracts for GBLK001 Transport & Block Backend (Dual-Arch)
+// ============================================================================
+
+contract align_up_page
+    inputs    abi.arg0
+    outputs   abi.ret0
+    clobbers  abi.ret0, abi.t0, flags
+    stack_max 0
+    stack_net 0
+end
+
+contract service_allocate_memory
+    inputs    abi.arg0, abi.arg1
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 64
+    stack_net 0
+end
+
+contract service_free_memory
+    inputs    abi.arg0, abi.arg1, abi.arg2
+    outputs   none
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 64
+    stack_net 0
+end
+
+contract push_pending_event
+    inputs    abi.arg0
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 128
+    stack_net 0
+end
+
+contract wait_block_io_completion
+    inputs    none
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 160
+    stack_net 0
+end
+
+contract blk_chan_drain_port
+    inputs    none
+    outputs   none
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 32
+    stack_net 0
+end
+
+contract blk_chan_bind_rx
+    inputs    none
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 32
+    stack_net 0
+end
+
+contract blk_chan_unbind
+    inputs    none
+    outputs   none
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 64
+    stack_net 0
+end
+
+contract blk_chan_wait_writable
+    inputs    none
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 112
+    stack_net 0
+end
+
+contract blk_chan_rpc
+    inputs    abi.arg0, abi.arg1, abi.arg2
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 176
+    stack_net 0
+end
+
+contract blk_chan_bind_and_query_info
+    inputs    none
+    outputs   abi.ret0, abi.ret1
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 208
+    stack_net 0
+end
+
+contract gfs_block_to_sector_shift
+    inputs    none
+    outputs   abi.ret0
+    clobbers  abi.ret0, abi.t0, abi.t1, flags
+    stack_max 0
+    stack_net 0
+end
+
+contract blk_read_blocks
+    inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 256
+    stack_net 0
+end
+
+contract blk_write_blocks
+    inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 256
+    stack_net 0
+end
+
+contract blk_flush_media
+    inputs    abi.arg0
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 256
+    stack_net 0
+end
+
+contract blk_discard_blocks
+    inputs    abi.arg0, abi.arg1, abi.arg2
+    outputs   abi.ret0
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 256
+    stack_net 0
+end
+
+contract close_handle_array
+    inputs    abi.arg0, abi.arg1, abi.arg2
+    outputs   none
+    clobbers  abi.volatile_gp, abi.syscall_clobbers, flags
+    stack_max 64
+    stack_net 0
 end
 
 // ============================================================================
@@ -608,6 +762,442 @@ region text, exec, align=16
         end
 
     // ========================================================================
+    // GBLK001 Userspace Block Microdriver Channel Transport (Slot 3 = ChannelEnd)
+    // ========================================================================
+
+    // blk_chan_drain_port() — non-blocking drain of up to 2 stale CQ events on blk_chan_port_h
+    align 4
+    blk_chan_drain_port:
+        do
+            let tries @ abi.s0
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r1 @ abi.ret1, t0 @ abi.t0
+
+            frame save abi.lr, abi.s0, align 16
+                tries = 0
+                while tries <u BLK_CHAN_PORT_CAPACITY do
+                    a0 = sc.SYS_PORT_WAIT
+                    addr @t0, blk_chan_port_h
+                    a1 = mem64[t0]
+                    addr @a2, blk_port_event_buf
+                    a3 = 1
+                    a4 = 1                              // past deadline -> immediate non-blocking drain
+                    a5 = 0
+                    invoke usys.u_syscall5
+                    if r1 ~= err.OK then
+                        break
+                    end
+                    tries += 1
+                end
+            end
+            ret
+        end
+
+    // blk_chan_bind_rx() -> ret0=err
+    align 4
+    blk_chan_bind_rx:
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0
+
+            frame save abi.lr, align 16
+                a0 = sc.SYS_PORT_BIND
+                addr @t0, blk_chan_port_h
+                a1 = mem64[t0]
+                movi @a2, H_BLOCK_DEV
+                a3 = ipc.SIG_READABLE | ipc.SIG_PEER_CLOSED
+                a4 = KEY_BLK_CHAN_RX
+                a5 = 0
+                invoke usys.u_syscall5
+                r0 := r1
+            end
+            ret
+        end
+
+    // blk_chan_unbind() — unbinds H_BLOCK_DEV from blk_chan_port_h and drains stale CQ events
+    align 4
+    blk_chan_unbind:
+        do
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let t0 @ abi.t0
+
+            frame save abi.lr, align 16
+                a0 = sc.SYS_PORT_BIND
+                addr @t0, blk_chan_port_h
+                a1 = mem64[t0]
+                movi @a2, H_BLOCK_DEV
+                a3 = 0                                  // PORT_BIND_UNBIND requires signals == 0
+                a4 = 0
+                a5 = ipc.PORT_BIND_UNBIND
+                invoke usys.u_syscall5
+                invoke blk_chan_drain_port
+            end
+            ret
+        end
+
+    // blk_chan_wait_writable() -> ret0=err
+    // Blocks at 0% idle CPU on SIG_WRITABLE | SIG_PEER_CLOSED when Slot 3 queue is full (ERR_AGAIN),
+    // then restores the permanent SIG_READABLE | SIG_PEER_CLOSED binding before returning.
+    align 4
+    blk_chan_wait_writable:
+        do
+            let wait_err @ abi.s0, ready_sigs @ abi.s1
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0
+
+            frame save abi.lr, abi.s0, abi.s1, align 16
+                ready_sigs = 0
+                invoke blk_chan_unbind
+
+                a0 = sc.SYS_PORT_BIND
+                addr @t0, blk_chan_port_h
+                a1 = mem64[t0]
+                movi @a2, H_BLOCK_DEV
+                a3 = ipc.SIG_WRITABLE | ipc.SIG_PEER_CLOSED
+                a4 = KEY_BLK_CHAN_WR
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    wait_err := r1
+                    invoke blk_chan_bind_rx
+                    r0 := wait_err
+                    goto .done
+                end
+
+                a0 = sc.SYS_PORT_WAIT
+                addr @t0, blk_chan_port_h
+                a1 = mem64[t0]
+                addr @a2, blk_port_event_buf
+                a3 = 1
+                a4 = 0                                  // infinite timeout (0% idle CPU!)
+                a5 = 0
+                invoke usys.u_syscall5
+                wait_err := r1
+                if wait_err == err.OK then
+                    addr @t0, blk_port_event_buf
+                    ready_sigs = mem64[t0 + ipc.PortEvent.result0]
+                end
+
+                invoke blk_chan_unbind
+                invoke blk_chan_bind_rx
+                if wait_err ~= err.OK then
+                    r0 := wait_err
+                    goto .done
+                end
+                if r0 ~= err.OK then
+                    goto .done
+                end
+
+                t0 := ready_sigs
+                t0 &= ipc.SIG_WRITABLE
+                if t0 == 0 then
+                    t0 := ready_sigs
+                    t0 &= ipc.SIG_PEER_CLOSED
+                    if t0 ~= 0 then
+                        r0 = err.ERR_PEER_CLOSED
+                        goto .done
+                    end
+                end
+                r0 = err.OK
+            .done:
+            end
+            ret
+        end
+
+    // blk_chan_rpc(arg0=op, arg1=lba, arg2=data_ptr) -> ret0=i32
+    // Executes one synchronous GBLK001 RPC (INFO / READ / WRITE / FLUSH) on Slot 3.
+    align 4
+    blk_chan_rpc:
+        do
+            let op_s @ abi.s0, lba_s @ abi.s1, data_s @ abi.s2, seq_s @ abi.s3, rlen_s @ abi.s4
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
+
+            frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, align 16
+                op_s := a0
+                lba_s := a1
+                data_s := a2
+
+                addr @t0, blk_rpc_seq
+                seq_s = mem64[t0]
+                seq_s += 1
+                if seq_s == 0 then
+                    seq_s = 1
+                end
+                mem64[t0] = seq_s
+
+                addr @t0, blk_req_buf
+                movi @t1, drv.DRV_BLK_MAGIC
+                mem32[t0 + drv.DrvBlkReq.magic] = t1:32
+                mem16[t0 + drv.DrvBlkReq.op] = op_s
+                t1 = 0
+                mem16[t0 + drv.DrvBlkReq.flags] = t1
+                mem64[t0 + drv.DrvBlkReq.lba] = lba_s
+                if op_s == drv.DRV_BLK_OP_READ then
+                    t1 = 1
+                elseif op_s == drv.DRV_BLK_OP_WRITE then
+                    t1 = 1
+                end
+                mem32[t0 + drv.DrvBlkReq.count] = t1:32
+                t1 = 0
+                mem32[t0 + drv.DrvBlkReq.reserved] = t1:32
+                mem64[t0 + drv.DrvBlkReq.seq] = seq_s
+
+                rlen_s = drv.DrvBlkReq.SIZE
+                if op_s == drv.DRV_BLK_OP_WRITE then
+                    addr @a0, blk_req_buf
+                    a0 += drv.DrvBlkReq.SIZE
+                    a1 := data_s
+                    a2 = devt.BLOCK_SECTOR_BYTES
+                    invoke mem.copy
+                    rlen_s = drv.DrvBlkReq.SIZE + devt.BLOCK_SECTOR_BYTES
+                end
+
+            .send_retry:
+                addr @t0, blk_chan_desc_buf
+                addr @t1, blk_req_buf
+                mem64[t0 + ipc.ChanMsgDesc.bytes_ptr] = t1
+                t1 = 0
+                mem64[t0 + ipc.ChanMsgDesc.handles_ptr] = t1
+                mem32[t0 + ipc.ChanMsgDesc.bytes_len] = rlen_s:32
+                mem32[t0 + ipc.ChanMsgDesc.handles_len] = t1:32
+                mem32[t0 + ipc.ChanMsgDesc.flags] = t1:32
+                mem32[t0 + ipc.ChanMsgDesc.pad] = t1:32
+
+                a0 = sc.SYS_CHAN_SEND
+                movi @a1, H_BLOCK_DEV
+                addr @a2, blk_chan_desc_buf
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 == err.OK then
+                    goto .recv_retry
+                end
+                movi @t0, err.ERR_AGAIN
+                if r1 == t0 then
+                    invoke blk_chan_wait_writable
+                    if r0 ~= err.OK then
+                        goto .done
+                    end
+                    goto .send_retry
+                end
+                r0 := r1
+                goto .done
+
+            .recv_retry:
+                addr @t0, blk_chan_desc_buf
+                addr @t1, blk_resp_buf
+                mem64[t0 + ipc.ChanMsgDesc.bytes_ptr] = t1
+                addr @t1, blk_rx_handles_buf
+                mem64[t0 + ipc.ChanMsgDesc.handles_ptr] = t1
+                t1 = drv.DrvBlkResp.SIZE + devt.BLOCK_SECTOR_BYTES
+                mem32[t0 + ipc.ChanMsgDesc.bytes_len] = t1:32
+                t1 = ipc.CHAN_MAX_MSG_HANDLES
+                mem32[t0 + ipc.ChanMsgDesc.handles_len] = t1:32
+                t1 = 0
+                mem32[t0 + ipc.ChanMsgDesc.flags] = t1:32
+                mem32[t0 + ipc.ChanMsgDesc.pad] = t1:32
+
+                a0 = sc.SYS_CHAN_RECV
+                movi @a1, H_BLOCK_DEV
+                addr @a2, blk_chan_desc_buf
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 == err.OK then
+                    goto .got_reply
+                end
+                movi @t0, err.ERR_AGAIN
+                if r1 == t0 then
+                    a0 = sc.SYS_PORT_WAIT
+                    addr @t0, blk_chan_port_h
+                    a1 = mem64[t0]
+                    addr @a2, blk_port_event_buf
+                    a3 = 1
+                    a4 = 0                              // infinite timeout (0% idle CPU!)
+                    a5 = 0
+                    invoke usys.u_syscall5
+                    if r1 ~= err.OK then
+                        r0 := r1
+                        goto .done
+                    end
+                    goto .recv_retry
+                end
+                r0 := r1
+                goto .done
+
+            .got_reply:
+                rlen_s := r0
+                movi @t1, 0xffffffff
+                rlen_s &= t1
+                t1 := r0
+                t1 >>= 32
+                if t1 ~= 0 then
+                    if t1 >u ipc.CHAN_MAX_MSG_HANDLES then
+                        t1 = ipc.CHAN_MAX_MSG_HANDLES
+                    end
+                    addr @a0, blk_rx_handles_buf
+                    a1 = 0
+                    a2 := t1
+                    invoke close_handle_array
+                end
+
+                if rlen_s <u drv.DrvBlkResp.SIZE then
+                    r0 = err.ERR_IO
+                    goto .done
+                end
+                addr @t0, blk_resp_buf
+                t1:32 = mem32[t0 + drv.DrvBlkResp.magic]
+                movi @a0, drv.DRV_BLK_MAGIC
+                if t1:32 ~= a0:32 then
+                    r0 = err.ERR_IO
+                    goto .done
+                end
+                t1 = mem64[t0 + drv.DrvBlkResp.seq]
+                if t1 ~= seq_s then
+                    r0 = err.ERR_IO
+                    goto .done
+                end
+
+                r0:32 = mem32[t0 + drv.DrvBlkResp.status]
+                movi @t1, 0x80000000
+                if r0 >=u t1 then
+                    movi @t1, 0xffffffff00000000
+                    r0 |= t1
+                end
+                if r0 ~= err.OK then
+                    goto .done
+                end
+
+                if op_s == drv.DRV_BLK_OP_READ then
+                    t1:32 = mem32[t0 + drv.DrvBlkResp.out_bytes]
+                    if t1:32 ~= devt.BLOCK_SECTOR_BYTES then
+                        r0 = err.ERR_IO
+                        goto .done
+                    end
+                    if rlen_s <u (drv.DrvBlkResp.SIZE + devt.BLOCK_SECTOR_BYTES) then
+                        r0 = err.ERR_IO
+                        goto .done
+                    end
+                    a0 := data_s
+                    addr @a1, blk_resp_buf
+                    a1 += drv.DrvBlkResp.SIZE
+                    a2 = devt.BLOCK_SECTOR_BYTES
+                    invoke mem.copy
+                end
+                r0 = err.OK
+            .done:
+            end
+            ret
+        end
+
+    // blk_chan_bind_and_query_info() -> (ret0=total_gfs_blocks, ret1=err)
+    // Binds H_BLOCK_DEV to blk_chan_port_h, sends DRV_BLK_OP_INFO, validates capacity,
+    // and populates blk_cap_sectors, device_total_bytes, device_block_bytes, device_block_shift.
+    align 4
+    blk_chan_bind_and_query_info:
+        do
+            let err_s @ abi.s0
+            let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2
+            let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
+
+            frame save abi.lr, abi.s0, align 16
+                invoke blk_chan_bind_rx
+                if r0 ~= err.OK then
+                    r1 := r0
+                    r0 = 0
+                    goto .done
+                end
+
+                a0 = drv.DRV_BLK_OP_INFO
+                a1 = 0
+                a2 = 0
+                invoke blk_chan_rpc
+                if r0 ~= err.OK then
+                    err_s := r0
+                    invoke blk_chan_unbind
+                    r1 := err_s
+                    r0 = 0
+                    goto .done
+                end
+
+                addr @t0, blk_resp_buf
+                t1 = mem64[t0 + drv.DrvBlkResp.cap_sectors]
+                if t1 == 0 then
+                    invoke blk_chan_unbind
+                    r0 = 0
+                    r1 = err.ERR_RANGE
+                    goto .done
+                end
+                a0 := t1
+                a0 >>= (64 - BLK_SECTOR_SHIFT)
+                if a0 ~= 0 then
+                    invoke blk_chan_unbind
+                    r0 = 0
+                    r1 = err.ERR_RANGE
+                    goto .done
+                end
+
+                addr @a0, blk_cap_sectors
+                mem64[a0] = t1
+                t1 <<= BLK_SECTOR_SHIFT                 // total_bytes = cap_sectors * 512
+                addr @a0, device_total_bytes
+                mem64[a0] = t1
+                a0 = devt.BLOCK_SECTOR_BYTES
+                addr @a1, device_block_bytes
+                mem64[a1] = a0
+                a0 = BLK_SECTOR_SHIFT
+                addr @a1, device_block_shift
+                mem64[a1] = a0
+
+                t1 >>= DEFAULT_BLOCK_SHIFT
+                if t1 <u 6 then
+                    invoke blk_chan_unbind
+                    r0 = 0
+                    r1 = err.ERR_RANGE
+                    goto .done
+                end
+                r0 := t1
+                r1 = err.OK
+            .done:
+            end
+            ret
+        end
+
+    // gfs_block_to_sector_shift() -> ret0=shift (3 for 4096B, 4 for 8192B, etc.)
+    align 4
+    gfs_block_to_sector_shift:
+        do
+            let r0 @ abi.ret0, t0 @ abi.t0, t1 @ abi.t1
+            r0 = DEFAULT_BLOCK_SHIFT - BLK_SECTOR_SHIFT
+            addr @t0, server_state
+            t0:32 = mem32[t0 + srv.StorageServer.volume + volume.VolumeState.superblock + format.Superblock.block_bytes]
+            movi @t1, DEFAULT_BLOCK_BYTES
+            if t0 <u t1 then
+                ret
+            end
+            movi @t1, 65536
+            if t0 >u t1 then
+                ret
+            end
+            t1 := t0
+            t1 -= 1
+            t1 &= t0
+            if t1 ~= 0 then
+                ret
+            end
+            r0 = 0
+            t1 = devt.BLOCK_SECTOR_BYTES
+            while t1 <u t0 do
+                t1 <<= 1
+                r0 += 1
+            end
+            ret
+        end
+
+    // ========================================================================
     // BlockVolume DMA StorageBackend Callbacks (SYS_PORT_SUBMIT_BATCH + SYS_PORT_WAIT)
     // ========================================================================
 
@@ -669,6 +1259,56 @@ region text, exec, align=16
                 cur_blk := a1
                 rem_blks := a2
                 dst_ptr := a3
+
+                addr @t0, blk_is_channel
+                t0 = mem64[t0]
+                if t0 ~= 0 then
+                    invoke gfs_block_to_sector_shift
+                    chunk_blks := r0
+                    while chunk_blks ~= 0 do
+                        t0 := cur_blk
+                        t0 >>= 63
+                        if t0 ~= 0 then
+                            r0 = err.ERR_RANGE
+                            goto .done
+                        end
+                        cur_blk <<= 1
+                        t0 := rem_blks
+                        t0 >>= 63
+                        if t0 ~= 0 then
+                            r0 = err.ERR_RANGE
+                            goto .done
+                        end
+                        rem_blks <<= 1
+                        chunk_blks -= 1
+                    end
+                    t0 := cur_blk
+                    t0 += rem_blks
+                    if t0 <u cur_blk then
+                        r0 = err.ERR_RANGE
+                        goto .done
+                    end
+                    addr @t1, blk_cap_sectors
+                    t1 = mem64[t1]
+                    if t0 >u t1 then
+                        r0 = err.ERR_RANGE
+                        goto .done
+                    end
+                    while rem_blks ~= 0 do
+                        a0 = drv.DRV_BLK_OP_READ
+                        a1 := cur_blk
+                        a2 := dst_ptr
+                        invoke blk_chan_rpc
+                        if r0 ~= err.OK then
+                            goto .done
+                        end
+                        cur_blk += 1
+                        rem_blks -= 1
+                        dst_ptr += devt.BLOCK_SECTOR_BYTES
+                    end
+                    r0 = err.OK
+                    goto .done
+                end
 
                 while rem_blks ~= 0 do
                     // Compute chunk_blks = min(rem_blks, IO_BOUNCE_BYTES >> DEFAULT_BLOCK_SHIFT)
@@ -767,6 +1407,65 @@ region text, exec, align=16
                 src_ptr := a3
                 mem64[stack + frame.wflags] = a4
 
+                addr @t0, blk_is_channel
+                t0 = mem64[t0]
+                if t0 ~= 0 then
+                    invoke gfs_block_to_sector_shift
+                    chunk_blks := r0
+                    while chunk_blks ~= 0 do
+                        t0 := cur_blk
+                        t0 >>= 63
+                        if t0 ~= 0 then
+                            r0 = err.ERR_RANGE
+                            goto .done
+                        end
+                        cur_blk <<= 1
+                        t0 := rem_blks
+                        t0 >>= 63
+                        if t0 ~= 0 then
+                            r0 = err.ERR_RANGE
+                            goto .done
+                        end
+                        rem_blks <<= 1
+                        chunk_blks -= 1
+                    end
+                    t0 := cur_blk
+                    t0 += rem_blks
+                    if t0 <u cur_blk then
+                        r0 = err.ERR_RANGE
+                        goto .done
+                    end
+                    addr @t1, blk_cap_sectors
+                    t1 = mem64[t1]
+                    if t0 >u t1 then
+                        r0 = err.ERR_RANGE
+                        goto .done
+                    end
+                    while rem_blks ~= 0 do
+                        a0 = drv.DRV_BLK_OP_WRITE
+                        a1 := cur_blk
+                        a2 := src_ptr
+                        invoke blk_chan_rpc
+                        if r0 ~= err.OK then
+                            goto .done
+                        end
+                        cur_blk += 1
+                        rem_blks -= 1
+                        src_ptr += devt.BLOCK_SECTOR_BYTES
+                    end
+                    t0 = mem64[stack + frame.wflags]
+                    t0 &= storage_io.WRITE_FLAG_FORCE_MEDIA
+                    if t0 ~= 0 then
+                        a0 = drv.DRV_BLK_OP_FLUSH
+                        a1 = 0
+                        a2 = 0
+                        invoke blk_chan_rpc
+                        goto .done
+                    end
+                    r0 = err.OK
+                    goto .done
+                end
+
                 while rem_blks ~= 0 do
                     movi @chunk_blks, IO_BOUNCE_BYTES >> DEFAULT_BLOCK_SHIFT
                     if rem_blks <u chunk_blks then
@@ -858,6 +1557,16 @@ region text, exec, align=16
             let r0 @ abi.ret0, r1 @ abi.ret1, t0 @ abi.t0, t1 @ abi.t1
 
             frame save abi.lr, align 16
+                addr @t0, blk_is_channel
+                t0 = mem64[t0]
+                if t0 ~= 0 then
+                    a0 = drv.DRV_BLK_OP_FLUSH
+                    a1 = 0
+                    a2 = 0
+                    invoke blk_chan_rpc
+                    goto .done
+                end
+
                 addr @t0, io_submit_buf
                 t1 = KEY_BLOCK_IO
                 mem64[t0 + ipc.IoSubmitEntry.user_key] = t1
@@ -902,6 +1611,12 @@ region text, exec, align=16
 
             if a2 == 0 then
                 r0 = err.OK
+                ret
+            end
+            addr @t0, blk_is_channel
+            t0 = mem64[t0]
+            if t0 ~= 0 then
+                r0 = format.STATUS_OK
                 ret
             end
 
@@ -1940,6 +2655,13 @@ region text, exec, align=16
                     goto .prep_fail
                 end
 
+                // 5b. If Slot 3 is a GBLK001 channel, unbind before quiescing so standby v(N+1) owns it cleanly
+                addr @t0, blk_is_channel
+                t0 = mem64[t0]
+                if t0 ~= 0 then
+                    invoke blk_chan_unbind
+                end
+
                 // 6. Send HO_OP_CHECKPOINT_OK moving sealed RO HandoverBlob VmObj (aux = total_len)
                 a0 = handover.HO_OP_CHECKPOINT_OK
                 a1 := req_ep
@@ -1948,6 +2670,11 @@ region text, exec, align=16
                 blob_vmo = 0                            // ownership transferred to send_handover_reply
                 invoke send_handover_reply
                 if r0 ~= err.OK then
+                    addr @t0, blk_is_channel
+                    t0 = mem64[t0]
+                    if t0 ~= 0 then
+                        invoke blk_chan_bind_rx
+                    end
                     invoke rebind_all_sessions
                     goto .done
                 end
@@ -2029,6 +2756,11 @@ region text, exec, align=16
                 a1 = mem64[t0 + handover.HandoverControlMsg.epoch]
                 if a0:32 == handover.HO_OP_RESUME_LOCAL then
                     mem64[stack + frame.out_cnt] = a1   // preserve epoch across helpers
+                    addr @t0, blk_is_channel
+                    t0 = mem64[t0]
+                    if t0 ~= 0 then
+                        invoke blk_chan_bind_rx
+                    end
                     invoke clear_pending_events
                     invoke rebind_all_sessions
                     a0 = handover.HO_OP_READY
@@ -2486,6 +3218,18 @@ region text, exec, align=16
                     a0 += 1
                 end
 
+                // 3b. If Slot 3 is a GBLK001 microdriver ChannelEnd, bind & query capacity now that v(N) is quiesced!
+                addr @t0, blk_is_channel
+                t0 = mem64[t0]
+                if t0 ~= 0 then
+                    invoke blk_chan_bind_and_query_info
+                    if r1 ~= err.OK then
+                        mem64[stack + frame.fail_err] = r1
+                        goto .sb_fail
+                    end
+                    total_blks := r0
+                end
+
                 // 4. Mount GeodeFS volume from Slot 3 (H_BLOCK_DEV) in read-write mode
                 addr @a0, server_state
                 addr @a1, storage_backend
@@ -2907,7 +3651,7 @@ region text, exec, align=16
             frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(new_sid: u64, h_cand: u64), align 16
                 entry_arg := a0
 
-                // 1. Inspect H_BLOCK_DEV (Slot 3) and query geometry via SYS_DEV_QUERY
+                // 1. Inspect H_BLOCK_DEV (Slot 3): auto-detect kernel OBJ_DEVICE vs GBLK001 OBJ_CHANNEL_END
                 a0 = sc.SYS_HANDLE_INSPECT
                 movi @a1, H_BLOCK_DEV
                 a2 = 0
@@ -2919,15 +3663,24 @@ region text, exec, align=16
                     a0 = 1
                     invoke exit_service
                 end
+                blk_rights := r0
+                blk_rights >>= 16
                 t0 := r0
                 movi @t1, 0xffff
                 t0 &= t1
+                if t0 == typ.OBJ_CHANNEL_END then
+                    t1 = 1
+                    addr @a0, blk_is_channel
+                    mem64[a0] = t1
+                    goto .init_blk_channel
+                end
                 if t0 ~= typ.OBJ_DEVICE then
                     a0 = 1
                     invoke exit_service
                 end
-                blk_rights := r0
-                blk_rights >>= 16
+                t1 = 0
+                addr @a0, blk_is_channel
+                mem64[a0] = t1
 
                 a0 = sc.SYS_DEV_QUERY
                 movi @a1, H_BLOCK_DEV
@@ -2965,7 +3718,7 @@ region text, exec, align=16
                     invoke exit_service
                 end
 
-                // 2. Create single service Port (capacity 64) + 1 MiB reusable DmaBuf bounce pool
+                // 2. Create single service Port (capacity 64) + 128 KiB reusable DmaBuf bounce pool
                 a0 = sc.SYS_PORT_CREATE
                 movi @a1, H_SELF_JOB
                 a2 = PORT_CAPACITY
@@ -3022,6 +3775,50 @@ region text, exec, align=16
                 end
                 addr @t0, io_bounce_dma_h
                 mem64[t0] = r0
+                goto .init_backend
+
+            .init_blk_channel:
+                // 2-channel. Create single service Port (capacity 64) + dedicated 2-slot GBLK001 reply Port
+                a0 = sc.SYS_PORT_CREATE
+                movi @a1, H_SELF_JOB
+                a2 = PORT_CAPACITY
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    a0 = 1
+                    invoke exit_service
+                end
+                addr @t0, service_port_h
+                mem64[t0] = r0
+
+                a0 = sc.SYS_PORT_CREATE
+                movi @a1, H_SELF_JOB
+                a2 = BLK_CHAN_PORT_CAPACITY
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    a0 = 1
+                    invoke exit_service
+                end
+                addr @t0, blk_chan_port_h
+                mem64[t0] = r0
+
+                // In standby mode (entry_arg == 2), defer Slot 3 bind & DRV_BLK_OP_INFO until HO_OP_ACTIVATE!
+                total_blks = 0
+                if entry_arg ~= 2 then
+                    invoke blk_chan_bind_and_query_info
+                    if r1 ~= err.OK then
+                        a0 = 1
+                        invoke exit_service
+                    end
+                    total_blks := r0
+                end
+
+            .init_backend:
 
                 // 3. Wire up StorageBackend with DMA block I/O + unbounded VmObj allocator + monotonic clock
                 addr @t0, storage_backend
