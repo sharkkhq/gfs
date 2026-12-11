@@ -6,7 +6,7 @@
 //   Slot 0 = H_SELF_PROC  (OBJ_PROC)
 //   Slot 1 = H_SELF_SPACE (OBJ_VMSPACE)
 //   Slot 2 = H_SELF_JOB   (OBJ_JOB)
-//   Slot 3 = H_BLOCK_DEV        (DEV_KIND_BLK BlockVolume or GBLK001 OBJ_CHANNEL_END)
+//   Slot 3 = H_BLOCK_DEV        (DEV_KIND_BLK BlockVolume or BLK1 OBJ_CHANNEL_END)
 //   Slot 4..30 = Pre-wired client ChannelEnds (auto-discovered via SYS_HANDLE_INSPECT)
 //   Slot 31 = H_STORAGE_HANDOVER (optional OBJ_CHANNEL_END live-handover control channel)
 //
@@ -63,7 +63,7 @@ DISCOVER_SLOT_FIRST       = 4
 DISCOVER_SLOT_END         = 31                      // Slots 4..30 = up to 27 pre-wired client sessions
 
 PORT_CAPACITY             = ipc.PORT_MAX_CQ         // 64
-BLK_CHAN_PORT_CAPACITY    = 2                       // Dedicated 2-slot Port for synchronous GBLK001 replies
+BLK_CHAN_PORT_CAPACITY    = 2                       // Dedicated 2-slot Port for synchronous BLK1 replies
 BLK_SECTOR_SHIFT          = 9                       // 1 << 9 == devt.BLOCK_SECTOR_BYTES (512)
 IO_BOUNCE_BYTES           = 131072                  // 128 KiB (32 pages <= 61-desc VirtIO-Blk SG limit & NVMe MDTS)
 DEFAULT_BLOCK_BYTES       = 4096
@@ -158,7 +158,7 @@ region bss, write, nobits, align=16
 end
 
 // ============================================================================
-// Machine-Checked Contracts for GBLK001 Transport & Block Backend (Dual-Arch)
+// Machine-Checked Contracts for BLK1 Transport & Block Backend (Dual-Arch)
 // ============================================================================
 
 contract align_up_page
@@ -762,7 +762,7 @@ region text, exec, align=16
         end
 
     // ========================================================================
-    // GBLK001 Userspace Block Microdriver Channel Transport (Slot 3 = ChannelEnd)
+    // BLK1 Userspace Block Microdriver Channel Transport (Slot 3 = ChannelEnd)
     // ========================================================================
 
     // blk_chan_drain_port() — non-blocking drain of up to 2 stale CQ events on blk_chan_port_h
@@ -905,7 +905,7 @@ region text, exec, align=16
         end
 
     // blk_chan_rpc(arg0=op, arg1=lba, arg2=data_ptr) -> ret0=i32
-    // Executes one synchronous GBLK001 RPC (INFO / READ / WRITE / FLUSH) on Slot 3.
+    // Executes one synchronous BLK1 RPC (INFO / READ / WRITE / FLUSH) on Slot 3.
     align 4
     blk_chan_rpc:
         do
@@ -2655,7 +2655,7 @@ region text, exec, align=16
                     goto .prep_fail
                 end
 
-                // 5b. If Slot 3 is a GBLK001 channel, unbind before quiescing so standby v(N+1) owns it cleanly
+                // 5b. If Slot 3 is a BLK1 channel, unbind before quiescing so standby v(N+1) owns it cleanly
                 addr @t0, blk_is_channel
                 t0 = mem64[t0]
                 if t0 ~= 0 then
@@ -3218,7 +3218,7 @@ region text, exec, align=16
                     a0 += 1
                 end
 
-                // 3b. If Slot 3 is a GBLK001 microdriver ChannelEnd, bind & query capacity now that v(N) is quiesced!
+                // 3b. If Slot 3 is a BLK1 microdriver ChannelEnd, bind & query capacity now that v(N) is quiesced!
                 addr @t0, blk_is_channel
                 t0 = mem64[t0]
                 if t0 ~= 0 then
@@ -3651,7 +3651,7 @@ region text, exec, align=16
             frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(new_sid: u64, h_cand: u64), align 16
                 entry_arg := a0
 
-                // 1. Inspect H_BLOCK_DEV (Slot 3): auto-detect kernel OBJ_DEVICE vs GBLK001 OBJ_CHANNEL_END
+                // 1. Inspect H_BLOCK_DEV (Slot 3): auto-detect kernel OBJ_DEVICE vs BLK1 OBJ_CHANNEL_END
                 a0 = sc.SYS_HANDLE_INSPECT
                 movi @a1, H_BLOCK_DEV
                 a2 = 0
@@ -3778,7 +3778,7 @@ region text, exec, align=16
                 goto .init_backend
 
             .init_blk_channel:
-                // 2-channel. Create single service Port (capacity 64) + dedicated 2-slot GBLK001 reply Port
+                // 2-channel. Create single service Port (capacity 64) + dedicated 2-slot BLK1 reply Port
                 a0 = sc.SYS_PORT_CREATE
                 movi @a1, H_SELF_JOB
                 a2 = PORT_CAPACITY
