@@ -921,8 +921,8 @@ region text, exec, align=16
                 a5 = 0
                 invoke usys.u_syscall5
                 if r1 == err.OK then
-                    addr @t0, chan_desc_buf
-                    r0:32 = mem32[t0 + ipc.ChanMsgDesc.bytes_len]
+                    movi @t0, 0xFFFFFFFF
+                    r0 &= t0
                     r1 = err.OK
                     goto .done
                 end
@@ -1542,8 +1542,8 @@ region text, exec, align=16
                 a5 = 0
                 invoke usys.u_syscall5
                 if r1 == err.OK then
-                    addr @t0, chan_desc_buf
-                    r0:32 = mem32[t0 + ipc.ChanMsgDesc.bytes_len]
+                    movi @t0, 0xFFFFFFFF
+                    r0 &= t0
                     r1 = err.OK
                     goto .done
                 end
@@ -2152,8 +2152,13 @@ region text, exec, align=16
                 goto .done
 
             .got_msg:
-                addr @t0, chan_desc_buf
-                rx_len:32 = mem32[t0 + ipc.ChanMsgDesc.bytes_len]
+                // SYS_CHAN_RECV returns ret0 = rx_bytes | (rx_hcnt << 32)
+                rx_len := r0
+                movi @t0, 0xFFFFFFFF
+                rx_len &= t0
+                t1 := r0
+                t1 >>= 32
+                mem64[stack + frame.new_cli] = t1
 
                 // Intercept OPERATION_DERIVE_ROOT locally to support up to MAX_OSP_CLIENTS = 16 derived clients
                 if rx_len >=u protocol.MessageHeader.SIZE then
@@ -2277,6 +2282,56 @@ region text, exec, align=16
                 goto .drain_loop
 
             .handle_derive_root:
+                // Canonical OSP v1 OPERATION_DERIVE_ROOT: client creates (cli_end, srv_end)
+                // and transfers srv_end in the request (rx_hcnt >= 1); server replies with 0 handles.
+                t0 = mem64[stack + frame.new_cli]
+                if t0 == 0 then
+                    addr @a0, osp_tx_buf
+                    addr @a1, osp_rx_buf
+                    movi @a2, format.STATUS_INVALID
+                    a3 = 0
+                    a4 = 0
+                    invoke shim_sdk.write_reply_header
+                    goto .send_derive_reply
+                end
+                addr @t0, rx_handles_buf
+                t1 = mem64[t0]
+                mem64[stack + frame.new_srv] = t1
+
+                // Validate incoming handle is an OBJ_CHANNEL_END
+                a0 = sc.SYS_HANDLE_INSPECT
+                a1 := t1
+                a2 = 0
+                a3 = 0
+                a4 = 0
+                a5 = 0
+                invoke usys.u_syscall5
+                if r1 ~= err.OK then
+                    a0 = mem64[stack + frame.new_srv]
+                    invoke close_handle_if_valid
+                    addr @a0, osp_tx_buf
+                    addr @a1, osp_rx_buf
+                    movi @a2, format.STATUS_INVALID
+                    a3 = 0
+                    a4 = 0
+                    invoke shim_sdk.write_reply_header
+                    goto .send_derive_reply
+                end
+                t0 := r0
+                movi @t1, 0xFFFF
+                t0 &= t1
+                if t0 ~= typ.OBJ_CHANNEL_END then
+                    a0 = mem64[stack + frame.new_srv]
+                    invoke close_handle_if_valid
+                    addr @a0, osp_tx_buf
+                    addr @a1, osp_rx_buf
+                    movi @a2, format.STATUS_INVALID
+                    a3 = 0
+                    a4 = 0
+                    invoke shim_sdk.write_reply_header
+                    goto .send_derive_reply
+                end
+
                 // Find free slot in osp_clients[1..15]
                 t0 = 1
                 mem64[stack + frame.free_i] = t0
@@ -2296,27 +2351,14 @@ region text, exec, align=16
                 end
                 t0 = mem64[stack + frame.free_i]
                 if t0 >=u MAX_OSP_CLIENTS then
+                    a0 = mem64[stack + frame.new_srv]
+                    invoke close_handle_if_valid
                     addr @a0, osp_tx_buf
                     addr @a1, osp_rx_buf
                     movi @a2, format.STATUS_QUOTA
                     a3 = 0
                     a4 = 0
                     invoke shim_sdk.write_reply_header
-                    t1 = 0
-                    goto .send_derive_reply
-                end
-
-                addr_stack @a0, frame.new_srv
-                addr_stack @a1, frame.new_cli
-                invoke make_chan_pair
-                if r0 ~= err.OK then
-                    addr @a0, osp_tx_buf
-                    addr @a1, osp_rx_buf
-                    movi @a2, format.STATUS_NO_MEMORY
-                    a3 = 0
-                    a4 = 0
-                    invoke shim_sdk.write_reply_header
-                    t1 = 0
                     goto .send_derive_reply
                 end
 
@@ -2360,21 +2402,16 @@ region text, exec, align=16
                 a4 = 0
                 invoke shim_sdk.write_reply_header
 
-                addr @t0, tx_handles_buf
-                t1 = mem64[stack + frame.new_cli]
-                mem64[t0] = t1
-                t1 = 1
-
             .send_derive_reply:
                 addr @t0, chan_desc_buf
                 addr @a0, osp_tx_buf
                 mem64[t0 + ipc.ChanMsgDesc.bytes_ptr] = a0
-                addr @a0, tx_handles_buf
+                a0 = 0
                 mem64[t0 + ipc.ChanMsgDesc.handles_ptr] = a0
                 a0 = protocol.MessageHeader.SIZE
                 mem32[t0 + ipc.ChanMsgDesc.bytes_len] = a0:32
-                mem32[t0 + ipc.ChanMsgDesc.handles_len] = t1:32
                 a0 = 0
+                mem32[t0 + ipc.ChanMsgDesc.handles_len] = a0:32
                 mem32[t0 + ipc.ChanMsgDesc.flags] = a0:32
                 mem32[t0 + ipc.ChanMsgDesc.pad] = a0:32
 
