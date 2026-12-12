@@ -2963,6 +2963,14 @@ region text, alloc, exec, align=16
         // ====================================================================
         // SUITE 11: Wave 5A-2 Live Handover (export/flush/restore_session)
         // ====================================================================
+        // Mark root_sid as pre-wired Slot 4 (matching _start slot 4..30 discovery in storage.asm)
+        lea rdi, [rip + server]
+        mov rsi, [rip + root_sid]
+        mov edx, 4
+        call srv.set_session_prewired_slot
+        test eax, eax
+        jnz .fail_B0
+
         // Register a derived confined session (slot 37 -> non-prewired) alongside pre-wired Slot 4 root_sid
         lea rdi, [rip + server]
         mov esi, 0x10025                                // derived channel handle (slot 37)

@@ -1885,11 +1885,40 @@ region text, exec, align=16
                 addr @t0, dispatch_action
                 t1:32 = mem32[t0 + srv.DispatchAction.flags]
 
-                // Action 1: ACTION_DERIVE_CHANNEL -> bind derived ChannelEnd to service_port_h
+                // Action 1: ACTION_DERIVE_CHANNEL -> verify OBJ_CHANNEL_END & bind derived ChannelEnd to service_port_h
                 a0 := t1
                 a0 &= srv.ACTION_DERIVE_CHANNEL
                 if a0 ~= 0 then
                     in_hnd = 0                          // ownership moved into derived session
+                    addr @t0, dispatch_action
+                    a1 = mem64[t0 + srv.DispatchAction.derived_channel_handle]
+                    a0 = sc.SYS_HANDLE_INSPECT
+                    a2 = 0
+                    a3 = 0
+                    a4 = 0
+                    a5 = 0
+                    invoke usys.u_syscall5
+                    if r1 ~= err.OK then
+                        mem64[stack + frame.bytes_rd] = r1
+                        addr @t0, dispatch_action
+                        a0 = mem64[t0 + srv.DispatchAction.derived_session_id]
+                        invoke teardown_session
+                        a0 = mem64[stack + frame.bytes_rd]
+                        invoke patch_reply_error
+                        goto .actions_done
+                    end
+                    t0 := r0
+                    movi @t1, 0xffff
+                    t0 &= t1
+                    if t0 ~= typ.OBJ_CHANNEL_END then
+                        addr @t0, dispatch_action
+                        a0 = mem64[t0 + srv.DispatchAction.derived_session_id]
+                        invoke teardown_session
+                        a0 = err.ERR_INVAL
+                        invoke patch_reply_error
+                        goto .actions_done
+                    end
+
                     addr @t0, dispatch_action
                     a2 = mem64[t0 + srv.DispatchAction.derived_channel_handle]
                     a4 = mem64[t0 + srv.DispatchAction.derived_session_id]
@@ -2551,13 +2580,13 @@ region text, exec, align=16
                 end
 
                 t0 = mem64[stack + frame.sess_cnt]
-                movi @t1, (HANDOVER_MAX_BLOB_BYTES - handover.HandoverBlobHeader.SIZE) >> 5
+                movi @t1, (HANDOVER_MAX_BLOB_BYTES - handover.HandoverBlobHeader.SIZE) >> 9
                 if t0 >u t1 then
                     t1 = err.ERR_RANGE
                     mem64[stack + frame.fail_err] = t1
                     goto .prep_fail
                 end
-                t0 <<= 5                                // * StorageHandoverSession.SIZE (32)
+                t0 <<= 9                                // * StorageHandoverSession.SIZE (512)
                 total_len := t0
                 total_len += handover.HandoverBlobHeader.SIZE
 
@@ -3197,7 +3226,7 @@ region text, exec, align=16
                 t0:32 = mem32[blob_va + handover.HandoverBlobHeader.entry_count]
                 mem64[stack + frame.entry_cnt] = t0
                 t1 = mem64[blob_va + handover.HandoverBlobHeader.payload_bytes]
-                t1 >>= 5                                // payload_bytes / StorageHandoverSession.SIZE (32)
+                t1 >>= 9                                // payload_bytes / StorageHandoverSession.SIZE (512)
                 if t0 >u t1 then
                     t1 = err.ERR_INVAL
                     mem64[stack + frame.fail_err] = t1
@@ -3206,7 +3235,7 @@ region text, exec, align=16
                 a0 = 0
                 while a0 <u t0 do
                     a1 := a0
-                    a1 <<= 5
+                    a1 <<= 9
                     a1 += blob_va
                     a1 += handover.HandoverBlobHeader.SIZE
                     a2 = mem64[a1 + handover.StorageHandoverSession.root_object_id]
@@ -3384,7 +3413,7 @@ region text, exec, align=16
                 end
 
                 a0 = mem64[stack + frame.idx_i]
-                a0 <<= 5
+                a0 <<= 9
                 a0 += blob_va
                 a0 += handover.HandoverBlobHeader.SIZE
                 t0 = mem64[a0 + handover.StorageHandoverSession.flags]
@@ -3416,15 +3445,13 @@ region text, exec, align=16
                 t1 += 1
                 mem64[t0] = t1
 
-                a2 = mem64[a0 + handover.StorageHandoverSession.session_id]
-                a3 = mem64[a0 + handover.StorageHandoverSession.root_object_id]
-                a4 = mem64[a0 + handover.StorageHandoverSession.rights]
-                addr @t0, initial_session_rights
-                t1:32 = mem32[t0]
-                a4 &= t1
+                a2 := a0                                // entry_ptr (*const HandoverSessionEntry)
                 addr @a0, server_state
+                addr @t0, initial_session_rights
+                a3:32 = mem32[t0]                       // max_rights
+                a4 = 1                                  // is_prewired = 1 (Pass 1)
                 addr_stack @a5, frame.new_sid
-                invoke srv.restore_session
+                invoke srv.restore_session_entry
                 if r0 ~= format.STATUS_OK then
                     mem64[stack + frame.fail_err] = r0
                     goto .sb_fail
@@ -3512,7 +3539,7 @@ region text, exec, align=16
                 mem64[t0] = t1
 
                 a0 = mem64[stack + frame.idx_i]
-                a0 <<= 5
+                a0 <<= 9
                 a0 += blob_va
                 a0 += handover.HandoverBlobHeader.SIZE
 
@@ -3521,15 +3548,13 @@ region text, exec, align=16
                 t1 <<= 3
                 t0 += t1
                 a1 = mem64[t0]
-                a2 = mem64[a0 + handover.StorageHandoverSession.session_id]
-                a3 = mem64[a0 + handover.StorageHandoverSession.root_object_id]
-                a4 = mem64[a0 + handover.StorageHandoverSession.rights]
-                addr @t0, initial_session_rights
-                t1:32 = mem32[t0]
-                a4 &= t1
+                a2 := a0                                // entry_ptr (*const HandoverSessionEntry)
                 addr @a0, server_state
+                addr @t0, initial_session_rights
+                a3:32 = mem32[t0]                       // max_rights
+                a4 = 0                                  // is_prewired = 0 (Pass 2: derived sessions)
                 addr_stack @a5, frame.new_sid
-                invoke srv.restore_session
+                invoke srv.restore_session_entry
                 if r0 ~= format.STATUS_OK then
                     mem64[stack + frame.fail_err] = r0
                     goto .sb_fail
@@ -3955,6 +3980,11 @@ region text, exec, align=16
                             addr_stack @a4, frame.new_sid
                             invoke srv.register_session
                             if r0 == format.STATUS_OK then
+                                addr @a0, server_state
+                                a1 = mem64[stack + frame.new_sid]
+                                a2 := slot_i
+                                invoke srv.set_session_prewired_slot
+
                                 a0 = sc.SYS_PORT_BIND
                                 addr @t0, service_port_h
                                 a1 = mem64[t0]

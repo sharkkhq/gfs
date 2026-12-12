@@ -61,14 +61,18 @@ export const HANDOVER_SESSION_FLAG_PREWIRED_SLOT: u64 = 1 << 16
 // so session Port user_keys can never collide with KEY_HANDOVER.
 const RESERVED_HANDOVER_SESSION_ID: u64 = 0x10000
 
-// Wire-identical 32-byte session snapshot matching user/lib/handover.asm StorageHandoverSession.
+// Wire-identical 512-byte session snapshot matching user/lib/handover.asm StorageHandoverSession.
 export struct HandoverSessionEntry
     session_id:     u64
     root_object_id: u64
     rights:         u64
     flags:          u64
+    binding_count:  u32
+    prewired_slot:  u32
+    bindings:       [8]protocol.NamespaceBinding
+    reserved:       [88]u8
 end
-const assert(sizeof(HandoverSessionEntry) == 32)
+const assert(sizeof(HandoverSessionEntry) == 512)
 
 // ============================================================================
 // Frozen Wire & Server State Structures (layout=c, Exact Size Proofs)
@@ -115,7 +119,8 @@ export struct SlabEntry
 end
 const assert(sizeof(SlabEntry) == 32)
 
-// Isolated per-client session permanently confined to (root_object_id, rights_ceiling).
+// Isolated per-client session permanently confined to (root_object_id, rights_ceiling)
+// or a virtual namespace view (root_object_id == VIRTUAL_ROOT_OBJECT_ID, binding_count in 1..8).
 export struct ClientSession
     session_id:            u64
     channel_handle:        u64
@@ -127,9 +132,21 @@ export struct ClientSession
     rights_ceiling:        u32
     next_slab_id:          u32
     active:                u32
+    prewired_slot:         u32
+    binding_count:         u32
     reserved:              u32
+    bindings:              [8]protocol.NamespaceBinding
 end
-const assert(sizeof(ClientSession) == 72)
+const assert(sizeof(ClientSession) == 464)
+
+struct ResolvedSessionObject
+    object_id:           u64
+    effective_rights:    u32
+    is_virtual_root:     u32
+    matched_binding_idx: u32
+    reserved:            u32
+end
+const assert(sizeof(ResolvedSessionObject) == 24)
 
 // Input/output request dispatch descriptor (stays within 6-register portable ABI).
 export struct RequestContext
@@ -349,21 +366,194 @@ bind_server_object_tree_hooks:
         return format.STATUS_ACCESS_DENIED
     end
 
-    // Resolves caller object_id (0 => session.root_object_id) and proves strict subtree confinement.
-    function resolve_confined_object(
+    function bytes_equal(a: *const u8, a_len: u64, b: *const u8, b_len: u64): bool
+        if a_len ~= b_len then
+            return false
+        end
+        local idx: u64 = 0
+        while idx < a_len do
+            if a[idx] ~= b[idx] then
+                return false
+            end
+            idx += 1
+        end
+        return true
+    end
+
+    // Validates 1..8 NamespaceBinding entries: valid names (1..31 B, no '/', '.', '..'),
+    // no duplicate names, every target exists and is OBJECT_KIND_DIRECTORY, and pairwise disjoint
+    // (no binding target is equal to or an ancestor of another binding target).
+    function validate_namespace_bindings(
+        server: *StorageServer,
+        rights_limit: u32,
+        bindings: *const protocol.NamespaceBinding,
+        binding_count: u32,
+        out_union_rights: *u32
+    ): i32
+        if server == nil or bindings == nil or out_union_rights == nil then
+            return format.STATUS_INVALID
+        end
+        if binding_count == 0 or binding_count > protocol.MAX_NAMESPACE_BINDINGS then
+            return format.STATUS_INVALID
+        end
+
+        local vol_info: protocol.VolumeInfo
+        build_volume_info(server as *const StorageServer, nil, &vol_info)
+
+        local union_rights: u32 = 0
+        local i: u32 = 0
+        while i < binding_count do
+            local bi: *const protocol.NamespaceBinding = &bindings[i]
+            if bi.name_bytes == 0 or bi.name_bytes > 31 then
+                return format.STATUS_INVALID
+            end
+            local name_st: i32 = shim_sdk.validate_component_name(&bi.name[0], bi.name_bytes as u64, &vol_info)
+            if name_st ~= format.STATUS_OK then
+                return name_st
+            end
+            if bi.target_object_id == format.INVALID_OBJECT_ID or bi.target_object_id == protocol.VIRTUAL_ROOT_OBJECT_ID then
+                return format.STATUS_INVALID
+            end
+
+            local rec: format.DirectoryRecord
+            local rd_st: i32 = volume.get_object_record(&server.volume, bi.target_object_id, &rec)
+            if rd_st ~= format.STATUS_OK then
+                return rd_st
+            end
+            if rec.object.kind ~= format.OBJECT_KIND_DIRECTORY then
+                return format.STATUS_INVALID
+            end
+
+            // Reject duplicate binding names.
+            local prev: u32 = 0
+            while prev < i do
+                local bp: *const protocol.NamespaceBinding = &bindings[prev]
+                if bytes_equal(&bi.name[0], bi.name_bytes as u64, &bp.name[0], bp.name_bytes as u64) then
+                    return format.STATUS_EXISTS
+                end
+                prev += 1
+            end
+
+            union_rights = union_rights | (bi.rights & rights_limit)
+            i += 1
+        end
+
+        // Enforce strict pairwise subtree disjointness: no binding[i] may be equal to or an ancestor of binding[j].
+        local a: u32 = 0
+        while a < binding_count do
+            local b: u32 = 0
+            while b < binding_count do
+                if a ~= b then
+                    local rel_st: i32 = verify_object_in_subtree(
+                        &server.volume,
+                        bindings[b].target_object_id,
+                        bindings[a].target_object_id
+                    )
+                    if rel_st == format.STATUS_OK then
+                        return format.STATUS_INVALID
+                    end
+                end
+                b += 1
+            end
+            a += 1
+        end
+
+        out_union_rights.* = union_rights
+        return format.STATUS_OK
+    end
+
+    // Resolves caller object_id against either a single-root session or a virtual namespace view
+    // session, enforcing subtree confinement and exact per-binding required_rights.
+    function resolve_session_object(
         server: *StorageServer,
         session: *const ClientSession,
-        raw_object_id: u64
-    ): (i32, u64)
-        local target_id: u64 = raw_object_id
-        if target_id == 0 then
-            target_id = session.root_object_id
+        raw_object_id: u64,
+        required_rights: u32,
+        out_res: *ResolvedSessionObject
+    ): i32
+        crypto.zero_bytes(out_res as *u8, sizeof(ResolvedSessionObject) as u64)
+
+        if session.binding_count == 0 then
+            local target_id: u64 = raw_object_id
+            if target_id == 0 then
+                target_id = session.root_object_id
+            end
+            local st: i32 = verify_object_in_subtree(&server.volume, target_id, session.root_object_id)
+            if st ~= format.STATUS_OK then
+                return st
+            end
+            if (session.rights_ceiling & required_rights) ~= required_rights then
+                return format.STATUS_ACCESS_DENIED
+            end
+            out_res.object_id = target_id
+            out_res.effective_rights = session.rights_ceiling
+            out_res.is_virtual_root = 0
+            out_res.matched_binding_idx = 0
+            return format.STATUS_OK
         end
-        local st: i32 = verify_object_in_subtree(&server.volume, target_id, session.root_object_id)
-        if st ~= format.STATUS_OK then
-            return st, 0
+
+        // Virtual namespace view session (binding_count in 1..8)
+        if raw_object_id == 0 or raw_object_id == protocol.VIRTUAL_ROOT_OBJECT_ID then
+            local vroot_rights: u32 =
+                (shim_sdk.RIGHT_READ | shim_sdk.RIGHT_ENUMERATE | shim_sdk.RIGHT_INSPECT)
+                & session.rights_ceiling
+            if (vroot_rights & required_rights) ~= required_rights then
+                return format.STATUS_ACCESS_DENIED
+            end
+            out_res.object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+            out_res.effective_rights = vroot_rights
+            out_res.is_virtual_root = 1
+            out_res.matched_binding_idx = 0
+            return format.STATUS_OK
         end
-        return format.STATUS_OK, target_id
+
+        if raw_object_id == format.INVALID_OBJECT_ID then
+            return format.STATUS_INVALID
+        end
+
+        local rec: format.DirectoryRecord
+        local rd_st: i32 = volume.get_object_record(&server.volume, raw_object_id, &rec)
+        if rd_st ~= format.STATUS_OK then
+            return rd_st
+        end
+
+        local cur_id: u64 = raw_object_id
+        local parent_id: u64 = rec.object.parent_object_id
+        local depth: u32 = 0
+        while depth < 4096 do
+            local k: u32 = 0
+            while k < session.binding_count do
+                if cur_id == session.bindings[k].target_object_id then
+                    local eff_rights: u32 = session.bindings[k].rights & session.rights_ceiling
+                    if (eff_rights & required_rights) ~= required_rights then
+                        return format.STATUS_ACCESS_DENIED
+                    end
+                    out_res.object_id = raw_object_id
+                    out_res.effective_rights = eff_rights
+                    out_res.is_virtual_root = 0
+                    out_res.matched_binding_idx = k
+                    return format.STATUS_OK
+                end
+                k += 1
+            end
+
+            if cur_id == format.INVALID_OBJECT_ID or cur_id == format.ROOT_DIRECTORY_ID then
+                return format.STATUS_ACCESS_DENIED
+            end
+            if parent_id == cur_id or parent_id == format.INVALID_OBJECT_ID then
+                return format.STATUS_ACCESS_DENIED
+            end
+
+            cur_id = parent_id
+            local anc: format.DirectoryRecord
+            local anc_st: i32 = volume.get_object_record(&server.volume, cur_id, &anc)
+            if anc_st ~= format.STATUS_OK then
+                return format.STATUS_ACCESS_DENIED
+            end
+            parent_id = anc.object.parent_object_id
+            depth += 1
+        end
+        return format.STATUS_ACCESS_DENIED
     end
 
     // Resolves a NameSpan from either inline payload tail or a registered VmObj slab.
@@ -443,12 +633,27 @@ bind_server_object_tree_hooks:
         session: *const ClientSession,
         object_id: u64,
         rec: *const format.DirectoryRecord,
-        requested_rights: u32,
+        base_rights: u32,
         out_info: *protocol.ObjectInfo
     )
         crypto.zero_bytes(out_info as *u8, sizeof(protocol.ObjectInfo) as u64)
         out_info.object_id = object_id
-        if object_id == session.root_object_id then
+        if session.binding_count > 0 then
+            local is_binding_root: bool = false
+            local bi: u32 = 0
+            while bi < session.binding_count do
+                if object_id == session.bindings[bi].target_object_id then
+                    is_binding_root = true
+                    break
+                end
+                bi += 1
+            end
+            if is_binding_root then
+                out_info.parent_object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+            else
+                out_info.parent_object_id = rec.object.parent_object_id
+            end
+        elseif object_id == session.root_object_id then
             out_info.parent_object_id = 0
         else
             out_info.parent_object_id = rec.object.parent_object_id
@@ -489,10 +694,7 @@ bind_server_object_tree_hooks:
         end
         out_info.flags = info_flags
 
-        local eff_rights: u32 = session.rights_ceiling
-        if requested_rights ~= 0 then
-            eff_rights = shim_sdk.attenuate_rights(eff_rights, requested_rights)
-        end
+        local eff_rights: u32 = base_rights
         if (rec.object.flags & format.OBJECT_FLAG_IMMUTABLE) ~= 0 or server.volume.read_only ~= 0 then
             eff_rights = eff_rights & (0xFFFF_FFFF ^ shim_sdk.RIGHT_WRITE)
         end
@@ -679,7 +881,31 @@ bind_server_object_tree_hooks:
         chosen.rights_ceiling = rights_ceiling
         chosen.next_slab_id = 1
         chosen.active = 1
+        chosen.prewired_slot = 0
+        chosen.binding_count = 0
         out_session_id.* = sid
+        return format.STATUS_OK
+    end
+
+    // Marks a session registered during _start slot 4..30 discovery with its exact pre-wired slot.
+    // Derived sessions (DERIVE_ROOT / DERIVE_NAMESPACE) MUST leave prewired_slot == 0!
+    export function set_session_prewired_slot(
+        server: *StorageServer,
+        session_id: u64,
+        slot: u32
+    ): i32
+        if server == nil then
+            return format.STATUS_INVALID
+        end
+        local sess: *ClientSession = find_session_mut(server, session_id)
+        if sess == nil then
+            return format.STATUS_NOT_FOUND
+        end
+        if slot >= 4 and slot < 31 then
+            sess.prewired_slot = slot
+        else
+            sess.prewired_slot = 0
+        end
         return format.STATUS_OK
     end
 
@@ -773,14 +999,23 @@ bind_server_object_tree_hooks:
             local sess: *const ClientSession = &server.sessions[idx]
             if sess.active ~= 0 then
                 local dst: *HandoverSessionEntry = &out_entries[written]
+                crypto.zero_bytes(dst as *u8, sizeof(HandoverSessionEntry) as u64)
                 dst.session_id = sess.session_id
                 dst.root_object_id = sess.root_object_id
                 dst.rights = sess.rights_ceiling as u64
-                local slot_num: u64 = sess.channel_handle & 0xFFFF
-                if slot_num >= 4 and slot_num < 31 then
-                    dst.flags = HANDOVER_SESSION_FLAG_PREWIRED_SLOT | slot_num
+                dst.binding_count = sess.binding_count
+                dst.prewired_slot = sess.prewired_slot
+                if sess.prewired_slot >= 4 and sess.prewired_slot < 31 then
+                    dst.flags = HANDOVER_SESSION_FLAG_PREWIRED_SLOT | (sess.prewired_slot as u64)
                 else
                     dst.flags = 0
+                end
+                if sess.binding_count > 0 and sess.binding_count <= protocol.MAX_NAMESPACE_BINDINGS then
+                    crypto.copy_bytes(
+                        &dst.bindings[0] as *u8,
+                        &sess.bindings[0] as *const u8,
+                        (sess.binding_count as u64) * (sizeof(protocol.NamespaceBinding) as u64)
+                    )
                 end
                 written += 1
             end
@@ -789,30 +1024,51 @@ bind_server_object_tree_hooks:
         return format.STATUS_OK
     end
 
-    // Restores a confined ClientSession from a validated HandoverBlob during standby activation.
-    // Verifies root_object_id exists on the mounted volume and avoids KEY_HANDOVER collisions.
-    export function restore_session(
+    // Restores a single-root or virtual namespace ClientSession from a validated 512 B
+    // HandoverSessionEntry during standby activation.
+    export function restore_session_entry(
         server: *StorageServer,
         channel_handle: u64,
-        requested_session_id: u64,
-        root_object_id: u64,
-        rights_ceiling: u32,
+        entry: *const HandoverSessionEntry,
+        max_rights: u32,
+        is_prewired: u32,
         out_session_id: *u64
     ): i32
-        if server == nil or out_session_id == nil then
+        if server == nil or entry == nil or out_session_id == nil then
             return format.STATUS_INVALID
         end
-        if root_object_id == format.INVALID_OBJECT_ID then
+        if entry.root_object_id == format.INVALID_OBJECT_ID then
             return format.STATUS_INVALID
         end
         if server.unmounted ~= 0 or server.volume.mounted == 0 then
             return format.STATUS_IO_ERROR
         end
 
-        local rec: format.DirectoryRecord
-        local rd_st: i32 = volume.get_object_record(&server.volume, root_object_id, &rec)
-        if rd_st ~= format.STATUS_OK then
-            return rd_st
+        local effective_ceiling: u32 = (entry.rights as u32) & max_rights
+        local is_virtual: bool = entry.root_object_id == protocol.VIRTUAL_ROOT_OBJECT_ID
+
+        if is_virtual then
+            local union_rights: u32 = 0
+            local val_st: i32 = validate_namespace_bindings(
+                server,
+                max_rights,
+                &entry.bindings[0],
+                entry.binding_count,
+                &union_rights
+            )
+            if val_st ~= format.STATUS_OK then
+                return val_st
+            end
+            effective_ceiling = union_rights
+        else
+            if entry.binding_count ~= 0 then
+                return format.STATUS_INVALID
+            end
+            local rec: format.DirectoryRecord
+            local rd_st: i32 = volume.get_object_record(&server.volume, entry.root_object_id, &rec)
+            if rd_st ~= format.STATUS_OK then
+                return rd_st
+            end
         end
 
         local slot_st, chosen = alloc_session_slot(server)
@@ -820,6 +1076,7 @@ bind_server_object_tree_hooks:
             return slot_st
         end
 
+        local requested_session_id: u64 = entry.session_id
         local sid: u64 = 0
         if requested_session_id ~= 0
             and requested_session_id ~= RESERVED_HANDOVER_SESSION_ID
@@ -843,13 +1100,58 @@ bind_server_object_tree_hooks:
         crypto.zero_bytes(chosen as *u8, sizeof(ClientSession) as u64)
         chosen.session_id = sid
         chosen.channel_handle = channel_handle
-        chosen.root_object_id = root_object_id
+        chosen.root_object_id = entry.root_object_id
         chosen.active_transaction_id = 0
-        chosen.rights_ceiling = rights_ceiling
+        chosen.rights_ceiling = effective_ceiling
         chosen.next_slab_id = 1
         chosen.active = 1
+
+        if is_prewired ~= 0 and (entry.flags & HANDOVER_SESSION_FLAG_PREWIRED_SLOT) ~= 0 then
+            local slot_val: u32 = entry.prewired_slot
+            if slot_val == 0 then
+                slot_val = (entry.flags & 0xFFFF) as u32
+            end
+            if slot_val >= 4 and slot_val < 31 then
+                chosen.prewired_slot = slot_val
+            end
+        end
+
+        if is_virtual then
+            chosen.binding_count = entry.binding_count
+            local bi: u32 = 0
+            while bi < entry.binding_count do
+                crypto.copy_bytes(
+                    &chosen.bindings[bi] as *u8,
+                    &entry.bindings[bi] as *const u8,
+                    sizeof(protocol.NamespaceBinding) as u64
+                )
+                chosen.bindings[bi].rights = chosen.bindings[bi].rights & max_rights
+                bi += 1
+            end
+        end
+
         out_session_id.* = sid
         return format.STATUS_OK
+    end
+
+    // Restores a single-root confined ClientSession (backwards-compatible wrapper over restore_session_entry).
+    export function restore_session(
+        server: *StorageServer,
+        channel_handle: u64,
+        requested_session_id: u64,
+        root_object_id: u64,
+        rights_ceiling: u32,
+        out_session_id: *u64
+    ): i32
+        local entry: HandoverSessionEntry
+        crypto.zero_bytes(&entry as *u8, sizeof(HandoverSessionEntry) as u64)
+        entry.session_id = requested_session_id
+        entry.root_object_id = root_object_id
+        entry.rights = rights_ceiling as u64
+        entry.flags = 0
+        entry.binding_count = 0
+        entry.prewired_slot = 0
+        return restore_session_entry(server, channel_handle, &entry, rights_ceiling, 0, out_session_id)
     end
 
     // Flushes a crash-durable GeodeFS checkpoint barrier prior to live handover cutover.
@@ -1050,15 +1352,16 @@ bind_server_object_tree_hooks:
         req_header: *const protocol.MessageHeader,
         ctx: *RequestContext
     )
-        local st, target_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_INSPECT,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
-            return
-        end
-        local rec: format.DirectoryRecord
-        local rd_st: i32 = volume.get_object_record(&server.volume, target_id, &rec)
-        if rd_st ~= format.STATUS_OK then
-            write_simple_reply(ctx, req_header, rd_st, 0, 0, 0)
             return
         end
 
@@ -1070,10 +1373,31 @@ bind_server_object_tree_hooks:
         end
 
         local out_info: *protocol.ObjectInfo = ((ctx.reply_buffer as usize) + (hdr_sz as usize)) as *protocol.ObjectInfo
-        fill_object_info(server as *const StorageServer, session as *const ClientSession, target_id, &rec, 0, out_info)
+        if res.is_virtual_root ~= 0 then
+            crypto.zero_bytes(out_info as *u8, sizeof(protocol.ObjectInfo) as u64)
+            out_info.object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+            out_info.parent_object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+            out_info.kind = protocol.OBJECT_KIND_DIRECTORY
+            out_info.direct_child_count = session.binding_count as u64
+            out_info.link_count = 1
+            out_info.effective_rights = res.effective_rights
+            write_simple_reply(ctx, req_header, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+            local reply_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+            reply_hdr.object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+            return
+        end
+
+        local rec: format.DirectoryRecord
+        local rd_st: i32 = volume.get_object_record(&server.volume, res.object_id, &rec)
+        if rd_st ~= format.STATUS_OK then
+            write_simple_reply(ctx, req_header, rd_st, 0, 0, 0)
+            return
+        end
+
+        fill_object_info(server as *const StorageServer, session as *const ClientSession, res.object_id, &rec, res.effective_rights, out_info)
         write_simple_reply(ctx, req_header, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
         local reply_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
-        reply_hdr.object_id = target_id
+        reply_hdr.object_id = res.object_id
     end
 
     function handle_open_child(
@@ -1093,7 +1417,14 @@ bind_server_object_tree_hooks:
         local req: protocol.OpenChildRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st, start_dir_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_READ,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
@@ -1119,7 +1450,9 @@ bind_server_object_tree_hooks:
             return
         end
 
-        local current_id: u64 = start_dir_id
+        local current_id: u64 = res.object_id
+        local current_is_vroot: bool = res.is_virtual_root ~= 0
+        local current_rights: u32 = res.effective_rights
         local comp_count: u64 = 0
         while true do
             local comp: client.ByteSpan
@@ -1137,14 +1470,39 @@ bind_server_object_tree_hooks:
                 return
             end
 
-            local child_id: u64 = 0
-            local child_kind: u16 = 0
-            local lk_st: i32 = volume.lookup_child(&server.volume, current_id, comp.data, comp.byte_count, &child_id, &child_kind)
-            if lk_st ~= format.STATUS_OK then
-                write_simple_reply(ctx, req_header, lk_st, 0, 0, 0)
-                return
+            if current_is_vroot then
+                local matched: bool = false
+                local bi: u32 = 0
+                while bi < session.binding_count do
+                    local b: *const protocol.NamespaceBinding = &session.bindings[bi]
+                    if bytes_equal(comp.data, comp.byte_count, &b.name[0], b.name_bytes as u64) then
+                        local b_rights: u32 = b.rights & session.rights_ceiling
+                        if (b_rights & shim_sdk.RIGHT_READ) == 0 then
+                            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                            return
+                        end
+                        current_id = b.target_object_id
+                        current_rights = b_rights
+                        current_is_vroot = false
+                        matched = true
+                        break
+                    end
+                    bi += 1
+                end
+                if not matched then
+                    write_simple_reply(ctx, req_header, format.STATUS_NOT_FOUND, 0, 0, 0)
+                    return
+                end
+            else
+                local child_id: u64 = 0
+                local child_kind: u16 = 0
+                local lk_st: i32 = volume.lookup_child(&server.volume, current_id, comp.data, comp.byte_count, &child_id, &child_kind)
+                if lk_st ~= format.STATUS_OK then
+                    write_simple_reply(ctx, req_header, lk_st, 0, 0, 0)
+                    return
+                end
+                current_id = child_id
             end
-            current_id = child_id
             comp_count += 1
         end
 
@@ -1167,8 +1525,12 @@ bind_server_object_tree_hooks:
             return
         end
 
+        local eff_base: u32 = current_rights
+        if req.requested_rights ~= 0 then
+            eff_base = shim_sdk.attenuate_rights(eff_base, req.requested_rights)
+        end
         local out_info: *protocol.ObjectInfo = ((ctx.reply_buffer as usize) + (hdr_sz as usize)) as *protocol.ObjectInfo
-        fill_object_info(server as *const StorageServer, session as *const ClientSession, current_id, &rec, req.requested_rights, out_info)
+        fill_object_info(server as *const StorageServer, session as *const ClientSession, current_id, &rec, eff_base, out_info)
         write_simple_reply(ctx, req_header, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
         local reply_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
         reply_hdr.object_id = current_id
@@ -1191,21 +1553,31 @@ bind_server_object_tree_hooks:
         local req: protocol.ListDirectoryRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st, dir_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_ENUMERATE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        local dir_id: u64 = res.object_id
 
-        local dir_rec: format.DirectoryRecord
-        local rd_st: i32 = volume.get_object_record(&server.volume, dir_id, &dir_rec)
-        if rd_st ~= format.STATUS_OK then
-            write_simple_reply(ctx, req_header, rd_st, 0, 0, 0)
-            return
-        end
-        if dir_rec.object.kind ~= format.OBJECT_KIND_DIRECTORY then
-            write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
-            return
+        if res.is_virtual_root == 0 then
+            local dir_rec: format.DirectoryRecord
+            local rd_st: i32 = volume.get_object_record(&server.volume, dir_id, &dir_rec)
+            if rd_st ~= format.STATUS_OK then
+                write_simple_reply(ctx, req_header, rd_st, 0, 0, 0)
+                return
+            end
+            if dir_rec.object.kind ~= format.OBJECT_KIND_DIRECTORY then
+                write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+                return
+            end
         end
 
         local hdr_sz: u64 = sizeof(protocol.MessageHeader) as u64
@@ -1254,6 +1626,58 @@ bind_server_object_tree_hooks:
             end
             out_entries_buf = ((ctx.reply_buffer as usize) + (hdr_sz as usize) + (cur_sz as usize)) as *u8
             out_entries_cap = avail as u32
+        end
+
+        if res.is_virtual_root ~= 0 then
+            local v_write_off: u32 = 0
+            local v_entry_cnt: u32 = 0
+            local v_cursor: u64 = req.cursor.primary
+            local total_b: u64 = session.binding_count as u64
+            while v_cursor < total_b do
+                local b: *const protocol.NamespaceBinding = &session.bindings[v_cursor]
+                local spec: shim_sdk.DirectoryEntrySpec
+                spec.object_id = b.target_object_id
+                spec.entry_cookie = b.target_object_id
+                spec.name = &b.name[0]
+                spec.name_bytes = b.name_bytes as u64
+                spec.kind = protocol.OBJECT_KIND_DIRECTORY
+                spec.flags = 0
+                spec.reserved = 0
+                local pack_st: i32 = shim_sdk.pack_directory_entry(out_entries_buf, out_entries_cap, &v_write_off, &spec)
+                if pack_st == format.STATUS_OUT_OF_RANGE then
+                    if v_entry_cnt == 0 then
+                        write_simple_reply(ctx, req_header, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                        return
+                    end
+                    break
+                elseif pack_st ~= format.STATUS_OK then
+                    write_simple_reply(ctx, req_header, pack_st, 0, 0, 0)
+                    return
+                end
+                v_entry_cnt += 1
+                v_cursor += 1
+            end
+
+            local v_out_cur: protocol.DirectoryCursor
+            if v_cursor >= total_b then
+                v_out_cur.primary = 0
+                v_out_cur.secondary = 0
+            else
+                v_out_cur.primary = v_cursor
+                v_out_cur.secondary = 0
+            end
+            local v_cur_dst: *u8 = ((ctx.reply_buffer as usize) + (hdr_sz as usize)) as *u8
+            crypto.copy_bytes(v_cur_dst, &v_out_cur as *const u8, cur_sz)
+
+            if use_slab then
+                local v_written_u64: u64 = v_write_off as u64
+                local v_len_dst: *u8 = ((ctx.reply_buffer as usize) + (hdr_sz as usize) + (cur_sz as usize)) as *u8
+                crypto.copy_bytes(v_len_dst, &v_written_u64 as *const u8, 8)
+                write_simple_reply(ctx, req_header, format.STATUS_OK, (cur_sz + 8) as u32, v_entry_cnt, protocol.MESSAGE_FLAG_SLAB_DATA)
+            else
+                write_simple_reply(ctx, req_header, format.STATUS_OK, (cur_sz as u32) + v_write_off, v_entry_cnt, protocol.MESSAGE_FLAG_INLINE_DATA)
+            end
+            return
         end
 
         local vol_cursor: volume.DirectoryCursor
@@ -1383,20 +1807,41 @@ bind_server_object_tree_hooks:
         local req: ReadDirectoryEntryNameRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st, dir_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_ENUMERATE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
-
-        // Scan directory entries to locate matching entry_cookie (= child_object_id).
-        local vol_cursor: volume.DirectoryCursor
-        crypto.zero_bytes(&vol_cursor as *u8, sizeof(volume.DirectoryCursor) as u64)
+        local dir_id: u64 = res.object_id
 
         local found_name: *u8 = nil
         local found_len: u64 = 0
         local found: bool = false
         local stack_name: [512]u8
+
+        if res.is_virtual_root ~= 0 then
+            local bi: u32 = 0
+            while bi < session.binding_count do
+                local b: *const protocol.NamespaceBinding = &session.bindings[bi]
+                if b.target_object_id == req.entry_cookie then
+                    found_len = b.name_bytes as u64
+                    crypto.copy_bytes(&stack_name[0], &b.name[0], found_len)
+                    found = true
+                    break
+                end
+                bi += 1
+            end
+        else
+        // Scan directory entries to locate matching entry_cookie (= child_object_id).
+        local vol_cursor: volume.DirectoryCursor
+        crypto.zero_bytes(&vol_cursor as *u8, sizeof(volume.DirectoryCursor) as u64)
 
         while true do
             local saved_cursor: volume.DirectoryCursor
@@ -1442,6 +1887,7 @@ bind_server_object_tree_hooks:
                 found = true
                 break
             end
+        end
         end
 
         if not found then
@@ -1539,11 +1985,23 @@ bind_server_object_tree_hooks:
         if raw_obj == 0 then
             raw_obj = req_header.object_id
         end
-        local st, file_id = resolve_confined_object(server, session as *const ClientSession, raw_obj)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            raw_obj,
+            shim_sdk.RIGHT_READ,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+            return
+        end
+        local file_id: u64 = res.object_id
 
         local file_rec: format.DirectoryRecord
         local obj_st: i32 = volume.get_object_record(&server.volume, file_id, &file_rec)
@@ -1647,11 +2105,23 @@ bind_server_object_tree_hooks:
         if raw_obj == 0 then
             raw_obj = req_header.object_id
         end
-        local st, file_id = resolve_confined_object(server, session as *const ClientSession, raw_obj)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            raw_obj,
+            shim_sdk.RIGHT_WRITE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local file_id: u64 = res.object_id
 
         local tx_id: u64 = req.transaction_id
         if tx_id == 0 then
@@ -1766,11 +2236,23 @@ bind_server_object_tree_hooks:
         local req: SetFileSizeRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, sizeof(SetFileSizeRequest) as u64)
 
-        local st, file_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_WRITE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local file_id: u64 = res.object_id
 
         local tx_id: u64 = req_header.transaction_id
         local tx_chk: i32 = check_transaction_owner(session as *const ClientSession, tx_id)
@@ -1842,11 +2324,23 @@ bind_server_object_tree_hooks:
         local req: protocol.CreateObjectRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st, parent_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_WRITE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local parent_id: u64 = res.object_id
 
         local tx_id: u64 = req_header.transaction_id
         local tx_chk: i32 = check_transaction_owner(session as *const ClientSession, tx_id)
@@ -1919,8 +2413,12 @@ bind_server_object_tree_hooks:
             write_simple_reply(ctx, req_header, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
             return
         end
+        local eff_base: u32 = res.effective_rights
+        if req.requested_rights ~= 0 then
+            eff_base = shim_sdk.attenuate_rights(eff_base, req.requested_rights)
+        end
         local out_info: *protocol.ObjectInfo = ((ctx.reply_buffer as usize) + (hdr_sz as usize)) as *protocol.ObjectInfo
-        fill_object_info(server as *const StorageServer, session as *const ClientSession, new_id, &rec, req.requested_rights, out_info)
+        fill_object_info(server as *const StorageServer, session as *const ClientSession, new_id, &rec, eff_base, out_info)
         write_simple_reply(ctx, req_header, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
         local reply_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
         reply_hdr.object_id = new_id
@@ -1943,11 +2441,23 @@ bind_server_object_tree_hooks:
         local span: protocol.NameSpan
         crypto.copy_bytes(&span as *u8, payload_ptr, fixed_sz)
 
-        local st, parent_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_WRITE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local parent_id: u64 = res.object_id
 
         local tx_id: u64 = req_header.transaction_id
         local tx_chk: i32 = check_transaction_owner(session as *const ClientSession, tx_id)
@@ -2015,16 +2525,41 @@ bind_server_object_tree_hooks:
         local req: protocol.RenameChildRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st1, src_dir_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res_src: ResolvedSessionObject
+        local st1: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_WRITE,
+            &res_src
+        )
         if st1 ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st1, 0, 0, 0)
             return
         end
-        local st2, dst_dir_id = resolve_confined_object(server, session as *const ClientSession, req.destination_directory_id)
+        if res_src.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local src_dir_id: u64 = res_src.object_id
+
+        local res_dst: ResolvedSessionObject
+        local st2: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req.destination_directory_id,
+            shim_sdk.RIGHT_WRITE,
+            &res_dst
+        )
         if st2 ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st2, 0, 0, 0)
             return
         end
+        if res_dst.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local dst_dir_id: u64 = res_dst.object_id
 
         local tx_id: u64 = req_header.transaction_id
         local tx_chk: i32 = check_transaction_owner(session as *const ClientSession, tx_id)
@@ -2118,10 +2653,29 @@ bind_server_object_tree_hooks:
         local req: protocol.SetObjectInfoRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st, target_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_WRITE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
+        end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local target_id: u64 = res.object_id
+
+        if (req.field_mask & client.SET_OBJECT_INFO_FIELD_QUOTA) ~= 0 then
+            if session.root_object_id ~= format.ROOT_DIRECTORY_ID then
+                write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                return
+            end
         end
 
         local tx_id: u64 = req_header.transaction_id
@@ -2256,11 +2810,23 @@ bind_server_object_tree_hooks:
         local req: AttributeGetRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st, target_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_INSPECT,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_NOT_FOUND, 0, 0, 0)
+            return
+        end
+        local target_id: u64 = res.object_id
 
         local inline_base: *const u8 = ((payload_ptr as usize) + (fixed_sz as usize)) as *const u8
         local inline_len: u64 = payload_len - fixed_sz
@@ -2340,11 +2906,23 @@ bind_server_object_tree_hooks:
         local req: AttributeSetRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st, target_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_WRITE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local target_id: u64 = res.object_id
 
         local tx_id: u64 = req_header.transaction_id
         local tx_chk: i32 = check_transaction_owner(session as *const ClientSession, tx_id)
@@ -2417,11 +2995,23 @@ bind_server_object_tree_hooks:
         local span: protocol.NameSpan
         crypto.copy_bytes(&span as *u8, payload_ptr, fixed_sz)
 
-        local st, target_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_WRITE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local target_id: u64 = res.object_id
 
         local tx_id: u64 = req_header.transaction_id
         local tx_chk: i32 = check_transaction_owner(session as *const ClientSession, tx_id)
@@ -2481,16 +3071,41 @@ bind_server_object_tree_hooks:
         local req: protocol.CloneRangeRequest
         crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
 
-        local st_dst, dst_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res_dst: ResolvedSessionObject
+        local st_dst: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_WRITE,
+            &res_dst
+        )
         if st_dst ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st_dst, 0, 0, 0)
             return
         end
-        local st_src, src_id = resolve_confined_object(server, session as *const ClientSession, req.source_object_id)
+        if res_dst.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+        local dst_id: u64 = res_dst.object_id
+
+        local res_src: ResolvedSessionObject
+        local st_src: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req.source_object_id,
+            shim_sdk.RIGHT_READ,
+            &res_src
+        )
         if st_src ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st_src, 0, 0, 0)
             return
         end
+        if res_src.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+            return
+        end
+        local src_id: u64 = res_src.object_id
 
         local tx_id: u64 = req_header.transaction_id
         local tx_chk: i32 = check_transaction_owner(session as *const ClientSession, tx_id)
@@ -2818,9 +3433,14 @@ bind_server_object_tree_hooks:
 
     function handle_verify_integrity(
         server: *StorageServer,
+        session: *ClientSession,
         req_header: *const protocol.MessageHeader,
         ctx: *RequestContext
     )
+        if session.root_object_id ~= format.ROOT_DIRECTORY_ID then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
         local checked_pages: u64 = 0
         local checked_objects: u64 = 0
         local st: i32 = volume.verify_volume(&server.volume, &checked_pages, &checked_objects)
@@ -2853,7 +3473,14 @@ bind_server_object_tree_hooks:
         local payload_ptr: *const u8 = ((ctx.request_buffer as usize) + (hdr_sz as usize)) as *const u8
         local payload_len: u64 = req_header.payload_bytes as u64
 
-        local st, target_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_NONE,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
@@ -2863,10 +3490,71 @@ bind_server_object_tree_hooks:
         if requested_rights == 0 and payload_len >= 4 then
             crypto.copy_bytes(&requested_rights as *u8, payload_ptr, 4)
         end
-        local attenuated: u32 = shim_sdk.attenuate_rights(session.rights_ceiling, requested_rights)
+
+        if res.is_virtual_root ~= 0 then
+            // Snapshot caller bindings before alloc_session_slot (which may reallocate server.sessions).
+            local cloned_count: u32 = session.binding_count
+            local cloned_bindings: [8]protocol.NamespaceBinding
+            local union_rights: u32 = 0
+            local bi: u32 = 0
+            while bi < cloned_count do
+                crypto.copy_bytes(
+                    &cloned_bindings[bi] as *u8,
+                    &session.bindings[bi] as *const u8,
+                    sizeof(protocol.NamespaceBinding) as u64
+                )
+                local att: u32 = shim_sdk.attenuate_rights(
+                    cloned_bindings[bi].rights & session.rights_ceiling,
+                    requested_rights
+                )
+                cloned_bindings[bi].rights = att
+                union_rights = union_rights | att
+                bi += 1
+            end
+
+            local slot_st, chosen = alloc_session_slot(server)
+            if slot_st ~= format.STATUS_OK then
+                write_simple_reply(ctx, req_header, slot_st, 0, 0, 0)
+                return
+            end
+
+            crypto.zero_bytes(chosen as *u8, sizeof(ClientSession) as u64)
+            local sid: u64 = server.next_session_id
+            if sid == 0 or sid == RESERVED_HANDOVER_SESSION_ID then
+                sid += 1
+            end
+            server.next_session_id = sid + 1
+            chosen.session_id = sid
+            chosen.channel_handle = ctx.incoming_handle
+            chosen.root_object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+            chosen.active_transaction_id = 0
+            chosen.rights_ceiling = union_rights
+            chosen.next_slab_id = 1
+            chosen.active = 1
+            chosen.prewired_slot = 0
+            chosen.binding_count = cloned_count
+            crypto.copy_bytes(
+                &chosen.bindings[0] as *u8,
+                &cloned_bindings[0] as *const u8,
+                (cloned_count as u64) * (sizeof(protocol.NamespaceBinding) as u64)
+            )
+
+            action.flags = ACTION_DERIVE_CHANNEL
+            action.derived_session_id = sid
+            action.derived_channel_handle = ctx.incoming_handle
+            action.target_object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+
+            write_simple_reply(ctx, req_header, format.STATUS_OK, 0, union_rights, 0)
+            local reply_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+            reply_hdr.object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+            return
+        end
+
+        // Single-root or inside binding k: attenuate from res.effective_rights (NEVER session.rights_ceiling!).
+        local attenuated: u32 = shim_sdk.attenuate_rights(res.effective_rights, requested_rights)
 
         local new_session_id: u64 = 0
-        local reg_st: i32 = register_session(server, ctx.incoming_handle, target_id, attenuated, &new_session_id)
+        local reg_st: i32 = register_session(server, ctx.incoming_handle, res.object_id, attenuated, &new_session_id)
         if reg_st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, reg_st, 0, 0, 0)
             return
@@ -2875,11 +3563,108 @@ bind_server_object_tree_hooks:
         action.flags = ACTION_DERIVE_CHANNEL
         action.derived_session_id = new_session_id
         action.derived_channel_handle = ctx.incoming_handle
-        action.target_object_id = target_id
+        action.target_object_id = res.object_id
 
         write_simple_reply(ctx, req_header, format.STATUS_OK, 0, attenuated, 0)
         local reply_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
-        reply_hdr.object_id = target_id
+        reply_hdr.object_id = res.object_id
+    end
+
+    function handle_derive_namespace(
+        server: *StorageServer,
+        session: *ClientSession,
+        req_header: *const protocol.MessageHeader,
+        ctx: *RequestContext,
+        action: *DispatchAction
+    )
+        local hdr_sz: u64 = sizeof(protocol.MessageHeader) as u64
+        local payload_ptr: *const u8 = ((ctx.request_buffer as usize) + (hdr_sz as usize)) as *const u8
+        local payload_len: u64 = req_header.payload_bytes as u64
+
+        // Only raw-root sessions holding RIGHT_CONTROL (e.g. overseer) may derive virtual namespace views.
+        if session.root_object_id ~= format.ROOT_DIRECTORY_ID
+            or (session.rights_ceiling & shim_sdk.RIGHT_CONTROL) == 0
+        then
+            write_simple_reply(ctx, req_header, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+            return
+        end
+
+        if ctx.incoming_handle == 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+            return
+        end
+
+        local fixed_sz: u64 = sizeof(protocol.DeriveNamespaceRequest) as u64
+        if payload_len < fixed_sz then
+            write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+            return
+        end
+
+        local req: protocol.DeriveNamespaceRequest
+        crypto.copy_bytes(&req as *u8, payload_ptr, fixed_sz)
+
+        local caller_ceiling: u32 = session.rights_ceiling
+        local union_rights: u32 = 0
+        local val_st: i32 = validate_namespace_bindings(
+            server,
+            caller_ceiling,
+            &req.bindings[0],
+            req.binding_count,
+            &union_rights
+        )
+        if val_st ~= format.STATUS_OK then
+            write_simple_reply(ctx, req_header, val_st, 0, 0, 0)
+            return
+        end
+
+        // Attenuate every binding's rights against caller's rights_ceiling and zero tail name bytes.
+        local bi: u32 = 0
+        while bi < req.binding_count do
+            req.bindings[bi].rights = req.bindings[bi].rights & caller_ceiling
+            local nlen: u32 = req.bindings[bi].name_bytes as u32
+            local zi: u32 = nlen
+            while zi < 32 do
+                req.bindings[bi].name[zi] = 0
+                zi += 1
+            end
+            bi += 1
+        end
+
+        local slot_st, chosen = alloc_session_slot(server)
+        if slot_st ~= format.STATUS_OK then
+            write_simple_reply(ctx, req_header, slot_st, 0, 0, 0)
+            return
+        end
+
+        crypto.zero_bytes(chosen as *u8, sizeof(ClientSession) as u64)
+        local sid: u64 = server.next_session_id
+        if sid == 0 or sid == RESERVED_HANDOVER_SESSION_ID then
+            sid += 1
+        end
+        server.next_session_id = sid + 1
+        chosen.session_id = sid
+        chosen.channel_handle = ctx.incoming_handle
+        chosen.root_object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+        chosen.active_transaction_id = 0
+        chosen.rights_ceiling = union_rights
+        chosen.next_slab_id = 1
+        chosen.active = 1
+        chosen.prewired_slot = 0
+        chosen.binding_count = req.binding_count
+        crypto.copy_bytes(
+            &chosen.bindings[0] as *u8,
+            &req.bindings[0] as *const u8,
+            (req.binding_count as u64) * (sizeof(protocol.NamespaceBinding) as u64)
+        )
+
+        action.flags = ACTION_DERIVE_CHANNEL
+        action.derived_session_id = sid
+        action.derived_channel_handle = ctx.incoming_handle
+        action.target_object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
+
+        write_simple_reply(ctx, req_header, format.STATUS_OK, 0, union_rights, 0)
+        local reply_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+        reply_hdr.object_id = protocol.VIRTUAL_ROOT_OBJECT_ID
     end
 
     function handle_register_slab(
@@ -3000,11 +3785,23 @@ bind_server_object_tree_hooks:
         ctx: *RequestContext,
         action: *DispatchAction
     )
-        local st, file_id = resolve_confined_object(server, session as *const ClientSession, req_header.object_id)
+        local res: ResolvedSessionObject
+        local st: i32 = resolve_session_object(
+            server,
+            session as *const ClientSession,
+            req_header.object_id,
+            shim_sdk.RIGHT_READ,
+            &res
+        )
         if st ~= format.STATUS_OK then
             write_simple_reply(ctx, req_header, st, 0, 0, 0)
             return
         end
+        if res.is_virtual_root ~= 0 then
+            write_simple_reply(ctx, req_header, format.STATUS_INVALID, 0, 0, 0)
+            return
+        end
+        local file_id: u64 = res.object_id
         local rec: format.DirectoryRecord
         local rd_st: i32 = volume.get_object_record(&server.volume, file_id, &rec)
         if rd_st ~= format.STATUS_OK then
@@ -3099,14 +3896,16 @@ bind_server_object_tree_hooks:
         end
 
         // 3. Enforce honest volume capability advertisement & session capability rights ceiling.
-        local acc_st: i32 = shim_sdk.check_operation_access(
-            req_header.operation,
-            session.rights_ceiling,
-            server.volume_capabilities
-        )
-        if acc_st ~= format.STATUS_OK then
-            write_simple_reply(ctx, &req_header, acc_st, 0, 0, 0)
-            return format.STATUS_OK
+        if req_header.operation ~= protocol.OPERATION_DERIVE_NAMESPACE then
+            local acc_st: i32 = shim_sdk.check_operation_access(
+                req_header.operation,
+                session.rights_ceiling,
+                server.volume_capabilities
+            )
+            if acc_st ~= format.STATUS_OK then
+                write_simple_reply(ctx, &req_header, acc_st, 0, 0, 0)
+                return format.STATUS_OK
+            end
         end
 
         local payload_ptr: *const u8 = ((ctx.request_buffer as usize) + (hdr_sz as usize)) as *const u8
@@ -3192,9 +3991,11 @@ bind_server_object_tree_hooks:
         elseif op == protocol.OPERATION_SNAPSHOT_CONTROL then
             handle_snapshot_control(server, session, &req_header, payload_ptr, payload_len, ctx)
         elseif op == protocol.OPERATION_VERIFY_INTEGRITY then
-            handle_verify_integrity(server, &req_header, ctx)
+            handle_verify_integrity(server, session, &req_header, ctx)
         elseif op == protocol.OPERATION_DERIVE_ROOT then
             handle_derive_root(server, session, &req_header, ctx, action)
+        elseif op == protocol.OPERATION_DERIVE_NAMESPACE then
+            handle_derive_namespace(server, session, &req_header, ctx, action)
         elseif op == protocol.OPERATION_REGISTER_SLAB then
             handle_register_slab(server, session, &req_header, ctx, action)
         elseif op == protocol.OPERATION_UNREGISTER_SLAB then

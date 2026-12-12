@@ -23,6 +23,9 @@ OPERATION_REGISTER_SLAB = 10
 OPERATION_UNREGISTER_SLAB = 11
 OPERATION_MAP_AS_MEMORY = 12
 OPERATION_UNMOUNT = 13
+OPERATION_DERIVE_NAMESPACE = 14
+MAX_NAMESPACE_BINDINGS = 8
+VIRTUAL_ROOT_OBJECT_ID = 18446744073709551614
 OPERATION_WRITE_BYTES = 16
 OPERATION_SET_FILE_SIZE = 17
 OPERATION_CREATE_OBJECT = 18
@@ -376,6 +379,32 @@ end
 assert SnapshotRollbackSubtreeRequest.SIZE == 32
 assert SnapshotRollbackSubtreeRequest.snapshot_id == 0
 assert SnapshotRollbackSubtreeRequest.path == 8
+
+struct NamespaceBinding, layout=c
+    target_object_id: u64
+    rights: u32
+    name_bytes: u16
+    flags: u16
+    name: u8[32] // hydro: [32]u8
+end
+assert NamespaceBinding.SIZE == 48
+assert NamespaceBinding.target_object_id == 0
+assert NamespaceBinding.rights == 8
+assert NamespaceBinding.name_bytes == 12
+assert NamespaceBinding.flags == 14
+assert NamespaceBinding.name == 16
+
+struct DeriveNamespaceRequest, layout=c
+    binding_count: u32
+    flags: u32
+    reserved: u64
+    bindings: NamespaceBinding[8] // hydro: [8]NamespaceBinding
+end
+assert DeriveNamespaceRequest.SIZE == 400
+assert DeriveNamespaceRequest.binding_count == 0
+assert DeriveNamespaceRequest.flags == 4
+assert DeriveNamespaceRequest.reserved == 8
+assert DeriveNamespaceRequest.bindings == 16
 
 // hydro: function write_protocol_magic(target: *u8)
 contract write_protocol_magic
@@ -750,6 +779,6 @@ ascii_char_forbidden:
 end
 
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=c97f9c720504d7c6581ead65c4ddb8bc336112354b922c5eb7b0d8c4760a961d target=portable
-// @hydro-input kind=hydro path=storage_protocol.hydro ver=0.0.0 blake3=90677f43d8a53944e2ea1180760ae15856b8628a5990c49eee23905d448174b7
+// @hydro-tool ver=0.1.0 commit=dev blake3=a3de0a9c22c7992999de0a3797c424cbe5cb7c106eebd23e2aba3a6cc1b79ca9 target=portable
+// @hydro-input kind=hydro path=storage_protocol.hydro ver=0.0.0 blake3=0382081f0b766b37f85f701a66ec75b90183fa49d7270666e51c975bc57d30f2
 // @hydro-provenance-end

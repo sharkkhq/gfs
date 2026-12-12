@@ -29,6 +29,11 @@ export const OPERATION_REGISTER_SLAB: u16             = 0x000A
 export const OPERATION_UNREGISTER_SLAB: u16           = 0x000B
 export const OPERATION_MAP_AS_MEMORY: u16             = 0x000C
 export const OPERATION_UNMOUNT: u16                   = 0x000D
+export const OPERATION_DERIVE_NAMESPACE: u16          = 0x000E
+
+// Namespace View constants
+export const MAX_NAMESPACE_BINDINGS: u32              = 8
+export const VIRTUAL_ROOT_OBJECT_ID: u64              = 0xFFFF_FFFF_FFFF_FFFE
 
 // Tier 1 — Mutable Tree
 export const OPERATION_WRITE_BYTES: u16               = 0x0010
@@ -293,6 +298,23 @@ export struct SnapshotRollbackSubtreeRequest
     path:        NameSpan
 end
 const assert(sizeof(SnapshotRollbackSubtreeRequest) == 32)
+
+export struct NamespaceBinding
+    target_object_id: u64
+    rights:           u32
+    name_bytes:       u16
+    flags:            u16
+    name:             [32]u8
+end
+const assert(sizeof(NamespaceBinding) == 48)
+
+export struct DeriveNamespaceRequest
+    binding_count: u32
+    flags:         u32
+    reserved:      u64
+    bindings:      [8]NamespaceBinding
+end
+const assert(sizeof(DeriveNamespaceRequest) == 400)
 
 region text
 
