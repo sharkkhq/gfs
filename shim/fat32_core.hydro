@@ -1,0 +1,3345 @@
+// user/gfs/shim/fat32_core.hydro — Zero-Trust Hostile-Media FAT32 Filesystem Engine (OSP v1 Tier 1)
+// Compiled by: ../sapphire/hydro compile -t portable -I . -I user/gfs -I /home/sky/Projects/sapphire user/gfs/shim/fat32_core.hydro -o user/gfs/shim/fat32_core.asm
+// Plain English inside and out. Zero heap. Zero C-isms. Dual-arch sysv_x64 + aapcs64.
+
+import "user/gfs/core/format.hydro" as format
+import "user/gfs/core/crypto.asm" as crypto
+import "user/gfs/core/storage_io.asm" as storage_io
+import "user/gfs/protocol/storage_protocol.hydro" as protocol
+import "user/gfs/shim/shim_sdk.hydro" as shim_sdk
+
+// ============================================================================
+// FAT32 Constants & Hostile-Media Limits
+// ============================================================================
+
+export const ROOT_OBJECT_ID: u64              = 1
+export const MAX_OBJECTS: u64                 = 512
+export const MAX_SECTOR_BYTES: u32            = 4096
+export const MAX_CLUSTER_BYTES: u32           = 65536
+export const MAX_DIR_ENTRIES: u64             = 65536      // Microsoft 2 MiB hard ceiling (65536 * 32)
+export const MAX_DIR_BYTES: u64               = 2097152
+export const MAX_FILE_BYTES: u64              = 0xFFFF_FFFF // 4 GiB - 1
+export const MAX_CLUSTER_COUNT: u32           = 0x0FFF_FFF5
+export const FAT32_MASK: u32                  = 0x0FFF_FFFF
+export const FAT32_UPPER_MASK: u32            = 0xF000_0000
+export const FAT32_BAD_CLUSTER: u32           = 0x0FFF_FFF7
+export const FAT32_EOC_MIN: u32               = 0x0FFF_FFF8
+export const FAT32_EOC_MARK: u32              = 0x0FFF_FFFF
+
+export const ATTR_READ_ONLY: u8               = 0x01
+export const ATTR_HIDDEN: u8                  = 0x02
+export const ATTR_SYSTEM: u8                  = 0x04
+export const ATTR_VOLUME_ID: u8               = 0x08
+export const ATTR_DIRECTORY: u8               = 0x10
+export const ATTR_ARCHIVE: u8                 = 0x20
+export const ATTR_LFN: u8                     = 0x0F
+export const ATTR_LFN_MASK: u8                = 0x3F
+
+export const DIR_ENTRY_BYTES: u64             = 32
+export const MAX_LFN_SLOTS: u32               = 20
+export const MAX_LFN_UTF16_UNITS: u32         = 255
+export const MAX_NAME_UTF8_BYTES: u64         = 765
+
+// FAT32 forbidden ASCII bitmask:
+//   Low word (0..63):  0x00..0x1F (control chars), '"' (34), '*' (42), '/' (47), ':' (58), '<' (60), '>' (62), '?' (63)
+//   High word (64..127): '\' (92 -> bit 28), '|' (124 -> bit 60), DEL (127 -> bit 63)
+export const FAT32_FORBIDDEN_ASCII_LO: u64 =
+    0x0000_0000_FFFF_FFFF
+    | ((1 as u64) << 34)
+    | ((1 as u64) << 42)
+    | ((1 as u64) << 47)
+    | ((1 as u64) << 58)
+    | ((1 as u64) << 60)
+    | ((1 as u64) << 62)
+    | ((1 as u64) << 63)
+
+export const FAT32_FORBIDDEN_ASCII_HI: u64 =
+    ((1 as u64) << 28)
+    | ((1 as u64) << 60)
+    | ((1 as u64) << 63)
+
+// Default removable/foreign media rights (RIGHT_EXEC is permanently stripped!)
+export const RIGHTS_NOEXEC_MASK: u32 = 0xFFFF_FFFF ^ shim_sdk.RIGHT_EXEC
+
+export const DEFAULT_SHIM_RIGHTS_RW: u32 =
+    shim_sdk.RIGHT_READ
+    | shim_sdk.RIGHT_WRITE
+    | shim_sdk.RIGHT_INSPECT
+    | shim_sdk.RIGHT_ENUMERATE
+    | shim_sdk.RIGHT_FLUSH
+
+export const DEFAULT_SHIM_RIGHTS_RO: u32 =
+    shim_sdk.RIGHT_READ
+    | shim_sdk.RIGHT_INSPECT
+    | shim_sdk.RIGHT_ENUMERATE
+
+// Wire payload helper structs matching storage_server.hydro / OSP v1
+export struct SetFileSizeRequest
+    new_size_bytes: u64
+end
+const assert(sizeof(SetFileSizeRequest) == 8)
+
+export struct ReadDirectoryEntryNameRequest
+    entry_cookie: u64
+    byte_offset:  u64
+    byte_count:   u64
+    output_slab:  protocol.NameSpan
+end
+const assert(sizeof(ReadDirectoryEntryNameRequest) == 48)
+
+// TransferReply flags matching storage_server.hydro
+export const TRANSFER_FLAG_MEDIA_DURABLE: u32 = 1 << 0
+export const TRANSFER_FLAG_END_OF_FILE: u32   = 1 << 1
+
+// ============================================================================
+// Stable Object Table & Volume State (Zero Heap, Fixed Bounded Memory)
+// ============================================================================
+
+export struct Fat32Object
+    object_id:             u64
+    parent_id:             u64
+    dir_entry_byte_offset: u64
+    lfn_start_byte_offset: u64
+    content_version:       u64
+    lfn_entry_count:       u32
+    first_cluster:         u32
+    size_bytes:            u32
+    kind:                  u16
+    dos_attr:              u8
+    in_use:                u8
+    short_name:            [11]u8
+    reserved:              [5]u8
+end
+const assert(sizeof(Fat32Object) == 72)
+
+export struct Fat32Volume
+    backend:             *const storage_io.StorageBackend
+    total_sectors:       u64
+    first_data_sector:   u64
+    next_object_id:      u64
+    bytes_per_sector:    u32
+    sectors_per_cluster: u32
+    cluster_bytes:       u32
+    reserved_sectors:    u32
+    num_fats:            u32
+    active_fat:          u32
+    mirror_fats:         u32
+    fat_size_sectors:    u32
+    count_of_clusters:   u32
+    root_cluster:        u32
+    free_clusters:       u32
+    next_free_hint:      u32
+    volume_serial:       u32
+    read_only:           u32
+    mounted:             u32
+    volume_label_len:    u32
+    volume_label:        [12]u8
+    reserved0:           [4]u8
+    objects:             [512]Fat32Object
+    sector_buf:          [4096]u8
+    fat_sector_buf:      [4096]u8
+    aux_sector_buf:      [4096]u8
+    lfn_utf16:           [260]u16
+    name_scratch:        [768]u8
+    alt_name_scratch:    [768]u8
+    create_utf16:        [260]u16
+end
+
+// Request dispatch context (stays within 6-register portable ABI)
+export struct DispatchContext
+    session_rights:  u32
+    unmount_flag:    u32
+    request_buffer:  *const u8
+    request_bytes:   u32
+    reply_capacity:  u32
+    reply_buffer:    *u8
+    out_reply_bytes: u32
+    reserved:        u32
+end
+const assert(sizeof(DispatchContext) == 40)
+
+// Rename descriptor (stays within Hydro's 6-register portable ABI)
+export struct RenameSpec
+    src_parent_id: u64
+    src_name:      *const u8
+    src_name_len:  u64
+    dst_parent_id: u64
+    dst_name:      *const u8
+    dst_name_len:  u64
+    rename_flags:  u32
+    reserved:      u32
+end
+const assert(sizeof(RenameSpec) == 56)
+
+// Internal directory entry write descriptor
+struct DirWriteSpec
+    name:          *const u8
+    name_len:      u64
+    first_cluster: u32
+    size_bytes:    u32
+    dos_attr:      u8
+    reserved:      [7]u8
+end
+
+// Internal directory scan match result
+struct DirScanEntry
+    found:                 u32
+    lfn_entry_count:       u32
+    dir_entry_byte_offset: u64
+    lfn_start_byte_offset: u64
+    first_cluster:         u32
+    size_bytes:            u32
+    kind:                  u16
+    dos_attr:              u8
+    reserved:              u8
+    name_len:              u32
+    short_name:            [11]u8
+    reserved1:             [5]u8
+end
+
+region text
+
+    // ========================================================================
+    // Internal Safe Arithmetic & Unaligned Little-Endian Helpers
+    // ========================================================================
+
+    function is_power_of_two_u32(value: u32): bool
+        return value ~= 0 and (value & (value - 1)) == 0
+    end
+
+    function checked_add_u64(left: u64, right: u64): (bool, u64)
+        local max_u64: u64 = 0xFFFF_FFFF_FFFF_FFFF
+        if left > max_u64 - right then
+            return false, 0
+        end
+        return true, left + right
+    end
+
+    function checked_mul_u64(left: u64, right: u64): (bool, u64)
+        if left == 0 or right == 0 then
+            return true, 0
+        end
+        local max_u64: u64 = 0xFFFF_FFFF_FFFF_FFFF
+        local half_max: u64 = 0x7FFF_FFFF_FFFF_FFFF
+        local result: u64 = 0
+        local multiplicand: u64 = left
+        local multiplier: u64 = right
+        while multiplier > 0 do
+            if (multiplier & 1) ~= 0 then
+                if result > max_u64 - multiplicand then
+                    return false, 0
+                end
+                result = result + multiplicand
+            end
+            multiplier = multiplier >> 1
+            if multiplier > 0 then
+                if multiplicand > half_max then
+                    return false, 0
+                end
+                multiplicand = multiplicand << 1
+            end
+        end
+        return true, result
+    end
+
+    function read_u16_le(data: *const u8, offset: u64): u16
+        local b0: u16 = data[offset] as u16
+        local b1: u16 = data[offset + 1] as u16
+        return b0 | (b1 << 8)
+    end
+
+    function read_u32_le(data: *const u8, offset: u64): u32
+        local b0: u32 = data[offset] as u32
+        local b1: u32 = data[offset + 1] as u32
+        local b2: u32 = data[offset + 2] as u32
+        local b3: u32 = data[offset + 3] as u32
+        return b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)
+    end
+
+    function write_u16_le(data: *u8, offset: u64, value: u16)
+        data[offset] = (value & 0xFF) as u8
+        data[offset + 1] = ((value >> 8) & 0xFF) as u8
+    end
+
+    function write_u32_le(data: *u8, offset: u64, value: u32)
+        data[offset] = (value & 0xFF) as u8
+        data[offset + 1] = ((value >> 8) & 0xFF) as u8
+        data[offset + 2] = ((value >> 16) & 0xFF) as u8
+        data[offset + 3] = ((value >> 24) & 0xFF) as u8
+    end
+
+    function ascii_upper(ch: u8): u8
+        if ch >= 0x61 and ch <= 0x7A then
+            return ch - 0x20
+        end
+        return ch
+    end
+
+    function ascii_lower(ch: u8): u8
+        if ch >= 0x41 and ch <= 0x5A then
+            return ch + 0x20
+        end
+        return ch
+    end
+
+    function names_equal_ci(a: *const u8, a_len: u64, b: *const u8, b_len: u64): bool
+        if a_len ~= b_len then
+            return false
+        end
+        local i: u64 = 0
+        while i < a_len do
+            if ascii_upper(a[i]) ~= ascii_upper(b[i]) then
+                return false
+            end
+            i = i + 1
+        end
+        return true
+    end
+
+    function sfn_checksum(short_name: *const u8): u8
+        local sum: u8 = 0
+        local i: u64 = 0
+        while i < 11 do
+            local rotated: u8 = (((sum & 1) << 7) | (sum >> 1)) as u8
+            sum = (rotated + short_name[i]) as u8
+            i = i + 1
+        end
+        return sum
+    end
+
+    // Populate a VolumeInfo describing this mounted FAT32 volume.
+    export function fat32_build_volume_info(
+        vol: *const Fat32Volume,
+        session_rights: u32,
+        out_info: *protocol.VolumeInfo
+    )
+        crypto.zero_bytes(out_info as *u8, sizeof(protocol.VolumeInfo) as u64)
+        out_info.protocol_version = protocol.PROTOCOL_VERSION
+        out_info.profile_tier = 1
+        out_info.case_policy = protocol.CASE_INSENSITIVE_PRESERVING
+
+        local caps: u64 = protocol.CAPABILITY_FOREIGN_DOS_METADATA
+        if vol.read_only == 0 then
+            caps = caps | protocol.CAPABILITY_WRITABLE | protocol.CAPABILITY_DURABLE_FLUSH
+        end
+        out_info.capabilities = caps
+        out_info.max_file_bytes = MAX_FILE_BYTES
+        out_info.max_name_bytes = MAX_NAME_UTF8_BYTES
+
+        local _, total_b = checked_mul_u64(vol.count_of_clusters as u64, vol.cluster_bytes as u64)
+        local _, free_b = checked_mul_u64(vol.free_clusters as u64, vol.cluster_bytes as u64)
+        out_info.total_bytes = total_b
+        out_info.free_bytes = free_b
+        out_info.timestamp_granularity_nanoseconds = 2000000000
+
+        out_info.forbidden_ascii_mask[0] = FAT32_FORBIDDEN_ASCII_LO
+        out_info.forbidden_ascii_mask[1] = FAT32_FORBIDDEN_ASCII_HI
+
+        // Derive deterministic 16-byte volume identifier from "FAT32" + volume serial
+        out_info.volume_identifier[0] = 0x46 // 'F'
+        out_info.volume_identifier[1] = 0x41 // 'A'
+        out_info.volume_identifier[2] = 0x54 // 'T'
+        out_info.volume_identifier[3] = 0x33 // '3'
+        out_info.volume_identifier[4] = 0x32 // '2'
+        write_u32_le(&out_info.volume_identifier[0], 8, vol.volume_serial)
+
+        out_info.preferred_block_bytes = vol.cluster_bytes
+        // Enforce noexec: RIGHT_EXEC is always stripped
+        out_info.active_rights = session_rights & RIGHTS_NOEXEC_MASK
+        out_info.format_name_bytes = 5
+    end
+
+    // ========================================================================
+    // Hostile-Name & DOS Device Validation
+    // ========================================================================
+
+    function is_dos_device_name(name: *const u8, name_len: u64): bool
+        // Check base component up to first '.' (Windows/DOS rejects CON.txt, NUL.bin, etc.)
+        local base_len: u64 = 0
+        while base_len < name_len and name[base_len] ~= 0x2E do
+            base_len = base_len + 1
+        end
+        // Trim trailing spaces from base
+        while base_len > 0 and name[base_len - 1] == 0x20 do
+            base_len = base_len - 1
+        end
+        if base_len == 3 then
+            local c0: u8 = ascii_upper(name[0])
+            local c1: u8 = ascii_upper(name[1])
+            local c2: u8 = ascii_upper(name[2])
+            if c0 == 0x43 and c1 == 0x4F and c2 == 0x4E then return true end // CON
+            if c0 == 0x4E and c1 == 0x55 and c2 == 0x4C then return true end // NUL
+            if c0 == 0x41 and c1 == 0x55 and c2 == 0x58 then return true end // AUX
+            if c0 == 0x50 and c1 == 0x52 and c2 == 0x4E then return true end // PRN
+        elseif base_len == 4 then
+            local c0: u8 = ascii_upper(name[0])
+            local c1: u8 = ascii_upper(name[1])
+            local c2: u8 = ascii_upper(name[2])
+            local c3: u8 = name[3]
+            if c3 >= 0x31 and c3 <= 0x39 then
+                if c0 == 0x43 and c1 == 0x4F and c2 == 0x4D then return true end // COM1..9
+                if c0 == 0x4C and c1 == 0x50 and c2 == 0x54 then return true end // LPT1..9
+            end
+        end
+        return false
+    end
+
+    function validate_fat32_create_name(
+        vol: *const Fat32Volume,
+        name: *const u8,
+        name_len: u64
+    ): i32
+        local info: protocol.VolumeInfo
+        fat32_build_volume_info(vol, DEFAULT_SHIM_RIGHTS_RW, &info)
+        local st: i32 = shim_sdk.validate_component_name(name, name_len, &info)
+        if st ~= format.STATUS_OK then
+            return st
+        end
+        // Reject trailing spaces or trailing dots (Windows/FAT32 ambiguity)
+        local last: u8 = name[name_len - 1]
+        if last == 0x20 or last == 0x2E then
+            return format.STATUS_INVALID
+        end
+        if is_dos_device_name(name, name_len) then
+            return format.STATUS_INVALID
+        end
+        return format.STATUS_OK
+    end
+
+    // ========================================================================
+    // UTF-16LE <-> UTF-8 Transcoding (Strict Surrogate Pair Validation)
+    // ========================================================================
+
+    // Decode UTF-16 code units into UTF-8. Rejects lone surrogates (0xD800..0xDFFF).
+    // Returns (status, out_utf8_len).
+    function decode_utf16_to_utf8(
+        units: *const u16,
+        max_units: u32,
+        out_buf: *u8,
+        out_cap: u64
+    ): (i32, u64)
+        local i: u32 = 0
+        local out_pos: u64 = 0
+        while i < max_units do
+            local u: u16 = units[i]
+            if u == 0 then
+                break
+            end
+            local cp: u32 = u as u32
+            if u >= 0xD800 and u <= 0xDBFF then
+                // High surrogate: must be immediately followed by a low surrogate
+                if i + 1 >= max_units then
+                    return format.STATUS_CORRUPT, 0
+                end
+                local lo: u16 = units[i + 1]
+                if lo < 0xDC00 or lo > 0xDFFF then
+                    return format.STATUS_CORRUPT, 0
+                end
+                cp = 0x10000 + ((((u - 0xD800) as u32) << 10) | ((lo - 0xDC00) as u32))
+                i = i + 2
+            elseif u >= 0xDC00 and u <= 0xDFFF then
+                // Lone low surrogate -> reject
+                return format.STATUS_CORRUPT, 0
+            else
+                i = i + 1
+            end
+
+            if cp < 0x80 then
+                if out_pos + 1 > out_cap then return format.STATUS_OUT_OF_RANGE, 0 end
+                out_buf[out_pos] = cp as u8
+                out_pos = out_pos + 1
+            elseif cp < 0x800 then
+                if out_pos + 2 > out_cap then return format.STATUS_OUT_OF_RANGE, 0 end
+                out_buf[out_pos] = (0xC0 | (cp >> 6)) as u8
+                out_buf[out_pos + 1] = (0x80 | (cp & 0x3F)) as u8
+                out_pos = out_pos + 2
+            elseif cp < 0x10000 then
+                if out_pos + 3 > out_cap then return format.STATUS_OUT_OF_RANGE, 0 end
+                out_buf[out_pos] = (0xE0 | (cp >> 12)) as u8
+                out_buf[out_pos + 1] = (0x80 | ((cp >> 6) & 0x3F)) as u8
+                out_buf[out_pos + 2] = (0x80 | (cp & 0x3F)) as u8
+                out_pos = out_pos + 3
+            else
+                if out_pos + 4 > out_cap then return format.STATUS_OUT_OF_RANGE, 0 end
+                out_buf[out_pos] = (0xF0 | (cp >> 18)) as u8
+                out_buf[out_pos + 1] = (0x80 | ((cp >> 12) & 0x3F)) as u8
+                out_buf[out_pos + 2] = (0x80 | ((cp >> 6) & 0x3F)) as u8
+                out_buf[out_pos + 3] = (0x80 | (cp & 0x3F)) as u8
+                out_pos = out_pos + 4
+            end
+        end
+        return format.STATUS_OK, out_pos
+    end
+
+    // Encode UTF-8 into UTF-16 code units (strictly validating UTF-8, rejecting surrogates/overlongs).
+    // Returns (status, unit_count).
+    function encode_utf8_to_utf16(
+        src: *const u8,
+        src_len: u64,
+        out_units: *u16,
+        max_units: u32
+    ): (i32, u32)
+        local i: u64 = 0
+        local u_pos: u32 = 0
+        while i < src_len do
+            local b0: u8 = src[i]
+            local cp: u32 = 0
+            if b0 < 0x80 then
+                cp = b0 as u32
+                i = i + 1
+            elseif (b0 & 0xE0) == 0xC0 then
+                if i + 1 >= src_len then return format.STATUS_INVALID, 0 end
+                local b1: u8 = src[i + 1]
+                if (b1 & 0xC0) ~= 0x80 then return format.STATUS_INVALID, 0 end
+                cp = (((b0 & 0x1F) as u32) << 6) | ((b1 & 0x3F) as u32)
+                if cp < 0x80 then return format.STATUS_INVALID, 0 end
+                i = i + 2
+            elseif (b0 & 0xF0) == 0xE0 then
+                if i + 2 >= src_len then return format.STATUS_INVALID, 0 end
+                local b1: u8 = src[i + 1]
+                local b2: u8 = src[i + 2]
+                if (b1 & 0xC0) ~= 0x80 or (b2 & 0xC0) ~= 0x80 then return format.STATUS_INVALID, 0 end
+                cp = (((b0 & 0x0F) as u32) << 12) | (((b1 & 0x3F) as u32) << 6) | ((b2 & 0x3F) as u32)
+                if cp < 0x800 or (cp >= 0xD800 and cp <= 0xDFFF) then return format.STATUS_INVALID, 0 end
+                i = i + 3
+            elseif (b0 & 0xF8) == 0xF0 then
+                if i + 3 >= src_len then return format.STATUS_INVALID, 0 end
+                local b1: u8 = src[i + 1]
+                local b2: u8 = src[i + 2]
+                local b3: u8 = src[i + 3]
+                if (b1 & 0xC0) ~= 0x80 or (b2 & 0xC0) ~= 0x80 or (b3 & 0xC0) ~= 0x80 then
+                    return format.STATUS_INVALID, 0
+                end
+                cp = (((b0 & 0x07) as u32) << 18)
+                    | (((b1 & 0x3F) as u32) << 12)
+                    | (((b2 & 0x3F) as u32) << 6)
+                    | ((b3 & 0x3F) as u32)
+                if cp < 0x10000 or cp > 0x10FFFF then return format.STATUS_INVALID, 0 end
+                i = i + 4
+            else
+                return format.STATUS_INVALID, 0
+            end
+
+            if cp < 0x10000 then
+                if u_pos + 1 > max_units then return format.STATUS_OUT_OF_RANGE, 0 end
+                out_units[u_pos] = cp as u16
+                u_pos = u_pos + 1
+            else
+                if u_pos + 2 > max_units then return format.STATUS_OUT_OF_RANGE, 0 end
+                local sub: u32 = cp - 0x10000
+                out_units[u_pos] = (0xD800 | (sub >> 10)) as u16
+                out_units[u_pos + 1] = (0xDC00 | (sub & 0x3FF)) as u16
+                u_pos = u_pos + 2
+            end
+        end
+        return format.STATUS_OK, u_pos
+    end
+
+    // ========================================================================
+    // Low-Level Sector & FAT Table Access (28-bit Masking + FAT Mirroring)
+    // ========================================================================
+
+    function read_sector(vol: *Fat32Volume, sector: u64, dst: *u8): i32
+        if sector >= vol.total_sectors then
+            return format.STATUS_OUT_OF_RANGE
+        end
+        return storage_io.read_blocks(vol.backend, sector, 1, dst)
+    end
+
+    function write_sector(vol: *Fat32Volume, sector: u64, src: *const u8): i32
+        if vol.read_only ~= 0 then
+            return format.STATUS_ACCESS_DENIED
+        end
+        if sector >= vol.total_sectors then
+            return format.STATUS_OUT_OF_RANGE
+        end
+        return storage_io.write_blocks(vol.backend, sector, 1, src, storage_io.WRITE_FLAG_NONE)
+    end
+
+    function cluster_first_sector(vol: *const Fat32Volume, cluster: u32): u64
+        local rel: u64 = (cluster - 2) as u64
+        return vol.first_data_sector + (rel * (vol.sectors_per_cluster as u64))
+    end
+
+    function cluster_valid(vol: *const Fat32Volume, cluster: u32): bool
+        return cluster >= 2 and cluster < vol.count_of_clusters + 2
+    end
+
+    // Read masked 28-bit FAT32 entry from the active FAT.
+    function read_fat_entry(vol: *Fat32Volume, cluster: u32): (i32, u32)
+        if not cluster_valid(vol as *const Fat32Volume, cluster) then
+            return format.STATUS_CORRUPT, 0
+        end
+        local byte_off: u64 = (cluster as u64) * 4
+        local fat_sec_off: u64 = byte_off / (vol.bytes_per_sector as u64)
+        local in_sec_off: u64 = byte_off % (vol.bytes_per_sector as u64)
+        local fat_start: u64 = (vol.reserved_sectors as u64) + ((vol.active_fat as u64) * (vol.fat_size_sectors as u64))
+        local st: i32 = read_sector(vol, fat_start + fat_sec_off, &vol.fat_sector_buf[0])
+        if st ~= format.STATUS_OK then
+            return st, 0
+        end
+        local raw: u32 = read_u32_le(&vol.fat_sector_buf[0], in_sec_off)
+        return format.STATUS_OK, raw & FAT32_MASK
+    end
+
+    // Write 28-bit value to FAT, preserving upper 4 reserved bits and honoring ext_flags mirroring.
+    function write_fat_entry(vol: *Fat32Volume, cluster: u32, value_28: u32): i32
+        if vol.read_only ~= 0 then
+            return format.STATUS_ACCESS_DENIED
+        end
+        if not cluster_valid(vol as *const Fat32Volume, cluster) then
+            return format.STATUS_CORRUPT
+        end
+        local byte_off: u64 = (cluster as u64) * 4
+        local fat_sec_off: u64 = byte_off / (vol.bytes_per_sector as u64)
+        local in_sec_off: u64 = byte_off % (vol.bytes_per_sector as u64)
+
+        local start_fat: u32 = vol.active_fat
+        local end_fat: u32 = vol.active_fat + 1
+        if vol.mirror_fats ~= 0 then
+            start_fat = 0
+            end_fat = vol.num_fats
+        end
+
+        local f: u32 = start_fat
+        while f < end_fat do
+            local sec: u64 = (vol.reserved_sectors as u64) + ((f as u64) * (vol.fat_size_sectors as u64)) + fat_sec_off
+            local rd_st: i32 = read_sector(vol, sec, &vol.fat_sector_buf[0])
+            if rd_st ~= format.STATUS_OK then
+                return rd_st
+            end
+            local old_raw: u32 = read_u32_le(&vol.fat_sector_buf[0], in_sec_off)
+            local updated: u32 = (old_raw & FAT32_UPPER_MASK) | (value_28 & FAT32_MASK)
+            write_u32_le(&vol.fat_sector_buf[0], in_sec_off, updated)
+            local wr_st: i32 = write_sector(vol, sec, &vol.fat_sector_buf[0])
+            if wr_st ~= format.STATUS_OK then
+                return wr_st
+            end
+            f = f + 1
+        end
+        return format.STATUS_OK
+    end
+
+    // Advance one step along a cluster chain. Returns (STATUS_OK, 0) at EOC,
+    // (STATUS_OK, next_cluster) for valid next, or (STATUS_CORRUPT, 0) on bad/OOB/free cluster.
+    function next_cluster(vol: *Fat32Volume, cluster: u32): (i32, u32)
+        local st, val = read_fat_entry(vol, cluster)
+        if st ~= format.STATUS_OK then
+            return st, 0
+        end
+        if val >= FAT32_EOC_MIN then
+            return format.STATUS_OK, 0
+        end
+        if val == 0 or val == 1 or val == FAT32_BAD_CLUSTER or val >= vol.count_of_clusters + 2 then
+            return format.STATUS_CORRUPT, 0
+        end
+        return format.STATUS_OK, val
+    end
+
+    // Zero all sectors of a newly allocated cluster.
+    function zero_cluster(vol: *Fat32Volume, cluster: u32): i32
+        crypto.zero_bytes(&vol.aux_sector_buf[0], vol.bytes_per_sector as u64)
+        local base_sec: u64 = cluster_first_sector(vol as *const Fat32Volume, cluster)
+        local s: u32 = 0
+        while s < vol.sectors_per_cluster do
+            local st: i32 = write_sector(vol, base_sec + (s as u64), &vol.aux_sector_buf[0])
+            if st ~= format.STATUS_OK then
+                return st
+            end
+            s = s + 1
+        end
+        return format.STATUS_OK
+    end
+
+    // Allocate one free cluster by verifying FAT[c] == 0 before claiming it, marking EOC, and zeroing.
+    function allocate_cluster(vol: *Fat32Volume): (i32, u32)
+        if vol.read_only ~= 0 then
+            return format.STATUS_ACCESS_DENIED, 0
+        end
+        local max_c: u32 = vol.count_of_clusters + 2
+        local start_c: u32 = vol.next_free_hint
+        if start_c < 2 or start_c >= max_c then
+            start_c = 2
+        end
+
+        local scanned: u32 = 0
+        local c: u32 = start_c
+        while scanned < vol.count_of_clusters do
+            local st, val = read_fat_entry(vol, c)
+            if st ~= format.STATUS_OK then
+                return st, 0
+            end
+            if val == 0 then
+                local wr_st: i32 = write_fat_entry(vol, c, FAT32_EOC_MARK)
+                if wr_st ~= format.STATUS_OK then
+                    return wr_st, 0
+                end
+                local z_st: i32 = zero_cluster(vol, c)
+                if z_st ~= format.STATUS_OK then
+                    return z_st, 0
+                end
+                if vol.free_clusters > 0 then
+                    vol.free_clusters = vol.free_clusters - 1
+                end
+                vol.next_free_hint = c + 1
+                if vol.next_free_hint >= max_c then
+                    vol.next_free_hint = 2
+                end
+                return format.STATUS_OK, c
+            end
+            c = c + 1
+            if c >= max_c then
+                c = 2
+            end
+            scanned = scanned + 1
+        end
+        return format.STATUS_QUOTA, 0
+    end
+
+    // Free a cluster chain starting at start_cluster with Floyd cycle detection + step cap!
+    function free_cluster_chain(vol: *Fat32Volume, start_cluster: u32): i32
+        if start_cluster == 0 then
+            return format.STATUS_OK
+        end
+        if not cluster_valid(vol as *const Fat32Volume, start_cluster) then
+            return format.STATUS_CORRUPT
+        end
+
+        // Phase 1: Validate chain is acyclic before freeing
+        local tortoise: u32 = start_cluster
+        local hare: u32 = start_cluster
+        local steps: u32 = 0
+        while steps <= vol.count_of_clusters do
+            local st1, n1 = next_cluster(vol, hare)
+            if st1 ~= format.STATUS_OK then
+                return st1
+            end
+            if n1 == 0 then
+                break
+            end
+            local st2, n2 = next_cluster(vol, n1)
+            if st2 ~= format.STATUS_OK then
+                return st2
+            end
+            if n2 == 0 then
+                break
+            end
+            hare = n2
+            local st_t, nt = next_cluster(vol, tortoise)
+            if st_t ~= format.STATUS_OK then
+                return st_t
+            end
+            tortoise = nt
+            if tortoise == hare then
+                return format.STATUS_CORRUPT
+            end
+            steps = steps + 1
+        end
+        if steps > vol.count_of_clusters then
+            return format.STATUS_CORRUPT
+        end
+
+        // Phase 2: Free validated chain
+        local cur: u32 = start_cluster
+        local freed: u32 = 0
+        while cur ~= 0 and freed <= vol.count_of_clusters do
+            local st, nxt = next_cluster(vol, cur)
+            if st ~= format.STATUS_OK then
+                return st
+            end
+            local wr_st: i32 = write_fat_entry(vol, cur, 0)
+            if wr_st ~= format.STATUS_OK then
+                return wr_st
+            end
+            vol.free_clusters = vol.free_clusters + 1
+            if cur < vol.next_free_hint then
+                vol.next_free_hint = cur
+            end
+            cur = nxt
+            freed = freed + 1
+        end
+        return format.STATUS_OK
+    end
+
+    // Walk to the N-th cluster (0-based) of a chain with Floyd tortoise-hare cycle detection + step cap.
+    // Returns (status, cluster_at_index). If chain ends before target_index, returns (STATUS_NOT_FOUND, last_cluster).
+    function walk_cluster_chain(vol: *Fat32Volume, start_cluster: u32, target_index: u32): (i32, u32)
+        if not cluster_valid(vol as *const Fat32Volume, start_cluster) then
+            return format.STATUS_CORRUPT, 0
+        end
+        local cur: u32 = start_cluster
+        local hare: u32 = start_cluster
+        local hare_done: bool = false
+        local idx: u32 = 0
+        while idx < target_index do
+            if idx >= vol.count_of_clusters then
+                return format.STATUS_CORRUPT, 0
+            end
+            local st, nxt = next_cluster(vol, cur)
+            if st ~= format.STATUS_OK then
+                return st, 0
+            end
+            if nxt == 0 then
+                return format.STATUS_NOT_FOUND, cur
+            end
+            cur = nxt
+
+            if not hare_done then
+                local sh1, hn1 = next_cluster(vol, hare)
+                if sh1 ~= format.STATUS_OK then
+                    return sh1, 0
+                end
+                if hn1 == 0 then
+                    hare_done = true
+                else
+                    local sh2, hn2 = next_cluster(vol, hn1)
+                    if sh2 ~= format.STATUS_OK then
+                        return sh2, 0
+                    end
+                    if hn2 == 0 then
+                        hare_done = true
+                    else
+                        hare = hn2
+                        if hare == cur then
+                            return format.STATUS_CORRUPT, 0
+                        end
+                    end
+                end
+            end
+
+            idx = idx + 1
+        end
+        return format.STATUS_OK, cur
+    end
+
+    // Validate an entire cluster chain (used to detect cycles even during short reads/scans).
+    // Returns (status, cluster_count).
+    export function fat32_validate_chain(vol: *Fat32Volume, start_cluster: u32): (i32, u32)
+        if start_cluster == 0 then
+            return format.STATUS_OK, 0
+        end
+        if not cluster_valid(vol as *const Fat32Volume, start_cluster) then
+            return format.STATUS_CORRUPT, 0
+        end
+        local tortoise: u32 = start_cluster
+        local hare: u32 = start_cluster
+        local hare_done: bool = false
+        local count: u32 = 1
+        while count <= vol.count_of_clusters do
+            local st, nxt = next_cluster(vol, tortoise)
+            if st ~= format.STATUS_OK then
+                return st, 0
+            end
+            if nxt == 0 then
+                return format.STATUS_OK, count
+            end
+            tortoise = nxt
+            count = count + 1
+
+            if not hare_done then
+                local sh1, hn1 = next_cluster(vol, hare)
+                if sh1 ~= format.STATUS_OK then
+                    return sh1, 0
+                end
+                if hn1 == 0 then
+                    hare_done = true
+                else
+                    local sh2, hn2 = next_cluster(vol, hn1)
+                    if sh2 ~= format.STATUS_OK then
+                        return sh2, 0
+                    end
+                    if hn2 == 0 then
+                        hare_done = true
+                    else
+                        hare = hn2
+                        if hare == tortoise then
+                            return format.STATUS_CORRUPT, 0
+                        end
+                    end
+                end
+            end
+        end
+        return format.STATUS_CORRUPT, 0
+    end
+
+    // ========================================================================
+    // Stable Object Table Management (MAX_OBJECTS = 512, root = 1)
+    // ========================================================================
+
+    function find_object_by_id(vol: *Fat32Volume, object_id: u64): *Fat32Object
+        local i: u64 = 0
+        while i < MAX_OBJECTS do
+            if vol.objects[i].in_use ~= 0 and vol.objects[i].object_id == object_id then
+                return &vol.objects[i]
+            end
+            i = i + 1
+        end
+        return 0 as *Fat32Object
+    end
+
+    function find_object_by_location(vol: *Fat32Volume, parent_id: u64, dir_entry_byte_offset: u64): *Fat32Object
+        local i: u64 = 0
+        while i < MAX_OBJECTS do
+            if vol.objects[i].in_use ~= 0
+                and vol.objects[i].object_id ~= ROOT_OBJECT_ID
+                and vol.objects[i].parent_id == parent_id
+                and vol.objects[i].dir_entry_byte_offset == dir_entry_byte_offset then
+                return &vol.objects[i]
+            end
+            i = i + 1
+        end
+        return 0 as *Fat32Object
+    end
+
+    function intern_object(
+        vol: *Fat32Volume,
+        parent_id: u64,
+        entry: *const DirScanEntry
+    ): (i32, *Fat32Object)
+        local existing: *Fat32Object = find_object_by_location(vol, parent_id, entry.dir_entry_byte_offset)
+        if (existing as u64) ~= 0 then
+            existing.lfn_start_byte_offset = entry.lfn_start_byte_offset
+            existing.lfn_entry_count = entry.lfn_entry_count
+            existing.first_cluster = entry.first_cluster
+            existing.size_bytes = entry.size_bytes
+            existing.kind = entry.kind
+            existing.dos_attr = entry.dos_attr
+            crypto.copy_bytes(&existing.short_name[0], &entry.short_name[0], 11)
+            return format.STATUS_OK, existing
+        end
+
+        // Find free slot
+        local i: u64 = 1
+        while i < MAX_OBJECTS do
+            if vol.objects[i].in_use == 0 then
+                local obj: *Fat32Object = &vol.objects[i]
+                crypto.zero_bytes(obj as *u8, sizeof(Fat32Object) as u64)
+                obj.object_id = vol.next_object_id
+                vol.next_object_id = vol.next_object_id + 1
+                obj.parent_id = parent_id
+                obj.dir_entry_byte_offset = entry.dir_entry_byte_offset
+                obj.lfn_start_byte_offset = entry.lfn_start_byte_offset
+                obj.lfn_entry_count = entry.lfn_entry_count
+                obj.first_cluster = entry.first_cluster
+                obj.size_bytes = entry.size_bytes
+                obj.kind = entry.kind
+                obj.dos_attr = entry.dos_attr
+                obj.content_version = 1
+                obj.in_use = 1
+                crypto.copy_bytes(&obj.short_name[0], &entry.short_name[0], 11)
+                return format.STATUS_OK, obj
+            end
+            i = i + 1
+        end
+        return format.STATUS_NO_MEMORY, 0 as *Fat32Object
+    end
+
+    // ========================================================================
+    // Directory Byte-Offset Read/Write Helpers (Over Cluster Chain)
+    // ========================================================================
+
+    function read_dir_entry_at(vol: *Fat32Volume, dir_first_cluster: u32, byte_offset: u64, out_entry: *u8): i32
+        if byte_offset + DIR_ENTRY_BYTES > MAX_DIR_BYTES then
+            return format.STATUS_OUT_OF_RANGE
+        end
+        local cluster_idx: u32 = (byte_offset / (vol.cluster_bytes as u64)) as u32
+        local in_cluster_off: u64 = byte_offset % (vol.cluster_bytes as u64)
+        local sec_in_cluster: u64 = in_cluster_off / (vol.bytes_per_sector as u64)
+        local in_sec_off: u64 = in_cluster_off % (vol.bytes_per_sector as u64)
+
+        local wst, clus = walk_cluster_chain(vol, dir_first_cluster, cluster_idx)
+        if wst ~= format.STATUS_OK then
+            return wst
+        end
+        local sec: u64 = cluster_first_sector(vol as *const Fat32Volume, clus) + sec_in_cluster
+        local rst: i32 = read_sector(vol, sec, &vol.sector_buf[0])
+        if rst ~= format.STATUS_OK then
+            return rst
+        end
+        local src: *const u8 = ((&vol.sector_buf[0] as usize) + (in_sec_off as usize)) as *const u8
+        crypto.copy_bytes(out_entry, src, DIR_ENTRY_BYTES)
+        return format.STATUS_OK
+    end
+
+    function write_dir_entry_at(vol: *Fat32Volume, dir_first_cluster: u32, byte_offset: u64, entry_data: *const u8): i32
+        if vol.read_only ~= 0 then
+            return format.STATUS_ACCESS_DENIED
+        end
+        if byte_offset + DIR_ENTRY_BYTES > MAX_DIR_BYTES then
+            return format.STATUS_OUT_OF_RANGE
+        end
+        local cluster_idx: u32 = (byte_offset / (vol.cluster_bytes as u64)) as u32
+        local in_cluster_off: u64 = byte_offset % (vol.cluster_bytes as u64)
+        local sec_in_cluster: u64 = in_cluster_off / (vol.bytes_per_sector as u64)
+        local in_sec_off: u64 = in_cluster_off % (vol.bytes_per_sector as u64)
+
+        local wst, clus = walk_cluster_chain(vol, dir_first_cluster, cluster_idx)
+        if wst ~= format.STATUS_OK then
+            return wst
+        end
+        local sec: u64 = cluster_first_sector(vol as *const Fat32Volume, clus) + sec_in_cluster
+        local rst: i32 = read_sector(vol, sec, &vol.sector_buf[0])
+        if rst ~= format.STATUS_OK then
+            return rst
+        end
+        local dst: *u8 = ((&vol.sector_buf[0] as usize) + (in_sec_off as usize)) as *u8
+        crypto.copy_bytes(dst, entry_data, DIR_ENTRY_BYTES)
+        return write_sector(vol, sec, &vol.sector_buf[0])
+    end
+
+    // Update a file/dir's on-disk 8.3 directory entry (first_cluster and size_bytes).
+    function sync_object_dir_entry(vol: *Fat32Volume, obj: *const Fat32Object): i32
+        if obj.object_id == ROOT_OBJECT_ID then
+            return format.STATUS_OK
+        end
+        local parent: *Fat32Object = find_object_by_id(vol, obj.parent_id)
+        if (parent as u64) == 0 then
+            return format.STATUS_CORRUPT
+        end
+        local raw: [32]u8
+        local rst: i32 = read_dir_entry_at(vol, parent.first_cluster, obj.dir_entry_byte_offset, &raw[0])
+        if rst ~= format.STATUS_OK then
+            return rst
+        end
+        write_u16_le(&raw[0], 20, ((obj.first_cluster >> 16) & 0x0FFF) as u16)
+        write_u16_le(&raw[0], 26, (obj.first_cluster & 0xFFFF) as u16)
+        write_u32_le(&raw[0], 28, obj.size_bytes)
+        return write_dir_entry_at(vol, parent.first_cluster, obj.dir_entry_byte_offset, &raw[0])
+    end
+
+    // ========================================================================
+    // VFAT LFN + 8.3 Directory Parsing
+    // ========================================================================
+
+    function extract_lfn_slot(entry: *const u8, dest_units: *u16, base_idx: u32)
+        dest_units[base_idx + 0] = read_u16_le(entry, 1)
+        dest_units[base_idx + 1] = read_u16_le(entry, 3)
+        dest_units[base_idx + 2] = read_u16_le(entry, 5)
+        dest_units[base_idx + 3] = read_u16_le(entry, 7)
+        dest_units[base_idx + 4] = read_u16_le(entry, 9)
+        dest_units[base_idx + 5] = read_u16_le(entry, 14)
+        dest_units[base_idx + 6] = read_u16_le(entry, 16)
+        dest_units[base_idx + 7] = read_u16_le(entry, 18)
+        dest_units[base_idx + 8] = read_u16_le(entry, 20)
+        dest_units[base_idx + 9] = read_u16_le(entry, 22)
+        dest_units[base_idx + 10] = read_u16_le(entry, 24)
+        dest_units[base_idx + 11] = read_u16_le(entry, 28)
+        dest_units[base_idx + 12] = read_u16_le(entry, 30)
+    end
+
+    function write_lfn_slot(
+        entry: *u8,
+        ord: u8,
+        chksum: u8,
+        units: *const u16,
+        total_units: u32,
+        base_idx: u32
+    )
+        crypto.zero_bytes(entry, DIR_ENTRY_BYTES)
+        entry[0] = ord
+        entry[11] = ATTR_LFN
+        entry[12] = 0
+        entry[13] = chksum
+        entry[26] = 0
+        entry[27] = 0
+
+        local offsets: [13]u64
+        offsets[0] = 1
+        offsets[1] = 3
+        offsets[2] = 5
+        offsets[3] = 7
+        offsets[4] = 9
+        offsets[5] = 14
+        offsets[6] = 16
+        offsets[7] = 18
+        offsets[8] = 20
+        offsets[9] = 22
+        offsets[10] = 24
+        offsets[11] = 28
+        offsets[12] = 30
+
+        local k: u32 = 0
+        while k < 13 do
+            local idx: u32 = base_idx + k
+            local val: u16 = 0xFFFF
+            if idx < total_units then
+                val = units[idx]
+            elseif idx == total_units then
+                val = 0x0000
+            end
+            write_u16_le(entry, offsets[k], val)
+            k = k + 1
+        end
+    end
+
+    function decode_short_name(entry: *const u8, out_buf: *u8): u64
+        local nt_res: u8 = entry[12]
+        local lower_base: bool = (nt_res & 0x08) ~= 0
+        local lower_ext: bool = (nt_res & 0x10) ~= 0
+
+        local base_len: u64 = 8
+        while base_len > 0 and entry[base_len - 1] == 0x20 do
+            base_len = base_len - 1
+        end
+        local ext_len: u64 = 3
+        while ext_len > 0 and entry[ext_len + 7] == 0x20 do
+            ext_len = ext_len - 1
+        end
+
+        local pos: u64 = 0
+        local i: u64 = 0
+        while i < base_len do
+            local ch: u8 = entry[i]
+            if i == 0 and ch == 0x05 then
+                ch = 0xE5
+            end
+            if lower_base then
+                ch = ascii_lower(ch)
+            end
+            out_buf[pos] = ch
+            pos = pos + 1
+            i = i + 1
+        end
+
+        if ext_len > 0 then
+            out_buf[pos] = 0x2E // '.'
+            pos = pos + 1
+            local j: u64 = 0
+            while j < ext_len do
+                local ch: u8 = entry[j + 8]
+                if lower_ext then
+                    ch = ascii_lower(ch)
+                end
+                out_buf[pos] = ch
+                pos = pos + 1
+                j = j + 1
+            end
+        end
+        return pos
+    end
+
+    function is_dot_or_dotdot_sfn(entry: *const u8): bool
+        if entry[0] == 0x2E and entry[1] == 0x20 then
+            local i: u64 = 2
+            while i < 11 do
+                if entry[i] ~= 0x20 then return false end
+                i = i + 1
+            end
+            return true
+        end
+        if entry[0] == 0x2E and entry[1] == 0x2E and entry[2] == 0x20 then
+            local i: u64 = 3
+            while i < 11 do
+                if entry[i] ~= 0x20 then return false end
+                i = i + 1
+            end
+            return true
+        end
+        return false
+    end
+
+    function sanitize_volume_label(raw: *const u8, out_label: *u8): u32
+        local len: u32 = 11
+        while len > 0 and raw[len - 1] == 0x20 do
+            len = len - 1
+        end
+        local out_pos: u32 = 0
+        local i: u32 = 0
+        while i < len do
+            local ch: u8 = raw[i]
+            if ch >= 0x20 and ch < 0x7F then
+                out_label[out_pos] = ch
+                out_pos = out_pos + 1
+            end
+            i = i + 1
+        end
+        while out_pos > 0 and out_label[out_pos - 1] == 0x20 do
+            out_pos = out_pos - 1
+        end
+        return out_pos
+    end
+
+    // Scan a directory starting at byte offset `start_offset` (must be multiple of 32)
+    // and return the next valid non-dot, non-volume-label child entry in `out_entry`
+    // with its decoded UTF-8 name placed in `vol.name_scratch[0 .. out_entry.name_len]`.
+    // `out_next_offset` receives the byte offset immediately after the returned 8.3 entry.
+    // Returns STATUS_OK (with out_entry.found == 1 or 0 if EOF), or STATUS_CORRUPT / IO error.
+    function scan_directory_next(
+        vol: *Fat32Volume,
+        dir_first_cluster: u32,
+        start_offset: u64,
+        out_entry: *DirScanEntry,
+        out_next_offset: *u64
+    ): i32
+        crypto.zero_bytes(out_entry as *u8, sizeof(DirScanEntry) as u64)
+        out_next_offset[0] = start_offset
+
+        if not cluster_valid(vol as *const Fat32Volume, dir_first_cluster) then
+            return format.STATUS_CORRUPT
+        end
+
+        local vol_info: protocol.VolumeInfo
+        fat32_build_volume_info(vol as *const Fat32Volume, DEFAULT_SHIM_RIGHTS_RW, &vol_info)
+
+        // LFN accumulator state
+        local lfn_active: bool = false
+        local lfn_expected_seq: u32 = 0
+        local lfn_total_slots: u32 = 0
+        local lfn_chksum: u8 = 0
+        local lfn_start_off: u64 = 0
+
+        local cluster_idx: u32 = (start_offset / (vol.cluster_bytes as u64)) as u32
+        local byte_off: u64 = start_offset
+        local wst, cur_clus = walk_cluster_chain(vol, dir_first_cluster, cluster_idx)
+        if wst == format.STATUS_NOT_FOUND then
+            return format.STATUS_OK
+        elseif wst ~= format.STATUS_OK then
+            return wst
+        end
+
+        // Floyd tortoise-hare state for forward cluster walk
+        local hare_clus: u32 = cur_clus
+        local hare_done: bool = false
+        local clus_steps: u32 = cluster_idx
+
+        while byte_off < MAX_DIR_BYTES do
+            local in_clus_off: u64 = byte_off % (vol.cluster_bytes as u64)
+            local sec_in_clus: u64 = in_clus_off / (vol.bytes_per_sector as u64)
+            local sec: u64 = cluster_first_sector(vol as *const Fat32Volume, cur_clus) + sec_in_clus
+            local rst: i32 = read_sector(vol, sec, &vol.sector_buf[0])
+            if rst ~= format.STATUS_OK then
+                return rst
+            end
+
+            local in_sec_off: u64 = in_clus_off % (vol.bytes_per_sector as u64)
+            while in_sec_off < (vol.bytes_per_sector as u64) and byte_off < MAX_DIR_BYTES do
+                local ent: *const u8 = ((&vol.sector_buf[0] as usize) + (in_sec_off as usize)) as *const u8
+                local b0: u8 = ent[0]
+                local attr: u8 = ent[11]
+
+                if b0 == 0x00 then
+                    // End of directory marker
+                    out_next_offset[0] = byte_off
+                    return format.STATUS_OK
+                elseif b0 == 0xE5 then
+                    // Deleted entry -> reset LFN accumulator
+                    lfn_active = false
+                elseif (attr & ATTR_LFN_MASK) == ATTR_LFN then
+                    // VFAT LFN slot
+                    local ord: u8 = ent[0]
+                    local ldir_type: u8 = ent[12]
+                    local ldir_chksum: u8 = ent[13]
+                    local ldir_clus_lo: u16 = read_u16_le(ent, 26)
+                    if ldir_type ~= 0 or ldir_clus_lo ~= 0 then
+                        lfn_active = false
+                    elseif (ord & 0x40) ~= 0 then
+                        local seq: u32 = (ord & 0x1F) as u32
+                        if seq >= 1 and seq <= MAX_LFN_SLOTS and (ord & 0x20) == 0 then
+                            crypto.zero_bytes(&vol.lfn_utf16[0] as *u8, 260 * 2)
+                            lfn_active = true
+                            lfn_total_slots = seq
+                            lfn_expected_seq = seq - 1
+                            lfn_chksum = ldir_chksum
+                            lfn_start_off = byte_off
+                            extract_lfn_slot(ent, &vol.lfn_utf16[0], (seq - 1) * 13)
+                        else
+                            lfn_active = false
+                        end
+                    elseif lfn_active and lfn_expected_seq >= 1 and (ord as u32) == lfn_expected_seq and ldir_chksum == lfn_chksum then
+                        extract_lfn_slot(ent, &vol.lfn_utf16[0], (lfn_expected_seq - 1) * 13)
+                        lfn_expected_seq = lfn_expected_seq - 1
+                    else
+                        lfn_active = false
+                    end
+                elseif (attr & ATTR_VOLUME_ID) ~= 0 then
+                    // Volume label entry -> skip, reset LFN
+                    lfn_active = false
+                elseif is_dot_or_dotdot_sfn(ent) then
+                    // "." or ".." -> skip, reset LFN
+                    lfn_active = false
+                else
+                    // Regular 8.3 file or directory entry
+                    local decoded_len: u64 = 0
+                    local name_ok: bool = false
+                    local used_lfn: bool = false
+
+                    if lfn_active and lfn_expected_seq == 0 and sfn_checksum(ent) == lfn_chksum then
+                        local total_u16: u32 = lfn_total_slots * 13
+                        if total_u16 > MAX_LFN_UTF16_UNITS then
+                            total_u16 = MAX_LFN_UTF16_UNITS
+                        end
+                        local dst_st, utf8_len = decode_utf16_to_utf8(&vol.lfn_utf16[0], total_u16, &vol.name_scratch[0], MAX_NAME_UTF8_BYTES)
+                        if dst_st == format.STATUS_OK and utf8_len > 0 then
+                            if shim_sdk.validate_component_name(&vol.name_scratch[0], utf8_len, &vol_info) == format.STATUS_OK then
+                                decoded_len = utf8_len
+                                name_ok = true
+                                used_lfn = true
+                            end
+                        end
+                        // Hostile LFN (lone surrogate or invalid char): reject this LFN instead of silently passing garbage!
+                    else
+                        decoded_len = decode_short_name(ent, &vol.name_scratch[0])
+                        if decoded_len > 0 and shim_sdk.validate_component_name(&vol.name_scratch[0], decoded_len, &vol_info) == format.STATUS_OK then
+                            name_ok = true
+                        end
+                    end
+
+                    local entry_lfn_start: u64 = byte_off
+                    local entry_lfn_count: u32 = 0
+                    if used_lfn then
+                        entry_lfn_start = lfn_start_off
+                        entry_lfn_count = lfn_total_slots
+                    end
+                    lfn_active = false
+
+                    if name_ok then
+                        local clus_hi: u32 = (read_u16_le(ent, 20) as u32) & 0x0FFF
+                        local clus_lo: u32 = read_u16_le(ent, 26) as u32
+                        local first_c: u32 = (clus_hi << 16) | clus_lo
+                        local file_sz: u32 = read_u32_le(ent, 28)
+
+                        out_entry.found = 1
+                        out_entry.dir_entry_byte_offset = byte_off
+                        out_entry.lfn_start_byte_offset = entry_lfn_start
+                        out_entry.lfn_entry_count = entry_lfn_count
+                        out_entry.first_cluster = first_c
+                        out_entry.size_bytes = file_sz
+                        out_entry.dos_attr = attr
+                        out_entry.name_len = decoded_len as u32
+                        if (attr & ATTR_DIRECTORY) ~= 0 then
+                            out_entry.kind = protocol.OBJECT_KIND_DIRECTORY
+                            out_entry.size_bytes = 0
+                        else
+                            out_entry.kind = protocol.OBJECT_KIND_FILE
+                        end
+                        crypto.copy_bytes(&out_entry.short_name[0], ent, 11)
+                        out_next_offset[0] = byte_off + DIR_ENTRY_BYTES
+                        return format.STATUS_OK
+                    end
+                end
+
+                in_sec_off = in_sec_off + DIR_ENTRY_BYTES
+                byte_off = byte_off + DIR_ENTRY_BYTES
+            end
+
+            // If we crossed a cluster boundary, advance cluster chain with cycle detection
+            if (byte_off % (vol.cluster_bytes as u64)) == 0 then
+                clus_steps = clus_steps + 1
+                if clus_steps >= vol.count_of_clusters then
+                    return format.STATUS_CORRUPT
+                end
+                local nst, nxt_c = next_cluster(vol, cur_clus)
+                if nst ~= format.STATUS_OK then
+                    return nst
+                end
+                if nxt_c == 0 then
+                    out_next_offset[0] = byte_off
+                    return format.STATUS_OK
+                end
+                cur_clus = nxt_c
+
+                if not hare_done then
+                    local sh1, hn1 = next_cluster(vol, hare_clus)
+                    if sh1 ~= format.STATUS_OK then return sh1 end
+                    if hn1 == 0 then
+                        hare_done = true
+                    else
+                        local sh2, hn2 = next_cluster(vol, hn1)
+                        if sh2 ~= format.STATUS_OK then return sh2 end
+                        if hn2 == 0 then
+                            hare_done = true
+                        else
+                            hare_clus = hn2
+                            if hare_clus == cur_clus then
+                                return format.STATUS_CORRUPT
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        out_next_offset[0] = byte_off
+        return format.STATUS_OK
+    end
+
+    // Find a child entry by case-insensitive name inside a directory.
+    function lookup_dir_entry(
+        vol: *Fat32Volume,
+        dir_first_cluster: u32,
+        name: *const u8,
+        name_len: u64,
+        out_entry: *DirScanEntry
+    ): i32
+        local cursor: u64 = 0
+        while cursor < MAX_DIR_BYTES do
+            local next_off: u64 = 0
+            local st: i32 = scan_directory_next(vol, dir_first_cluster, cursor, out_entry, &next_off)
+            if st ~= format.STATUS_OK then
+                return st
+            end
+            if out_entry.found == 0 then
+                return format.STATUS_NOT_FOUND
+            end
+            if names_equal_ci(&vol.name_scratch[0], out_entry.name_len as u64, name, name_len) then
+                return format.STATUS_OK
+            end
+            cursor = next_off
+        end
+        return format.STATUS_NOT_FOUND
+    end
+
+    // Check if an 11-byte 8.3 short name already exists in a directory.
+    function short_name_exists_in_dir(vol: *Fat32Volume, dir_first_cluster: u32, sfn: *const u8): (i32, bool)
+        local cursor: u64 = 0
+        local scan: DirScanEntry
+        while cursor < MAX_DIR_BYTES do
+            local next_off: u64 = 0
+            local st: i32 = scan_directory_next(vol, dir_first_cluster, cursor, &scan, &next_off)
+            if st ~= format.STATUS_OK then
+                return st, false
+            end
+            if scan.found == 0 then
+                return format.STATUS_OK, false
+            end
+            local same: bool = true
+            local i: u64 = 0
+            while i < 11 do
+                if scan.short_name[i] ~= sfn[i] then
+                    same = false
+                    break
+                end
+                i = i + 1
+            end
+            if same then
+                return format.STATUS_OK, true
+            end
+            cursor = next_off
+        end
+        return format.STATUS_OK, false
+    end
+
+    // ========================================================================
+    // Part 1: Strict Hostile-BPB Validation & Mount (fat32_mount_bpb)
+    // ========================================================================
+
+    export function fat32_mount_bpb(
+        vol: *Fat32Volume,
+        backend: *const storage_io.StorageBackend,
+        hw_block_bytes: u32,
+        partition_bytes: u64,
+        read_only: u32
+    ): i32
+        if (vol as u64) == 0 or (backend as u64) == 0 then
+            return format.STATUS_INVALID
+        end
+        if not is_power_of_two_u32(hw_block_bytes) or hw_block_bytes < 512 or hw_block_bytes > MAX_SECTOR_BYTES then
+            return format.STATUS_INVALID
+        end
+        if partition_bytes < 512 then
+            return format.STATUS_INVALID
+        end
+
+        crypto.zero_bytes(vol as *u8, sizeof(Fat32Volume) as u64)
+        vol.backend = backend
+        vol.read_only = read_only
+
+        // Read sector 0 (BPB is in the first 512 bytes)
+        local rd_st: i32 = storage_io.read_blocks(backend, 0, 1, &vol.sector_buf[0])
+        if rd_st ~= format.STATUS_OK then
+            return rd_st
+        end
+
+        local bpb: *const u8 = &vol.sector_buf[0]
+
+        // Boot signature 0x55 0xAA at +510
+        if bpb[510] ~= 0x55 or bpb[511] ~= 0xAA then
+            return format.STATUS_CORRUPT
+        end
+
+        // bytes_per_sector (+11): power-of-two in {512, 1024, 2048, 4096} AND >= hw_block_bytes
+        local bps: u32 = read_u16_le(bpb, 11) as u32
+        if bps ~= 512 and bps ~= 1024 and bps ~= 2048 and bps ~= 4096 then
+            return format.STATUS_CORRUPT
+        end
+        if bps < hw_block_bytes then
+            return format.STATUS_CORRUPT
+        end
+
+        // sectors_per_cluster (+13): non-zero power-of-two in {1..128}, cluster_bytes <= 65536
+        local spc: u32 = bpb[13] as u32
+        if spc == 0 or spc > 128 or not is_power_of_two_u32(spc) then
+            return format.STATUS_CORRUPT
+        end
+        local cluster_bytes: u32 = bps * spc
+        if cluster_bytes > MAX_CLUSTER_BYTES then
+            return format.STATUS_CORRUPT
+        end
+
+        // reserved_sectors (+14) >= 1; num_fats (+16) in {1, 2}
+        local reserved_sectors: u32 = read_u16_le(bpb, 14) as u32
+        if reserved_sectors < 1 then
+            return format.STATUS_CORRUPT
+        end
+        local num_fats: u32 = bpb[16] as u32
+        if num_fats ~= 1 and num_fats ~= 2 then
+            return format.STATUS_CORRUPT
+        end
+
+        // Polyglot guard: root_entry_count == 0, total_sectors_16 == 0, fat_size_16 == 0
+        local root_entry_count: u16 = read_u16_le(bpb, 17)
+        local total_sectors_16: u16 = read_u16_le(bpb, 19)
+        local fat_size_16: u16 = read_u16_le(bpb, 22)
+        if root_entry_count ~= 0 or total_sectors_16 ~= 0 or fat_size_16 ~= 0 then
+            return format.STATUS_CORRUPT
+        end
+
+        // total_sectors_32 (+32) > 0 AND total_sectors_32 * bps <= partition_bytes
+        local total_sectors_32: u32 = read_u32_le(bpb, 32)
+        if total_sectors_32 == 0 then
+            return format.STATUS_CORRUPT
+        end
+        local mul_ok, total_vol_bytes = checked_mul_u64(total_sectors_32 as u64, bps as u64)
+        if not mul_ok or total_vol_bytes > partition_bytes then
+            return format.STATUS_CORRUPT
+        end
+
+        // fat_size_32 (+36) > 0
+        local fat_size_32: u32 = read_u32_le(bpb, 36)
+        if fat_size_32 == 0 then
+            return format.STATUS_CORRUPT
+        end
+
+        // first_data_sector = reserved_sectors + num_fats * fat_size_32 < total_sectors_32
+        local fat_mul_ok, total_fat_sectors = checked_mul_u64(num_fats as u64, fat_size_32 as u64)
+        if not fat_mul_ok then
+            return format.STATUS_CORRUPT
+        end
+        local add_ok, first_data_sector = checked_add_u64(reserved_sectors as u64, total_fat_sectors)
+        if not add_ok or first_data_sector >= (total_sectors_32 as u64) then
+            return format.STATUS_CORRUPT
+        end
+
+        // count_of_clusters = (total_sectors_32 - first_data_sector) / spc; 1 <= count <= 0x0FFF_FFF5
+        local data_sectors: u64 = (total_sectors_32 as u64) - first_data_sector
+        local count_u64: u64 = data_sectors / (spc as u64)
+        if count_u64 < 1 or count_u64 > (MAX_CLUSTER_COUNT as u64) then
+            return format.STATUS_CORRUPT
+        end
+        local count_of_clusters: u32 = count_u64 as u32
+
+        // Verify FAT table capacity: (fat_size_32 * bps) / 4 >= count_of_clusters + 2
+        local fat_b_ok, fat_bytes = checked_mul_u64(fat_size_32 as u64, bps as u64)
+        if not fat_b_ok then
+            return format.STATUS_CORRUPT
+        end
+        local fat_entries: u64 = fat_bytes / 4
+        if fat_entries < (count_of_clusters as u64) + 2 then
+            return format.STATUS_CORRUPT
+        end
+
+        // ext_flags (+40): bit 7 == 0 -> mirror all num_fats; bit 7 == 1 -> active FAT ext_flags & 0x0F (< num_fats)
+        local ext_flags: u16 = read_u16_le(bpb, 40)
+        local mirror_fats: u32 = 1
+        local active_fat: u32 = 0
+        if (ext_flags & 0x0080) ~= 0 then
+            mirror_fats = 0
+            active_fat = (ext_flags & 0x000F) as u32
+            if active_fat >= num_fats then
+                return format.STATUS_CORRUPT
+            end
+        end
+
+        // root_cluster (+44) masked to 28 bits; 2 <= root_cluster < count_of_clusters + 2
+        local raw_root_cluster: u32 = read_u32_le(bpb, 44)
+        local root_cluster: u32 = raw_root_cluster & FAT32_MASK
+        if root_cluster < 2 or root_cluster >= count_of_clusters + 2 then
+            return format.STATUS_CORRUPT
+        end
+
+        // Commit validated geometry
+        vol.bytes_per_sector = bps
+        vol.sectors_per_cluster = spc
+        vol.cluster_bytes = cluster_bytes
+        vol.reserved_sectors = reserved_sectors
+        vol.num_fats = num_fats
+        vol.active_fat = active_fat
+        vol.mirror_fats = mirror_fats
+        vol.fat_size_sectors = fat_size_32
+        vol.total_sectors = total_sectors_32 as u64
+        vol.first_data_sector = first_data_sector
+        vol.count_of_clusters = count_of_clusters
+        vol.root_cluster = root_cluster
+        vol.volume_serial = read_u32_le(bpb, 67)
+        vol.next_free_hint = 2
+        vol.next_object_id = 2
+
+        // Extract volume label from BPB (+71..+81)
+        local bpb_label: *const u8 = ((bpb as usize) + 71) as *const u8
+        vol.volume_label_len = sanitize_volume_label(bpb_label, &vol.volume_label[0])
+
+        // Initialize root directory object (object_id == 1)
+        vol.objects[0].object_id = ROOT_OBJECT_ID
+        vol.objects[0].parent_id = ROOT_OBJECT_ID
+        vol.objects[0].first_cluster = root_cluster
+        vol.objects[0].kind = protocol.OBJECT_KIND_DIRECTORY
+        vol.objects[0].dos_attr = ATTR_DIRECTORY
+        vol.objects[0].content_version = 1
+        vol.objects[0].in_use = 1
+
+        // Validate root directory cluster chain (detects cyclic root immediately!)
+        local rch_st, _ = fat32_validate_chain(vol, root_cluster)
+        if rch_st ~= format.STATUS_OK then
+            return rch_st
+        end
+
+        // Scan root directory for an explicit ATTR_VOLUME_ID (0x08) label entry (overrides BPB label)
+        local root_sec: u64 = cluster_first_sector(vol as *const Fat32Volume, root_cluster)
+        if read_sector(vol, root_sec, &vol.sector_buf[0]) == format.STATUS_OK then
+            local off: u64 = 0
+            while off < (bps as u64) do
+                local ent: *const u8 = ((&vol.sector_buf[0] as usize) + (off as usize)) as *const u8
+                if ent[0] == 0x00 then
+                    break
+                end
+                if ent[0] ~= 0xE5 and ent[11] == ATTR_VOLUME_ID then
+                    vol.volume_label_len = sanitize_volume_label(ent, &vol.volume_label[0])
+                    break
+                end
+                off = off + DIR_ENTRY_BYTES
+            end
+        end
+
+        // Never trust FSInfo: compute exact free cluster count directly from active FAT
+        local free_count: u32 = 0
+        local max_c: u32 = count_of_clusters + 2
+        local fat_base: u64 = (reserved_sectors as u64) + ((active_fat as u64) * (fat_size_32 as u64))
+        local entries_per_sec: u32 = bps / 4
+        local cur_c: u32 = 2
+        local sec_idx: u32 = 0
+        while cur_c < max_c do
+            local fst: i32 = read_sector(vol, fat_base + (sec_idx as u64), &vol.fat_sector_buf[0])
+            if fst ~= format.STATUS_OK then
+                return fst
+            end
+            local start_e: u32 = 0
+            if sec_idx == 0 then
+                start_e = 2
+            end
+            local e: u32 = start_e
+            while e < entries_per_sec and cur_c < max_c do
+                local raw: u32 = read_u32_le(&vol.fat_sector_buf[0], (e as u64) * 4)
+                if (raw & FAT32_MASK) == 0 then
+                    free_count = free_count + 1
+                end
+                e = e + 1
+                cur_c = cur_c + 1
+            end
+            sec_idx = sec_idx + 1
+        end
+        vol.free_clusters = free_count
+        vol.mounted = 1
+        return format.STATUS_OK
+    end
+
+    // ========================================================================
+    // Part 2: Tier-0 Read-Only Operations
+    // ========================================================================
+
+    export function fat32_get_object_info(
+        vol: *Fat32Volume,
+        object_id: u64,
+        session_rights: u32,
+        out_info: *protocol.ObjectInfo
+    ): i32
+        if vol.mounted == 0 then return format.STATUS_INVALID end
+        local obj: *Fat32Object = find_object_by_id(vol, object_id)
+        if (obj as u64) == 0 then
+            return format.STATUS_NOT_FOUND
+        end
+
+        crypto.zero_bytes(out_info as *u8, sizeof(protocol.ObjectInfo) as u64)
+        out_info.object_id = obj.object_id
+        out_info.parent_object_id = obj.parent_id
+        out_info.size_bytes = obj.size_bytes as u64
+        out_info.content_version = obj.content_version
+        out_info.modified_nanoseconds = protocol.TIMESTAMP_UNKNOWN
+        out_info.created_nanoseconds = protocol.TIMESTAMP_UNKNOWN
+        out_info.link_count = 1
+        out_info.kind = obj.kind
+        out_info.effective_rights = session_rights & RIGHTS_NOEXEC_MASK
+
+        local flags: u16 = 0
+        if (obj.dos_attr & ATTR_READ_ONLY) ~= 0 then
+            flags = flags | protocol.OBJECT_INFO_FLAG_READ_ONLY
+        end
+        if (obj.dos_attr & ATTR_HIDDEN) ~= 0 then
+            flags = flags | protocol.OBJECT_INFO_FLAG_HIDDEN
+        end
+        out_info.flags = flags
+
+        if obj.first_cluster ~= 0 then
+            local vst, clus_cnt = fat32_validate_chain(vol, obj.first_cluster)
+            if vst ~= format.STATUS_OK then
+                return vst
+            end
+            out_info.allocated_bytes = (clus_cnt as u64) * (vol.cluster_bytes as u64)
+        end
+        return format.STATUS_OK
+    end
+
+    export function fat32_open_child(
+        vol: *Fat32Volume,
+        parent_id: u64,
+        name: *const u8,
+        name_len: u64,
+        out_object_id: *u64
+    ): i32
+        if vol.mounted == 0 then return format.STATUS_INVALID end
+        local parent: *Fat32Object = find_object_by_id(vol, parent_id)
+        if (parent as u64) == 0 then return format.STATUS_NOT_FOUND end
+        if parent.kind ~= protocol.OBJECT_KIND_DIRECTORY then return format.STATUS_INVALID end
+
+        local vol_info: protocol.VolumeInfo
+        fat32_build_volume_info(vol as *const Fat32Volume, DEFAULT_SHIM_RIGHTS_RW, &vol_info)
+        local val_st: i32 = shim_sdk.validate_component_name(name, name_len, &vol_info)
+        if val_st ~= format.STATUS_OK then
+            return val_st
+        end
+
+        local scan: DirScanEntry
+        local st: i32 = lookup_dir_entry(vol, parent.first_cluster, name, name_len, &scan)
+        if st ~= format.STATUS_OK then
+            return st
+        end
+
+        local ist, obj = intern_object(vol, parent_id, &scan)
+        if ist ~= format.STATUS_OK then
+            return ist
+        end
+        out_object_id[0] = obj.object_id
+        return format.STATUS_OK
+    end
+
+    // Read bytes from a file object with cycle-protected cluster traversal.
+    export function fat32_read_bytes(
+        vol: *Fat32Volume,
+        object_id: u64,
+        file_offset: u64,
+        dst: *u8,
+        byte_count: u64,
+        out_bytes_read: *u64
+    ): i32
+        out_bytes_read[0] = 0
+        if vol.mounted == 0 then return format.STATUS_INVALID end
+        local obj: *Fat32Object = find_object_by_id(vol, object_id)
+        if (obj as u64) == 0 then return format.STATUS_NOT_FOUND end
+        if obj.kind ~= protocol.OBJECT_KIND_FILE then return format.STATUS_INVALID end
+
+        local file_sz: u64 = obj.size_bytes as u64
+        if file_offset >= file_sz or byte_count == 0 then
+            return format.STATUS_OK
+        end
+        if obj.first_cluster == 0 then
+            return format.STATUS_CORRUPT
+        end
+
+        local to_read: u64 = file_sz - file_offset
+        if byte_count < to_read then
+            to_read = byte_count
+        end
+
+        local start_clus_idx: u32 = (file_offset / (vol.cluster_bytes as u64)) as u32
+        local wst, cur_clus = walk_cluster_chain(vol, obj.first_cluster, start_clus_idx)
+        if wst ~= format.STATUS_OK then
+            return format.STATUS_CORRUPT
+        end
+
+        // Floyd tortoise-hare state for forward read walk
+        local hare_clus: u32 = cur_clus
+        local hare_done: bool = false
+        local clus_steps: u32 = start_clus_idx
+
+        local cur_off: u64 = file_offset
+        local done: u64 = 0
+        while done < to_read do
+            local in_clus_off: u64 = cur_off % (vol.cluster_bytes as u64)
+            local sec_in_clus: u64 = in_clus_off / (vol.bytes_per_sector as u64)
+            local in_sec_off: u64 = in_clus_off % (vol.bytes_per_sector as u64)
+
+            local sec: u64 = cluster_first_sector(vol as *const Fat32Volume, cur_clus) + sec_in_clus
+            local rst: i32 = read_sector(vol, sec, &vol.sector_buf[0])
+            if rst ~= format.STATUS_OK then
+                return rst
+            end
+
+            local avail: u64 = (vol.bytes_per_sector as u64) - in_sec_off
+            local rem: u64 = to_read - done
+            local chunk: u64 = avail
+            if rem < chunk then
+                chunk = rem
+            end
+
+            local src_ptr: *const u8 = ((&vol.sector_buf[0] as usize) + (in_sec_off as usize)) as *const u8
+            local dst_ptr: *u8 = ((dst as usize) + (done as usize)) as *u8
+            crypto.copy_bytes(dst_ptr, src_ptr, chunk)
+
+            done = done + chunk
+            cur_off = cur_off + chunk
+
+            if done < to_read and (cur_off % (vol.cluster_bytes as u64)) == 0 then
+                clus_steps = clus_steps + 1
+                if clus_steps >= vol.count_of_clusters then
+                    return format.STATUS_CORRUPT
+                end
+                local nst, nxt = next_cluster(vol, cur_clus)
+                if nst ~= format.STATUS_OK then
+                    return nst
+                end
+                if nxt == 0 then
+                    return format.STATUS_CORRUPT
+                end
+                cur_clus = nxt
+
+                if not hare_done then
+                    local sh1, hn1 = next_cluster(vol, hare_clus)
+                    if sh1 ~= format.STATUS_OK then return sh1 end
+                    if hn1 == 0 then
+                        hare_done = true
+                    else
+                        local sh2, hn2 = next_cluster(vol, hn1)
+                        if sh2 ~= format.STATUS_OK then return sh2 end
+                        if hn2 == 0 then
+                            hare_done = true
+                        else
+                            hare_clus = hn2
+                            if hare_clus == cur_clus then
+                                return format.STATUS_CORRUPT
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
+        out_bytes_read[0] = done
+        return format.STATUS_OK
+    end
+
+    // ========================================================================
+    // Part 3: Tier-1 Mutable Operations (8.3 Generation + LFN + Writes)
+    // ========================================================================
+
+    function is_valid_83_char(ch: u8): bool
+        if (ch >= 0x41 and ch <= 0x5A) or (ch >= 0x30 and ch <= 0x39) then
+            return true
+        end
+        if ch == 0x21 or ch == 0x23 or ch == 0x24 or ch == 0x25 or ch == 0x26
+            or ch == 0x27 or ch == 0x28 or ch == 0x29 or ch == 0x2D or ch == 0x40
+            or ch == 0x5E or ch == 0x5F or ch == 0x60 or ch == 0x7B or ch == 0x7D
+            or ch == 0x7E then
+            return true
+        end
+        return false
+    end
+
+    function hex_digit_upper(nibble: u8): u8
+        local n: u8 = nibble & 0x0F
+        if n < 10 then
+            return 0x30 + n
+        end
+        return 0x41 + (n - 10)
+    end
+
+    // Deterministic 16-bit hash for ~1..~4 overflow fallback (e.g. AB1234~1)
+    function hash_name_u16(name: *const u8, name_len: u64): u16
+        local h: u32 = 2166136261
+        local i: u64 = 0
+        while i < name_len do
+            h = h ^ (name[i] as u32)
+            h = h * 16777619
+            i = i + 1
+        end
+        return ((h ^ (h >> 16)) & 0xFFFF) as u16
+    end
+
+    // Generate a collision-free 8.3 short name (and return whether LFN entries are required).
+    // Uses ~1..~4 numeric tails, then falls back to 4-hex-digit hash + ~1..~9.
+    // Escapes leading 0xE5 -> 0x05 on disk.
+    function generate_short_name(
+        vol: *Fat32Volume,
+        dir_first_cluster: u32,
+        name: *const u8,
+        name_len: u64,
+        out_sfn: *u8
+    ): (i32, bool)
+        // Find last dot (if any, not at position 0)
+        local last_dot: u64 = name_len
+        local i: u64 = name_len
+        while i > 0 do
+            i = i - 1
+            if name[i] == 0x2E then
+                if i > 0 then
+                    last_dot = i
+                end
+                break
+            end
+        end
+
+        // Check if name fits cleanly as uppercase 8.3 with no loss
+        local clean_83: bool = true
+        local base_raw: [8]u8
+        local base_cnt: u64 = 0
+        local ext_raw: [3]u8
+        local ext_cnt: u64 = 0
+
+        local p: u64 = 0
+        while p < last_dot do
+            local ch: u8 = name[p]
+            if ch == 0x20 or ch == 0x2E then
+                clean_83 = false
+            else
+                local up: u8 = ascii_upper(ch)
+                if up ~= ch then
+                    clean_83 = false
+                end
+                if is_valid_83_char(up) then
+                    if base_cnt < 8 then
+                        base_raw[base_cnt] = up
+                        base_cnt = base_cnt + 1
+                    else
+                        clean_83 = false
+                    end
+                else
+                    clean_83 = false
+                    if base_cnt < 8 then
+                        base_raw[base_cnt] = 0x5F // '_'
+                        base_cnt = base_cnt + 1
+                    end
+                end
+            end
+            p = p + 1
+        end
+
+        if last_dot < name_len then
+            p = last_dot + 1
+            while p < name_len do
+                local ch: u8 = name[p]
+                if ch == 0x20 or ch == 0x2E then
+                    clean_83 = false
+                else
+                    local up: u8 = ascii_upper(ch)
+                    if up ~= ch then
+                        clean_83 = false
+                    end
+                    if is_valid_83_char(up) then
+                        if ext_cnt < 3 then
+                            ext_raw[ext_cnt] = up
+                            ext_cnt = ext_cnt + 1
+                        else
+                            clean_83 = false
+                        end
+                    else
+                        clean_83 = false
+                        if ext_cnt < 3 then
+                            ext_raw[ext_cnt] = 0x5F
+                            ext_cnt = ext_cnt + 1
+                        end
+                    end
+                end
+                p = p + 1
+            end
+        end
+
+        if base_cnt == 0 then
+            base_raw[0] = 0x5F
+            base_cnt = 1
+            clean_83 = false
+        end
+
+        // If clean 8.3 and no collision, use directly without LFN
+        if clean_83 then
+            local k: u64 = 0
+            while k < 11 do
+                out_sfn[k] = 0x20
+                k = k + 1
+            end
+            k = 0
+            while k < base_cnt do
+                out_sfn[k] = base_raw[k]
+                k = k + 1
+            end
+            k = 0
+            while k < ext_cnt do
+                out_sfn[k + 8] = ext_raw[k]
+                k = k + 1
+            end
+            if out_sfn[0] == 0xE5 then out_sfn[0] = 0x05 end
+            local est, exists = short_name_exists_in_dir(vol, dir_first_cluster, out_sfn)
+            if est ~= format.STATUS_OK then return est, false end
+            if not exists then
+                return format.STATUS_OK, false
+            end
+        end
+
+        // Try ~1 .. ~4 numeric tails
+        local n: u8 = 1
+        while n <= 4 do
+            local k: u64 = 0
+            while k < 11 do
+                out_sfn[k] = 0x20
+                k = k + 1
+            end
+            local prefix_len: u64 = base_cnt
+            if prefix_len > 6 then prefix_len = 6 end
+            k = 0
+            while k < prefix_len do
+                out_sfn[k] = base_raw[k]
+                k = k + 1
+            end
+            out_sfn[prefix_len] = 0x7E // '~'
+            out_sfn[prefix_len + 1] = 0x30 + n
+            k = 0
+            while k < ext_cnt do
+                out_sfn[k + 8] = ext_raw[k]
+                k = k + 1
+            end
+            if out_sfn[0] == 0xE5 then out_sfn[0] = 0x05 end
+
+            local est, exists = short_name_exists_in_dir(vol, dir_first_cluster, out_sfn)
+            if est ~= format.STATUS_OK then return est, true end
+            if not exists then
+                return format.STATUS_OK, true
+            end
+            n = n + 1
+        end
+
+        // Fallback: 2-char base prefix + 4-hex-digit hash + ~1..~9
+        local h: u16 = hash_name_u16(name, name_len)
+        local attempt: u32 = 0
+        while attempt < 64 do
+            local cur_h: u16 = (h + (attempt as u16)) as u16
+            local k: u64 = 0
+            while k < 11 do
+                out_sfn[k] = 0x20
+                k = k + 1
+            end
+            out_sfn[0] = base_raw[0]
+            if base_cnt >= 2 then
+                out_sfn[1] = base_raw[1]
+            else
+                out_sfn[1] = 0x5F
+            end
+            out_sfn[2] = hex_digit_upper(((cur_h >> 12) & 0x0F) as u8)
+            out_sfn[3] = hex_digit_upper(((cur_h >> 8) & 0x0F) as u8)
+            out_sfn[4] = hex_digit_upper(((cur_h >> 4) & 0x0F) as u8)
+            out_sfn[5] = hex_digit_upper((cur_h & 0x0F) as u8)
+            out_sfn[6] = 0x7E
+            out_sfn[7] = 0x31 + ((attempt % 9) as u8)
+            k = 0
+            while k < ext_cnt do
+                out_sfn[k + 8] = ext_raw[k]
+                k = k + 1
+            end
+            if out_sfn[0] == 0xE5 then out_sfn[0] = 0x05 end
+
+            local est, exists = short_name_exists_in_dir(vol, dir_first_cluster, out_sfn)
+            if est ~= format.STATUS_OK then return est, true end
+            if not exists then
+                return format.STATUS_OK, true
+            end
+            attempt = attempt + 1
+        end
+        return format.STATUS_EXISTS, true
+    end
+
+    // Find `slots_needed` contiguous free (0xE5 or 0x00) 32-byte slots in a directory,
+    // extending the directory cluster chain if needed (respecting MAX_DIR_BYTES).
+    // Returns (status, start_byte_offset).
+    function allocate_dir_slots(vol: *Fat32Volume, dir_first_cluster: u32, slots_needed: u32): (i32, u64)
+        local run_start: u64 = 0
+        local run_len: u32 = 0
+        local cur_clus: u32 = dir_first_cluster
+        local last_clus: u32 = dir_first_cluster
+        local byte_off: u64 = 0
+        local clus_steps: u32 = 0
+
+        while byte_off < MAX_DIR_BYTES do
+            local in_clus_off: u64 = byte_off % (vol.cluster_bytes as u64)
+            local sec_in_clus: u64 = in_clus_off / (vol.bytes_per_sector as u64)
+            local sec: u64 = cluster_first_sector(vol as *const Fat32Volume, cur_clus) + sec_in_clus
+            local rst: i32 = read_sector(vol, sec, &vol.sector_buf[0])
+            if rst ~= format.STATUS_OK then
+                return rst, 0
+            end
+
+            local in_sec_off: u64 = 0
+            while in_sec_off < (vol.bytes_per_sector as u64) and byte_off < MAX_DIR_BYTES do
+                local b0: u8 = vol.sector_buf[in_sec_off]
+                if b0 == 0x00 or b0 == 0xE5 then
+                    if run_len == 0 then
+                        run_start = byte_off
+                    end
+                    run_len = run_len + 1
+                    if run_len >= slots_needed then
+                        return format.STATUS_OK, run_start
+                    end
+                else
+                    run_len = 0
+                end
+                in_sec_off = in_sec_off + DIR_ENTRY_BYTES
+                byte_off = byte_off + DIR_ENTRY_BYTES
+            end
+
+            if (byte_off % (vol.cluster_bytes as u64)) == 0 then
+                last_clus = cur_clus
+                clus_steps = clus_steps + 1
+                if clus_steps >= vol.count_of_clusters then
+                    return format.STATUS_CORRUPT, 0
+                end
+                local nst, nxt = next_cluster(vol, cur_clus)
+                if nst ~= format.STATUS_OK then
+                    return nst, 0
+                end
+                if nxt == 0 then
+                    // Extend directory by allocating a new zeroed cluster (if within 2 MiB ceiling)
+                    if byte_off + (vol.cluster_bytes as u64) > MAX_DIR_BYTES then
+                        return format.STATUS_QUOTA, 0
+                    end
+                    local ast, new_c = allocate_cluster(vol)
+                    if ast ~= format.STATUS_OK then
+                        return ast, 0
+                    end
+                    local lst: i32 = write_fat_entry(vol, last_clus, new_c)
+                    if lst ~= format.STATUS_OK then
+                        return lst, 0
+                    end
+                    cur_clus = new_c
+                else
+                    cur_clus = nxt
+                end
+            end
+        end
+        return format.STATUS_QUOTA, 0
+    end
+
+    // Write LFN slots (if needed) + 8.3 directory entry into parent directory.
+    function write_directory_entry_with_lfn(
+        vol: *Fat32Volume,
+        dir_first_cluster: u32,
+        spec: *const DirWriteSpec,
+        out_scan: *DirScanEntry
+    ): i32
+        local ust, u16_len = encode_utf8_to_utf16(spec.name, spec.name_len, &vol.create_utf16[0], MAX_LFN_UTF16_UNITS)
+        if ust ~= format.STATUS_OK then
+            return ust
+        end
+
+        local sfn: [11]u8
+        local gst, needs_lfn = generate_short_name(vol, dir_first_cluster, spec.name, spec.name_len, &sfn[0])
+        if gst ~= format.STATUS_OK then
+            return gst
+        end
+
+        local lfn_slots: u32 = 0
+        if needs_lfn then
+            lfn_slots = (u16_len + 12) / 13
+            if lfn_slots > MAX_LFN_SLOTS then
+                return format.STATUS_OUT_OF_RANGE
+            end
+        end
+
+        local ast, slot_start = allocate_dir_slots(vol, dir_first_cluster, lfn_slots + 1)
+        if ast ~= format.STATUS_OK then
+            return ast
+        end
+
+        local chksum: u8 = sfn_checksum(&sfn[0])
+        local raw: [32]u8
+        local cur_off: u64 = slot_start
+
+        if lfn_slots > 0 then
+            local seq: u32 = lfn_slots
+            while seq >= 1 do
+                local ord: u8 = seq as u8
+                if seq == lfn_slots then
+                    ord = ord | 0x40
+                end
+                write_lfn_slot(&raw[0], ord, chksum, &vol.create_utf16[0], u16_len, (seq - 1) * 13)
+                local wst: i32 = write_dir_entry_at(vol, dir_first_cluster, cur_off, &raw[0])
+                if wst ~= format.STATUS_OK then
+                    return wst
+                end
+                cur_off = cur_off + DIR_ENTRY_BYTES
+                seq = seq - 1
+            end
+        end
+
+        // Write 8.3 entry
+        crypto.zero_bytes(&raw[0], DIR_ENTRY_BYTES)
+        crypto.copy_bytes(&raw[0], &sfn[0], 11)
+        raw[11] = spec.dos_attr
+        write_u16_le(&raw[0], 20, ((spec.first_cluster >> 16) & 0x0FFF) as u16)
+        write_u16_le(&raw[0], 26, (spec.first_cluster & 0xFFFF) as u16)
+        write_u32_le(&raw[0], 28, spec.size_bytes)
+        local w83_st: i32 = write_dir_entry_at(vol, dir_first_cluster, cur_off, &raw[0])
+        if w83_st ~= format.STATUS_OK then
+            return w83_st
+        end
+
+        crypto.zero_bytes(out_scan as *u8, sizeof(DirScanEntry) as u64)
+        out_scan.found = 1
+        out_scan.dir_entry_byte_offset = cur_off
+        out_scan.lfn_start_byte_offset = slot_start
+        out_scan.lfn_entry_count = lfn_slots
+        out_scan.first_cluster = spec.first_cluster
+        out_scan.size_bytes = spec.size_bytes
+        out_scan.dos_attr = spec.dos_attr
+        if (spec.dos_attr & ATTR_DIRECTORY) ~= 0 then
+            out_scan.kind = protocol.OBJECT_KIND_DIRECTORY
+        else
+            out_scan.kind = protocol.OBJECT_KIND_FILE
+        end
+        crypto.copy_bytes(&out_scan.short_name[0], &sfn[0], 11)
+        return format.STATUS_OK
+    end
+
+    export function fat32_create_object(
+        vol: *Fat32Volume,
+        parent_id: u64,
+        kind: u16,
+        name: *const u8,
+        name_len: u64,
+        out_object_id: *u64
+    ): i32
+        if vol.mounted == 0 then return format.STATUS_INVALID end
+        if vol.read_only ~= 0 then return format.STATUS_ACCESS_DENIED end
+        if kind ~= protocol.OBJECT_KIND_FILE and kind ~= protocol.OBJECT_KIND_DIRECTORY then
+            return format.STATUS_INVALID
+        end
+
+        local parent: *Fat32Object = find_object_by_id(vol, parent_id)
+        if (parent as u64) == 0 then return format.STATUS_NOT_FOUND end
+        if parent.kind ~= protocol.OBJECT_KIND_DIRECTORY then return format.STATUS_INVALID end
+
+        local v_st: i32 = validate_fat32_create_name(vol as *const Fat32Volume, name, name_len)
+        if v_st ~= format.STATUS_OK then
+            return v_st
+        end
+
+        // Check for duplicate (case-insensitive)
+        local existing: DirScanEntry
+        local lk_st: i32 = lookup_dir_entry(vol, parent.first_cluster, name, name_len, &existing)
+        if lk_st == format.STATUS_OK then
+            return format.STATUS_EXISTS
+        elseif lk_st ~= format.STATUS_NOT_FOUND then
+            return lk_st
+        end
+
+        local first_c: u32 = 0
+        local attr: u8 = ATTR_ARCHIVE
+        if kind == protocol.OBJECT_KIND_DIRECTORY then
+            attr = ATTR_DIRECTORY
+            local ast, new_c = allocate_cluster(vol)
+            if ast ~= format.STATUS_OK then
+                return ast
+            end
+            first_c = new_c
+
+            // Write "." and ".." entries in new directory cluster
+            local dot: [32]u8
+            crypto.zero_bytes(&dot[0], DIR_ENTRY_BYTES)
+            local k: u64 = 0
+            while k < 11 do
+                dot[k] = 0x20
+                k = k + 1
+            end
+            dot[0] = 0x2E
+            dot[11] = ATTR_DIRECTORY
+            write_u16_le(&dot[0], 20, ((first_c >> 16) & 0x0FFF) as u16)
+            write_u16_le(&dot[0], 26, (first_c & 0xFFFF) as u16)
+            local st_dot: i32 = write_dir_entry_at(vol, first_c, 0, &dot[0])
+            if st_dot ~= format.STATUS_OK then
+                free_cluster_chain(vol, first_c)
+                return st_dot
+            end
+
+            local dotdot: [32]u8
+            crypto.zero_bytes(&dotdot[0], DIR_ENTRY_BYTES)
+            k = 0
+            while k < 11 do
+                dotdot[k] = 0x20
+                k = k + 1
+            end
+            dotdot[0] = 0x2E
+            dotdot[1] = 0x2E
+            dotdot[11] = ATTR_DIRECTORY
+            local parent_clus_ref: u32 = parent.first_cluster
+            if parent.object_id == ROOT_OBJECT_ID then
+                parent_clus_ref = 0
+            end
+            write_u16_le(&dotdot[0], 20, ((parent_clus_ref >> 16) & 0x0FFF) as u16)
+            write_u16_le(&dotdot[0], 26, (parent_clus_ref & 0xFFFF) as u16)
+            local st_dd: i32 = write_dir_entry_at(vol, first_c, DIR_ENTRY_BYTES, &dotdot[0])
+            if st_dd ~= format.STATUS_OK then
+                free_cluster_chain(vol, first_c)
+                return st_dd
+            end
+        end
+
+        local created: DirScanEntry
+        local wspec: DirWriteSpec
+        crypto.zero_bytes(&wspec as *u8, sizeof(DirWriteSpec) as u64)
+        wspec.name = name
+        wspec.name_len = name_len
+        wspec.first_cluster = first_c
+        wspec.size_bytes = 0
+        wspec.dos_attr = attr
+        local wr_st: i32 = write_directory_entry_with_lfn(vol, parent.first_cluster, &wspec, &created)
+        if wr_st ~= format.STATUS_OK then
+            if first_c ~= 0 then
+                free_cluster_chain(vol, first_c)
+            end
+            return wr_st
+        end
+
+        local ist, obj = intern_object(vol, parent_id, &created)
+        if ist ~= format.STATUS_OK then
+            return ist
+        end
+        out_object_id[0] = obj.object_id
+        return format.STATUS_OK
+    end
+
+    // Ensure a file has at least `needed_clusters` clusters allocated.
+    function ensure_file_clusters(vol: *Fat32Volume, obj: *Fat32Object, needed_clusters: u32): i32
+        if needed_clusters == 0 then
+            return format.STATUS_OK
+        end
+
+        local have: u32 = 0
+        local last_clus: u32 = 0
+        if obj.first_cluster ~= 0 then
+            local cur: u32 = obj.first_cluster
+            have = 1
+            last_clus = cur
+            while have < needed_clusters do
+                if have > vol.count_of_clusters then
+                    return format.STATUS_CORRUPT
+                end
+                local nst, nxt = next_cluster(vol, cur)
+                if nst ~= format.STATUS_OK then
+                    return nst
+                end
+                if nxt == 0 then
+                    break
+                end
+                cur = nxt
+                last_clus = cur
+                have = have + 1
+            end
+        end
+
+        while have < needed_clusters do
+            local ast, new_c = allocate_cluster(vol)
+            if ast ~= format.STATUS_OK then
+                return ast
+            end
+            if obj.first_cluster == 0 then
+                obj.first_cluster = new_c
+            else
+                local lst: i32 = write_fat_entry(vol, last_clus, new_c)
+                if lst ~= format.STATUS_OK then
+                    return lst
+                end
+            end
+            last_clus = new_c
+            have = have + 1
+        end
+        return format.STATUS_OK
+    end
+
+    export function fat32_write_bytes(
+        vol: *Fat32Volume,
+        object_id: u64,
+        file_offset: u64,
+        src: *const u8,
+        byte_count: u64,
+        out_bytes_written: *u64
+    ): i32
+        out_bytes_written[0] = 0
+        if vol.mounted == 0 then return format.STATUS_INVALID end
+        if vol.read_only ~= 0 then return format.STATUS_ACCESS_DENIED end
+
+        local obj: *Fat32Object = find_object_by_id(vol, object_id)
+        if (obj as u64) == 0 then return format.STATUS_NOT_FOUND end
+        if obj.kind ~= protocol.OBJECT_KIND_FILE then return format.STATUS_INVALID end
+        if (obj.dos_attr & ATTR_READ_ONLY) ~= 0 then return format.STATUS_ACCESS_DENIED end
+
+        local add_ok, end_off = checked_add_u64(file_offset, byte_count)
+        if not add_ok or end_off > MAX_FILE_BYTES then
+            return format.STATUS_OUT_OF_RANGE
+        end
+        if byte_count == 0 then
+            return format.STATUS_OK
+        end
+
+        local needed_clusters: u32 = ((end_off + (vol.cluster_bytes as u64) - 1) / (vol.cluster_bytes as u64)) as u32
+        local est: i32 = ensure_file_clusters(vol, obj, needed_clusters)
+        if est ~= format.STATUS_OK then
+            return est
+        end
+
+        local start_clus_idx: u32 = (file_offset / (vol.cluster_bytes as u64)) as u32
+        local wst, cur_clus = walk_cluster_chain(vol, obj.first_cluster, start_clus_idx)
+        if wst ~= format.STATUS_OK then
+            return format.STATUS_CORRUPT
+        end
+
+        local cur_off: u64 = file_offset
+        local written: u64 = 0
+        while written < byte_count do
+            local in_clus_off: u64 = cur_off % (vol.cluster_bytes as u64)
+            local sec_in_clus: u64 = in_clus_off / (vol.bytes_per_sector as u64)
+            local in_sec_off: u64 = in_clus_off % (vol.bytes_per_sector as u64)
+            local sec: u64 = cluster_first_sector(vol as *const Fat32Volume, cur_clus) + sec_in_clus
+
+            local avail: u64 = (vol.bytes_per_sector as u64) - in_sec_off
+            local rem: u64 = byte_count - written
+            local chunk: u64 = avail
+            if rem < chunk then
+                chunk = rem
+            end
+
+            // Read-modify-write if partial sector
+            if in_sec_off ~= 0 or chunk < (vol.bytes_per_sector as u64) then
+                local rst: i32 = read_sector(vol, sec, &vol.sector_buf[0])
+                if rst ~= format.STATUS_OK then
+                    return rst
+                end
+            end
+
+            local dst_ptr: *u8 = ((&vol.sector_buf[0] as usize) + (in_sec_off as usize)) as *u8
+            local src_ptr: *const u8 = ((src as usize) + (written as usize)) as *const u8
+            crypto.copy_bytes(dst_ptr, src_ptr, chunk)
+
+            local wr_st: i32 = write_sector(vol, sec, &vol.sector_buf[0])
+            if wr_st ~= format.STATUS_OK then
+                return wr_st
+            end
+
+            written = written + chunk
+            cur_off = cur_off + chunk
+
+            if written < byte_count and (cur_off % (vol.cluster_bytes as u64)) == 0 then
+                local nst, nxt = next_cluster(vol, cur_clus)
+                if nst ~= format.STATUS_OK or nxt == 0 then
+                    return format.STATUS_CORRUPT
+                end
+                cur_clus = nxt
+            end
+        end
+
+        if end_off > (obj.size_bytes as u64) then
+            obj.size_bytes = end_off as u32
+        end
+        obj.content_version = obj.content_version + 1
+        local sync_st: i32 = sync_object_dir_entry(vol, obj as *const Fat32Object)
+        if sync_st ~= format.STATUS_OK then
+            return sync_st
+        end
+
+        out_bytes_written[0] = written
+        return format.STATUS_OK
+    end
+
+    export function fat32_set_file_size(
+        vol: *Fat32Volume,
+        object_id: u64,
+        new_size: u64
+    ): i32
+        if vol.mounted == 0 then return format.STATUS_INVALID end
+        if vol.read_only ~= 0 then return format.STATUS_ACCESS_DENIED end
+        if new_size > MAX_FILE_BYTES then
+            return format.STATUS_OUT_OF_RANGE
+        end
+
+        local obj: *Fat32Object = find_object_by_id(vol, object_id)
+        if (obj as u64) == 0 then return format.STATUS_NOT_FOUND end
+        if obj.kind ~= protocol.OBJECT_KIND_FILE then return format.STATUS_INVALID end
+        if (obj.dos_attr & ATTR_READ_ONLY) ~= 0 then return format.STATUS_ACCESS_DENIED end
+
+        local old_size: u64 = obj.size_bytes as u64
+        if new_size == old_size then
+            return format.STATUS_OK
+        end
+
+        if new_size == 0 then
+            if obj.first_cluster ~= 0 then
+                local fst: i32 = free_cluster_chain(vol, obj.first_cluster)
+                if fst ~= format.STATUS_OK then
+                    return fst
+                end
+                obj.first_cluster = 0
+            end
+        elseif new_size > old_size then
+            local needed_clusters: u32 = ((new_size + (vol.cluster_bytes as u64) - 1) / (vol.cluster_bytes as u64)) as u32
+            local est: i32 = ensure_file_clusters(vol, obj, needed_clusters)
+            if est ~= format.STATUS_OK then
+                return est
+            end
+            // Zero any unused tail bytes inside the old last cluster
+            local old_rem: u64 = old_size % (vol.cluster_bytes as u64)
+            if old_size > 0 and old_rem ~= 0 then
+                local z_end: u64 = old_size + ((vol.cluster_bytes as u64) - old_rem)
+                if new_size < z_end then
+                    z_end = new_size
+                end
+                local zero_pos: u64 = old_size
+                local clus_idx: u32 = (old_size / (vol.cluster_bytes as u64)) as u32
+                local wst, clus = walk_cluster_chain(vol, obj.first_cluster, clus_idx)
+                if wst ~= format.STATUS_OK then return format.STATUS_CORRUPT end
+                while zero_pos < z_end do
+                    local in_clus: u64 = zero_pos % (vol.cluster_bytes as u64)
+                    local sec_in_c: u64 = in_clus / (vol.bytes_per_sector as u64)
+                    local in_sec: u64 = in_clus % (vol.bytes_per_sector as u64)
+                    local sec: u64 = cluster_first_sector(vol as *const Fat32Volume, clus) + sec_in_c
+                    local rst: i32 = read_sector(vol, sec, &vol.sector_buf[0])
+                    if rst ~= format.STATUS_OK then return rst end
+                    local avail: u64 = (vol.bytes_per_sector as u64) - in_sec
+                    local rem: u64 = z_end - zero_pos
+                    local chunk: u64 = avail
+                    if rem < chunk then chunk = rem end
+                    local z_ptr: *u8 = ((&vol.sector_buf[0] as usize) + (in_sec as usize)) as *u8
+                    crypto.zero_bytes(z_ptr, chunk)
+                    local wr_st: i32 = write_sector(vol, sec, &vol.sector_buf[0])
+                    if wr_st ~= format.STATUS_OK then return wr_st end
+                    zero_pos = zero_pos + chunk
+                end
+            end
+        else
+            // Shrink: keep needed_clusters, mark last as EOC, free tail
+            local needed_clusters: u32 = ((new_size + (vol.cluster_bytes as u64) - 1) / (vol.cluster_bytes as u64)) as u32
+            local wst, last_keep = walk_cluster_chain(vol, obj.first_cluster, needed_clusters - 1)
+            if wst ~= format.STATUS_OK then
+                return format.STATUS_CORRUPT
+            end
+            local nst, tail_start = next_cluster(vol, last_keep)
+            if nst ~= format.STATUS_OK then
+                return nst
+            end
+            local eoc_st: i32 = write_fat_entry(vol, last_keep, FAT32_EOC_MARK)
+            if eoc_st ~= format.STATUS_OK then
+                return eoc_st
+            end
+            if tail_start ~= 0 then
+                local fst: i32 = free_cluster_chain(vol, tail_start)
+                if fst ~= format.STATUS_OK then
+                    return fst
+                end
+            end
+        end
+
+        obj.size_bytes = new_size as u32
+        obj.content_version = obj.content_version + 1
+        return sync_object_dir_entry(vol, obj as *const Fat32Object)
+    end
+
+    // Mark all LFN slots + 8.3 entry as deleted (0xE5).
+    function unlink_dir_slots(
+        vol: *Fat32Volume,
+        dir_first_cluster: u32,
+        lfn_start_off: u64,
+        lfn_count: u32,
+        dir_entry_off: u64
+    ): i32
+        local raw: [32]u8
+        local off: u64 = lfn_start_off
+        local total_slots: u32 = lfn_count + 1
+        local s: u32 = 0
+        while s < total_slots do
+            local rst: i32 = read_dir_entry_at(vol, dir_first_cluster, off, &raw[0])
+            if rst ~= format.STATUS_OK then
+                return rst
+            end
+            raw[0] = 0xE5
+            local wst: i32 = write_dir_entry_at(vol, dir_first_cluster, off, &raw[0])
+            if wst ~= format.STATUS_OK then
+                return wst
+            end
+            off = off + DIR_ENTRY_BYTES
+            s = s + 1
+        end
+        // Also ensure dir_entry_off itself is marked 0xE5 if non-contiguous
+        if off ~= dir_entry_off + DIR_ENTRY_BYTES then
+            local rst2: i32 = read_dir_entry_at(vol, dir_first_cluster, dir_entry_off, &raw[0])
+            if rst2 ~= format.STATUS_OK then return rst2 end
+            raw[0] = 0xE5
+            local wst2: i32 = write_dir_entry_at(vol, dir_first_cluster, dir_entry_off, &raw[0])
+            if wst2 ~= format.STATUS_OK then return wst2 end
+        end
+        return format.STATUS_OK
+    end
+
+    function is_directory_empty(vol: *Fat32Volume, dir_first_cluster: u32): (i32, bool)
+        local scan: DirScanEntry
+        local next_off: u64 = 0
+        local st: i32 = scan_directory_next(vol, dir_first_cluster, 0, &scan, &next_off)
+        if st ~= format.STATUS_OK then
+            return st, false
+        end
+        return format.STATUS_OK, scan.found == 0
+    end
+
+    export function fat32_delete_child(
+        vol: *Fat32Volume,
+        parent_id: u64,
+        name: *const u8,
+        name_len: u64
+    ): i32
+        if vol.mounted == 0 then return format.STATUS_INVALID end
+        if vol.read_only ~= 0 then return format.STATUS_ACCESS_DENIED end
+
+        local parent: *Fat32Object = find_object_by_id(vol, parent_id)
+        if (parent as u64) == 0 then return format.STATUS_NOT_FOUND end
+        if parent.kind ~= protocol.OBJECT_KIND_DIRECTORY then return format.STATUS_INVALID end
+
+        local scan: DirScanEntry
+        local lk_st: i32 = lookup_dir_entry(vol, parent.first_cluster, name, name_len, &scan)
+        if lk_st ~= format.STATUS_OK then
+            return lk_st
+        end
+
+        if scan.kind == protocol.OBJECT_KIND_DIRECTORY then
+            local est, empty = is_directory_empty(vol, scan.first_cluster)
+            if est ~= format.STATUS_OK then
+                return est
+            end
+            if not empty then
+                return format.STATUS_BUSY
+            end
+        end
+
+        // Unlink directory entries first, then reclaim clusters
+        local ust: i32 = unlink_dir_slots(
+            vol,
+            parent.first_cluster,
+            scan.lfn_start_byte_offset,
+            scan.lfn_entry_count,
+            scan.dir_entry_byte_offset
+        )
+        if ust ~= format.STATUS_OK then
+            return ust
+        end
+
+        if scan.first_cluster ~= 0 then
+            local fst: i32 = free_cluster_chain(vol, scan.first_cluster)
+            if fst ~= format.STATUS_OK then
+                return fst
+            end
+        end
+
+        // Evict from object table if interned
+        local existing: *Fat32Object = find_object_by_location(vol, parent_id, scan.dir_entry_byte_offset)
+        if (existing as u64) ~= 0 then
+            existing.in_use = 0
+        end
+        return format.STATUS_OK
+    end
+
+    export function fat32_rename_child(
+        vol: *Fat32Volume,
+        spec: *const RenameSpec
+    ): i32
+        if vol.mounted == 0 or (spec as u64) == 0 then return format.STATUS_INVALID end
+        if vol.read_only ~= 0 then return format.STATUS_ACCESS_DENIED end
+
+        local src_parent: *Fat32Object = find_object_by_id(vol, spec.src_parent_id)
+        local dst_parent: *Fat32Object = find_object_by_id(vol, spec.dst_parent_id)
+        if (src_parent as u64) == 0 or (dst_parent as u64) == 0 then
+            return format.STATUS_NOT_FOUND
+        end
+        if src_parent.kind ~= protocol.OBJECT_KIND_DIRECTORY or dst_parent.kind ~= protocol.OBJECT_KIND_DIRECTORY then
+            return format.STATUS_INVALID
+        end
+
+        local v_st: i32 = validate_fat32_create_name(vol as *const Fat32Volume, spec.dst_name, spec.dst_name_len)
+        if v_st ~= format.STATUS_OK then
+            return v_st
+        end
+
+        local src_scan: DirScanEntry
+        local lk_st: i32 = lookup_dir_entry(vol, src_parent.first_cluster, spec.src_name, spec.src_name_len, &src_scan)
+        if lk_st ~= format.STATUS_OK then
+            return lk_st
+        end
+
+        // If same directory and case-insensitive identical name, handle case-only rename cleanly
+        local same_dir: bool = spec.src_parent_id == spec.dst_parent_id
+        local same_ci_name: bool = same_dir and names_equal_ci(spec.src_name, spec.src_name_len, spec.dst_name, spec.dst_name_len)
+
+        // Check destination existence
+        if not same_ci_name then
+            local dst_scan: DirScanEntry
+            local dlk_st: i32 = lookup_dir_entry(vol, dst_parent.first_cluster, spec.dst_name, spec.dst_name_len, &dst_scan)
+            if dlk_st == format.STATUS_OK then
+                if (spec.rename_flags & protocol.RENAME_FLAG_REPLACE) == 0 then
+                    return format.STATUS_EXISTS
+                end
+                if dst_scan.kind ~= src_scan.kind then
+                    return format.STATUS_CONFLICT
+                end
+                local del_st: i32 = fat32_delete_child(vol, spec.dst_parent_id, spec.dst_name, spec.dst_name_len)
+                if del_st ~= format.STATUS_OK then
+                    return del_st
+                end
+            elseif dlk_st ~= format.STATUS_NOT_FOUND then
+                return dlk_st
+            end
+        end
+
+        // Locate existing interned object (if any) before moving
+        local moved_obj: *Fat32Object = find_object_by_location(vol, spec.src_parent_id, src_scan.dir_entry_byte_offset)
+
+        // Prevent moving a directory into itself or any of its descendants
+        if src_scan.kind == protocol.OBJECT_KIND_DIRECTORY and (moved_obj as u64) ~= 0 then
+            local check_id: u64 = spec.dst_parent_id
+            local depth: u64 = 0
+            while depth < MAX_OBJECTS do
+                if check_id == moved_obj.object_id then
+                    return format.STATUS_INVALID
+                end
+                if check_id == ROOT_OBJECT_ID then
+                    break
+                end
+                local p_obj: *Fat32Object = find_object_by_id(vol, check_id)
+                if (p_obj as u64) == 0 then
+                    break
+                end
+                check_id = p_obj.parent_id
+                depth = depth + 1
+            end
+        end
+
+        // Unlink old directory slots first (required for case-only rename & avoids SFN collision with self)
+        local ust: i32 = unlink_dir_slots(
+            vol,
+            src_parent.first_cluster,
+            src_scan.lfn_start_byte_offset,
+            src_scan.lfn_entry_count,
+            src_scan.dir_entry_byte_offset
+        )
+        if ust ~= format.STATUS_OK then
+            return ust
+        end
+
+        // Create new directory entry in destination directory pointing to the same cluster chain & size
+        local new_scan: DirScanEntry
+        local wspec: DirWriteSpec
+        crypto.zero_bytes(&wspec as *u8, sizeof(DirWriteSpec) as u64)
+        wspec.name = spec.dst_name
+        wspec.name_len = spec.dst_name_len
+        wspec.first_cluster = src_scan.first_cluster
+        wspec.size_bytes = src_scan.size_bytes
+        wspec.dos_attr = src_scan.dos_attr
+        local wr_st: i32 = write_directory_entry_with_lfn(vol, dst_parent.first_cluster, &wspec, &new_scan)
+        if wr_st ~= format.STATUS_OK then
+            return wr_st
+        end
+
+        // If moving a directory across parents, update its ".." entry
+        if not same_dir and src_scan.kind == protocol.OBJECT_KIND_DIRECTORY and src_scan.first_cluster ~= 0 then
+            local dd_raw: [32]u8
+            if read_dir_entry_at(vol, src_scan.first_cluster, DIR_ENTRY_BYTES, &dd_raw[0]) == format.STATUS_OK then
+                local new_parent_clus: u32 = dst_parent.first_cluster
+                if dst_parent.object_id == ROOT_OBJECT_ID then
+                    new_parent_clus = 0
+                end
+                write_u16_le(&dd_raw[0], 20, ((new_parent_clus >> 16) & 0x0FFF) as u16)
+                write_u16_le(&dd_raw[0], 26, (new_parent_clus & 0xFFFF) as u16)
+                write_dir_entry_at(vol, src_scan.first_cluster, DIR_ENTRY_BYTES, &dd_raw[0])
+            end
+        end
+
+        // Update interned object's location in place so object_id stays stable!
+        if (moved_obj as u64) ~= 0 then
+            moved_obj.parent_id = spec.dst_parent_id
+            moved_obj.dir_entry_byte_offset = new_scan.dir_entry_byte_offset
+            moved_obj.lfn_start_byte_offset = new_scan.lfn_start_byte_offset
+            moved_obj.lfn_entry_count = new_scan.lfn_entry_count
+            crypto.copy_bytes(&moved_obj.short_name[0], &new_scan.short_name[0], 11)
+        end
+        return format.STATUS_OK
+    end
+
+    export function fat32_flush(vol: *Fat32Volume): i32
+        if vol.mounted == 0 then return format.STATUS_INVALID end
+        return storage_io.flush_media(vol.backend)
+    end
+
+    // ========================================================================
+    // Part 4: OSP v1 ("GSTOR001") Wire Request Dispatcher
+    // ========================================================================
+
+    function write_reply(
+        ctx: *DispatchContext,
+        req_hdr: *const protocol.MessageHeader,
+        status: i32,
+        payload_bytes: u32,
+        auxiliary: u32,
+        extra_flags: u16
+    )
+        local hdr_sz: u32 = sizeof(protocol.MessageHeader) as u32
+        local rep_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+        shim_sdk.write_reply_header(rep_hdr, req_hdr, status, payload_bytes, auxiliary)
+        rep_hdr.flags = rep_hdr.flags | extra_flags
+        ctx.out_reply_bytes = hdr_sz + payload_bytes
+    end
+
+    function resolve_inline_span(
+        span: *const protocol.NameSpan,
+        inline_base: *const u8,
+        inline_len: u64,
+        out_len: *u64
+    ): (i32, *const u8)
+        out_len[0] = 0
+        if span.slab_id ~= 0 then
+            return format.STATUS_UNSUPPORTED, 0 as *const u8
+        end
+        local ok, end_off = checked_add_u64(span.slab_offset, span.byte_count)
+        if not ok or end_off > inline_len then
+            return format.STATUS_INVALID, 0 as *const u8
+        end
+        local ptr: *const u8 = ((inline_base as usize) + (span.slab_offset as usize)) as *const u8
+        out_len[0] = span.byte_count
+        return format.STATUS_OK, ptr
+    end
+
+    function resolve_target_id(raw_id: u64): u64
+        if raw_id == 0 then
+            return ROOT_OBJECT_ID
+        end
+        return raw_id
+    end
+
+    // Dispatch a single framed OSP v1 ("GSTOR001") request against a mounted Fat32Volume.
+    // Enforces noexec (strips RIGHT_EXEC; rejects explicit RIGHT_EXEC requests with STATUS_ACCESS_DENIED!).
+    export function fat32_handle_request(
+        vol: *Fat32Volume,
+        ctx: *DispatchContext
+    ): i32
+        if (vol as u64) == 0 or (ctx as u64) == 0 then
+            return format.STATUS_INVALID
+        end
+        local hdr_sz: u64 = sizeof(protocol.MessageHeader) as u64
+        if (ctx.reply_capacity as u64) < hdr_sz then
+            return format.STATUS_OUT_OF_RANGE
+        end
+
+        local req_hdr: *const protocol.MessageHeader = ctx.request_buffer as *const protocol.MessageHeader
+        local val_st: i32 = shim_sdk.validate_request_header(req_hdr, ctx.request_bytes)
+        if val_st ~= format.STATUS_OK then
+            write_reply(ctx, 0 as *const protocol.MessageHeader, val_st, 0, 0, 0)
+            return format.STATUS_OK
+        end
+
+        // Strip RIGHT_EXEC unconditionally (noexec = true)
+        local eff_rights: u32 = ctx.session_rights & RIGHTS_NOEXEC_MASK
+
+        local vol_info: protocol.VolumeInfo
+        fat32_build_volume_info(vol as *const Fat32Volume, eff_rights, &vol_info)
+
+        local op: u16 = req_hdr.operation
+        local acc_st: i32 = shim_sdk.check_operation_access(op, eff_rights, vol_info.capabilities)
+        if acc_st ~= format.STATUS_OK then
+            write_reply(ctx, req_hdr, acc_st, 0, 0, 0)
+            return format.STATUS_OK
+        end
+
+        local pay_ptr: *const u8 = ((ctx.request_buffer as usize) + (hdr_sz as usize)) as *const u8
+        local pay_len: u64 = req_hdr.payload_bytes as u64
+        local rep_pay_ptr: *u8 = ((ctx.reply_buffer as usize) + (hdr_sz as usize)) as *u8
+        local rep_pay_cap: u32 = ctx.reply_capacity - (hdr_sz as u32)
+
+        if op == protocol.OPERATION_GET_VOLUME_INFO then
+            local fmt_name: [5]u8
+            fmt_name[0] = 0x66 // 'f'
+            fmt_name[1] = 0x61 // 'a'
+            fmt_name[2] = 0x74 // 't'
+            fmt_name[3] = 0x33 // '3'
+            fmt_name[4] = 0x32 // '2'
+            local enc: i32 = shim_sdk.encode_volume_info_reply(&vol_info, &fmt_name[0], 5, rep_pay_ptr, rep_pay_cap)
+            if enc < 0 then
+                write_reply(ctx, req_hdr, enc, 0, 0, 0)
+            else
+                write_reply(ctx, req_hdr, format.STATUS_OK, enc as u32, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+            end
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_CLOSE_OBJECT then
+            write_reply(ctx, req_hdr, format.STATUS_OK, 0, 0, 0)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_GET_OBJECT_INFO then
+            local info_sz: u32 = sizeof(protocol.ObjectInfo) as u32
+            if rep_pay_cap < info_sz then
+                write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local target_id: u64 = resolve_target_id(req_hdr.object_id)
+            local st: i32 = fat32_get_object_info(vol, target_id, eff_rights, rep_pay_ptr as *protocol.ObjectInfo)
+            if st ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, st, 0, 0, 0)
+            else
+                write_reply(ctx, req_hdr, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+                local rep_h: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+                rep_h.object_id = target_id
+            end
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_OPEN_CHILD then
+            local fixed_sz: u64 = sizeof(protocol.OpenChildRequest) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local req: protocol.OpenChildRequest
+            crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+            // Enforce noexec: explicit RIGHT_EXEC request is always denied!
+            if (req.requested_rights & shim_sdk.RIGHT_EXEC) ~= 0 then
+                write_reply(ctx, req_hdr, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local inline_base: *const u8 = ((pay_ptr as usize) + (fixed_sz as usize)) as *const u8
+            local name_len: u64 = 0
+            local sp_st, name_ptr = resolve_inline_span(&req.name, inline_base, pay_len - fixed_sz, &name_len)
+            if sp_st ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, sp_st, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local parent_id: u64 = resolve_target_id(req_hdr.object_id)
+            local child_id: u64 = 0
+            local ost: i32 = fat32_open_child(vol, parent_id, name_ptr, name_len, &child_id)
+            if ost ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, ost, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local info_sz: u32 = sizeof(protocol.ObjectInfo) as u32
+            if rep_pay_cap < info_sz then
+                write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local child_rights: u32 = eff_rights
+            if req.requested_rights ~= 0 then
+                child_rights = shim_sdk.attenuate_rights(eff_rights, req.requested_rights)
+            end
+            local gst: i32 = fat32_get_object_info(vol, child_id, child_rights, rep_pay_ptr as *protocol.ObjectInfo)
+            if gst ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, gst, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            write_reply(ctx, req_hdr, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+            local rep_h: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+            rep_h.object_id = child_id
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_LIST_DIRECTORY then
+            local fixed_sz: u64 = sizeof(protocol.ListDirectoryRequest) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local req: protocol.ListDirectoryRequest
+            crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+            if req.output_slab.slab_id ~= 0 then
+                write_reply(ctx, req_hdr, format.STATUS_UNSUPPORTED, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local dir_id: u64 = resolve_target_id(req_hdr.object_id)
+            local dir_obj: *Fat32Object = find_object_by_id(vol, dir_id)
+            if (dir_obj as u64) == 0 then
+                write_reply(ctx, req_hdr, format.STATUS_NOT_FOUND, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            if dir_obj.kind ~= protocol.OBJECT_KIND_DIRECTORY then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+
+            local cur_sz: u32 = sizeof(protocol.DirectoryCursor) as u32
+            if rep_pay_cap < cur_sz then
+                write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local entries_buf: *u8 = ((rep_pay_ptr as usize) + (cur_sz as usize)) as *u8
+            local entries_cap: u32 = rep_pay_cap - cur_sz
+            if entries_cap > shim_sdk.INLINE_PAYLOAD_LIMIT - cur_sz then
+                entries_cap = shim_sdk.INLINE_PAYLOAD_LIMIT - cur_sz
+            end
+
+            local byte_cursor: u64 = req.cursor.primary
+            local write_off: u32 = 0
+            local entry_count: u32 = 0
+            local exhausted: bool = false
+
+            while true do
+                local scan: DirScanEntry
+                local next_off: u64 = 0
+                local sst: i32 = scan_directory_next(vol, dir_obj.first_cluster, byte_cursor, &scan, &next_off)
+                if sst ~= format.STATUS_OK then
+                    write_reply(ctx, req_hdr, sst, 0, 0, 0)
+                    return format.STATUS_OK
+                end
+                if scan.found == 0 then
+                    exhausted = true
+                    break
+                end
+
+                local ist, child_obj = intern_object(vol, dir_id, &scan)
+                if ist ~= format.STATUS_OK then
+                    write_reply(ctx, req_hdr, ist, 0, 0, 0)
+                    return format.STATUS_OK
+                end
+
+                local spec: shim_sdk.DirectoryEntrySpec
+                spec.object_id = child_obj.object_id
+                spec.entry_cookie = scan.dir_entry_byte_offset
+                spec.name = &vol.name_scratch[0]
+                spec.name_bytes = scan.name_len as u64
+                spec.kind = scan.kind
+                spec.flags = 0
+                spec.reserved = 0
+
+                local pst: i32 = shim_sdk.pack_directory_entry(entries_buf, entries_cap, &write_off, &spec)
+                if pst == format.STATUS_OUT_OF_RANGE then
+                    if entry_count == 0 then
+                        write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                        return format.STATUS_OK
+                    end
+                    break
+                elseif pst ~= format.STATUS_OK then
+                    write_reply(ctx, req_hdr, pst, 0, 0, 0)
+                    return format.STATUS_OK
+                end
+
+                entry_count = entry_count + 1
+                byte_cursor = next_off
+            end
+
+            local out_cur: protocol.DirectoryCursor
+            if exhausted then
+                out_cur.primary = 0
+                out_cur.secondary = 0
+            else
+                out_cur.primary = byte_cursor
+                out_cur.secondary = 1
+            end
+            crypto.copy_bytes(rep_pay_ptr, &out_cur as *const u8, cur_sz as u64)
+            write_reply(ctx, req_hdr, format.STATUS_OK, cur_sz + write_off, entry_count, protocol.MESSAGE_FLAG_INLINE_DATA)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_READ_DIRECTORY_ENTRY_NAME then
+            local fixed_sz: u64 = sizeof(ReadDirectoryEntryNameRequest) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local req: ReadDirectoryEntryNameRequest
+            crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+            if req.output_slab.slab_id ~= 0 then
+                write_reply(ctx, req_hdr, format.STATUS_UNSUPPORTED, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local dir_id: u64 = resolve_target_id(req_hdr.object_id)
+            local dir_obj: *Fat32Object = find_object_by_id(vol, dir_id)
+            if (dir_obj as u64) == 0 then
+                write_reply(ctx, req_hdr, format.STATUS_NOT_FOUND, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            // Scan directory to match entry_cookie == dir_entry_byte_offset
+            local cursor: u64 = 0
+            local found: bool = false
+            local scan: DirScanEntry
+            while cursor < MAX_DIR_BYTES do
+                local next_off: u64 = 0
+                local sst: i32 = scan_directory_next(vol, dir_obj.first_cluster, cursor, &scan, &next_off)
+                if sst ~= format.STATUS_OK then
+                    write_reply(ctx, req_hdr, sst, 0, 0, 0)
+                    return format.STATUS_OK
+                end
+                if scan.found == 0 then
+                    break
+                end
+                if scan.dir_entry_byte_offset == req.entry_cookie then
+                    found = true
+                    break
+                end
+                cursor = next_off
+            end
+            if not found then
+                write_reply(ctx, req_hdr, format.STATUS_NOT_FOUND, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local slice_len: u64 = 0
+            if req.byte_offset < (scan.name_len as u64) then
+                slice_len = (scan.name_len as u64) - req.byte_offset
+                if req.byte_count < slice_len then
+                    slice_len = req.byte_count
+                end
+            end
+            if slice_len > (rep_pay_cap as u64) then
+                write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            if slice_len > 0 then
+                local src_p: *const u8 = ((&vol.name_scratch[0] as usize) + (req.byte_offset as usize)) as *const u8
+                crypto.copy_bytes(rep_pay_ptr, src_p, slice_len)
+            end
+            write_reply(ctx, req_hdr, format.STATUS_OK, slice_len as u32, scan.name_len, protocol.MESSAGE_FLAG_INLINE_DATA)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_READ_BYTES then
+            local fixed_sz: u64 = sizeof(protocol.TransferRequest) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local req: protocol.TransferRequest
+            crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+            if req.slab_id ~= 0 then
+                write_reply(ctx, req_hdr, format.STATUS_UNSUPPORTED, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local rep_sz: u32 = sizeof(protocol.TransferReply) as u32
+            if rep_pay_cap < rep_sz then
+                write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local max_data: u64 = (rep_pay_cap - rep_sz) as u64
+            if max_data > (shim_sdk.INLINE_PAYLOAD_LIMIT - rep_sz) as u64 then
+                max_data = (shim_sdk.INLINE_PAYLOAD_LIMIT - rep_sz) as u64
+            end
+            local to_req: u64 = req.byte_count
+            if to_req > max_data then
+                to_req = max_data
+            end
+            local file_id: u64 = req.object_id
+            if file_id == 0 then file_id = req_hdr.object_id end
+            local data_dst: *u8 = ((rep_pay_ptr as usize) + (rep_sz as usize)) as *u8
+            local bytes_read: u64 = 0
+            local rst: i32 = fat32_read_bytes(vol, file_id, req.file_offset, data_dst, to_req, &bytes_read)
+            if rst ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, rst, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local obj: *Fat32Object = find_object_by_id(vol, file_id)
+            local reply: protocol.TransferReply
+            crypto.zero_bytes(&reply as *u8, rep_sz as u64)
+            reply.request_id = req.request_id
+            if reply.request_id == 0 then reply.request_id = req_hdr.request_id end
+            reply.bytes_transferred = bytes_read
+            if (obj as u64) ~= 0 then
+                reply.updated_size = obj.size_bytes as u64
+                reply.content_version = obj.content_version
+                if req.file_offset + bytes_read >= (obj.size_bytes as u64) then
+                    reply.flags = TRANSFER_FLAG_END_OF_FILE
+                end
+            end
+            reply.status = format.STATUS_OK
+            crypto.copy_bytes(rep_pay_ptr, &reply as *const u8, rep_sz as u64)
+            write_reply(ctx, req_hdr, format.STATUS_OK, rep_sz + (bytes_read as u32), 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_WRITE_BYTES then
+            local fixed_sz: u64 = sizeof(protocol.TransferRequest) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local req: protocol.TransferRequest
+            crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+            if req.slab_id ~= 0 then
+                write_reply(ctx, req_hdr, format.STATUS_UNSUPPORTED, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            if req.byte_count > pay_len - fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local rep_sz: u32 = sizeof(protocol.TransferReply) as u32
+            if rep_pay_cap < rep_sz then
+                write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local file_id: u64 = req.object_id
+            if file_id == 0 then file_id = req_hdr.object_id end
+            local data_src: *const u8 = ((pay_ptr as usize) + (fixed_sz as usize)) as *const u8
+            local written: u64 = 0
+            local wst: i32 = fat32_write_bytes(vol, file_id, req.file_offset, data_src, req.byte_count, &written)
+            if wst ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, wst, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local obj: *Fat32Object = find_object_by_id(vol, file_id)
+            local reply: protocol.TransferReply
+            crypto.zero_bytes(&reply as *u8, rep_sz as u64)
+            reply.request_id = req.request_id
+            if reply.request_id == 0 then reply.request_id = req_hdr.request_id end
+            reply.bytes_transferred = written
+            if (obj as u64) ~= 0 then
+                reply.updated_size = obj.size_bytes as u64
+                reply.content_version = obj.content_version
+            end
+            reply.status = format.STATUS_OK
+            crypto.copy_bytes(rep_pay_ptr, &reply as *const u8, rep_sz as u64)
+            write_reply(ctx, req_hdr, format.STATUS_OK, rep_sz, 0, 0)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_SET_FILE_SIZE then
+            local fixed_sz: u64 = sizeof(SetFileSizeRequest) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local req: SetFileSizeRequest
+            crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+            local file_id: u64 = resolve_target_id(req_hdr.object_id)
+            local sst: i32 = fat32_set_file_size(vol, file_id, req.new_size_bytes)
+            if sst ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, sst, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local rep_sz: u32 = sizeof(protocol.TransferReply) as u32
+            if rep_pay_cap < rep_sz then
+                write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local obj: *Fat32Object = find_object_by_id(vol, file_id)
+            local reply: protocol.TransferReply
+            crypto.zero_bytes(&reply as *u8, rep_sz as u64)
+            reply.request_id = req_hdr.request_id
+            if (obj as u64) ~= 0 then
+                reply.updated_size = obj.size_bytes as u64
+                reply.content_version = obj.content_version
+            end
+            reply.status = format.STATUS_OK
+            crypto.copy_bytes(rep_pay_ptr, &reply as *const u8, rep_sz as u64)
+            write_reply(ctx, req_hdr, format.STATUS_OK, rep_sz, 0, 0)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_CREATE_OBJECT then
+            local fixed_sz: u64 = sizeof(protocol.CreateObjectRequest) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local req: protocol.CreateObjectRequest
+            crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+            // Enforce noexec: explicit RIGHT_EXEC request is always denied!
+            if (req.requested_rights & shim_sdk.RIGHT_EXEC) ~= 0 then
+                write_reply(ctx, req_hdr, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local inline_base: *const u8 = ((pay_ptr as usize) + (fixed_sz as usize)) as *const u8
+            local name_len: u64 = 0
+            local sp_st, name_ptr = resolve_inline_span(&req.name, inline_base, pay_len - fixed_sz, &name_len)
+            if sp_st ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, sp_st, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local parent_id: u64 = resolve_target_id(req_hdr.object_id)
+            local child_id: u64 = 0
+            local cst: i32 = fat32_create_object(vol, parent_id, req.kind, name_ptr, name_len, &child_id)
+            if cst ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, cst, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local info_sz: u32 = sizeof(protocol.ObjectInfo) as u32
+            if rep_pay_cap < info_sz then
+                write_reply(ctx, req_hdr, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local gst: i32 = fat32_get_object_info(vol, child_id, eff_rights, rep_pay_ptr as *protocol.ObjectInfo)
+            if gst ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, gst, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            write_reply(ctx, req_hdr, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+            local rep_h: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+            rep_h.object_id = child_id
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_DELETE_CHILD then
+            local fixed_sz: u64 = sizeof(protocol.NameSpan) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local span: protocol.NameSpan
+            crypto.copy_bytes(&span as *u8, pay_ptr, fixed_sz)
+            local inline_base: *const u8 = ((pay_ptr as usize) + (fixed_sz as usize)) as *const u8
+            local name_len: u64 = 0
+            local sp_st, name_ptr = resolve_inline_span(&span, inline_base, pay_len - fixed_sz, &name_len)
+            if sp_st ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, sp_st, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local parent_id: u64 = resolve_target_id(req_hdr.object_id)
+            local dst: i32 = fat32_delete_child(vol, parent_id, name_ptr, name_len)
+            write_reply(ctx, req_hdr, dst, 0, 0, 0)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_RENAME_CHILD then
+            local fixed_sz: u64 = sizeof(protocol.RenameChildRequest) as u64
+            if pay_len < fixed_sz then
+                write_reply(ctx, req_hdr, format.STATUS_INVALID, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local req: protocol.RenameChildRequest
+            crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+            local inline_base: *const u8 = ((pay_ptr as usize) + (fixed_sz as usize)) as *const u8
+            local inline_len: u64 = pay_len - fixed_sz
+            local src_len: u64 = 0
+            local s1, src_ptr = resolve_inline_span(&req.source_name, inline_base, inline_len, &src_len)
+            if s1 ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, s1, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local dst_len: u64 = 0
+            local s2, dst_ptr = resolve_inline_span(&req.destination_name, inline_base, inline_len, &dst_len)
+            if s2 ~= format.STATUS_OK then
+                write_reply(ctx, req_hdr, s2, 0, 0, 0)
+                return format.STATUS_OK
+            end
+            local rspec: RenameSpec
+            rspec.src_parent_id = resolve_target_id(req_hdr.object_id)
+            rspec.src_name = src_ptr
+            rspec.src_name_len = src_len
+            rspec.dst_parent_id = resolve_target_id(req.destination_directory_id)
+            rspec.dst_name = dst_ptr
+            rspec.dst_name_len = dst_len
+            rspec.rename_flags = req.rename_flags
+            rspec.reserved = 0
+            local rst: i32 = fat32_rename_child(vol, &rspec)
+            write_reply(ctx, req_hdr, rst, 0, 0, 0)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_FLUSH then
+            local fst: i32 = fat32_flush(vol)
+            write_reply(ctx, req_hdr, fst, 0, 0, 0)
+            return format.STATUS_OK
+
+        elseif op == protocol.OPERATION_UNMOUNT then
+            if vol.read_only == 0 then
+                fat32_flush(vol)
+            end
+            ctx.unmount_flag = 1
+            write_reply(ctx, req_hdr, format.STATUS_OK, 0, 0, 0)
+            return format.STATUS_OK
+        end
+
+        write_reply(ctx, req_hdr, format.STATUS_UNSUPPORTED, 0, 0, 0)
+        return format.STATUS_OK
+    end
+
+end
