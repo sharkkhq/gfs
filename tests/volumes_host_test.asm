@@ -9,6 +9,8 @@ import "std/compress/lz4.asm" as lz4
 import "std/mem.asm" as mem
 import "user/gfs/core/crypto.asm" as crypto
 import "user/gfs/core/format.asm" as format
+import "user/gfs/protocol/storage_protocol.asm" as protocol
+import "user/gfs/shim/shim_sdk.asm" as shim_sdk
 import "user/gfs/service/volumes_core.asm" as volumes
 
 bits 64
@@ -56,9 +58,12 @@ region rodata, alloc, align=8
     magic_iso9660:     byte "CD001"
     magic_head_mark:   byte "HEADMARK"
     magic_tail_mark:   byte "GENDTAIL"
+    str_usb:           byte "USB"
+    str_usb2:          byte "USB 2"
+    str_volumes_fmt:   byte "volumes"
 
-    msg_pass: byte "[GFS VOLUMES HOST TEST] ALL 5 CHECKS PASSED (IEEE_CRC32, GPT_VALID+1BIT_FLIP+200_ENTRIES, HOSTILE_GPT, MBR+PROTECTIVE+OOB, STATIC_MAGIC+7FS+TAIL)\n"
-    MSG_PASS_LEN = 146
+    msg_pass: byte "[GFS VOLUMES HOST TEST] ALL 8 CHECKS PASSED (IEEE_CRC32, GPT_VALID+1BIT+200, HOSTILE_GPT, MBR+PROT+OOB, MAGIC+7FS+TAIL, SUPERFLOPPY_VBR, OVERLAP_REJECT, /VOLUMES_OSP_ROUTER)\n"
+    MSG_PASS_LEN = 174
     msg_fail: byte "[GFS VOLUMES HOST TEST] FAIL at step: "
     MSG_FAIL_LEN = 38
 end
@@ -74,6 +79,10 @@ region bss, alloc, write, nobits, align=16
     probe_tail_buf:   reserve u8[4096]
     probe_window:     reserve u8[volumes.ProbeWindow.SIZE]
     magic_checks:     reserve u8[volumes.MagicCheck.SIZE * 4]
+    router_buf:       reserve u8[volumes.VolumesRouter.SIZE]
+    dispatch_buf:     reserve u8[volumes.RouterDispatchContext.SIZE]
+    osp_req_buf:      reserve u8[4096]
+    osp_rep_buf:      reserve u8[4096]
     fail_ch:          reserve u8[4]
 end
 
@@ -998,9 +1007,522 @@ _start:
     lea rsi, [rip + guid_gfs_type]
     call volumes.match_guid_equal
     test eax, eax
-    jz .all_ok
+    jz .t6
 .t5_fail:
     mov edi, '5'
+    jmp fail_step
+
+    // ========================================================================
+    // Test 6: Superfloppy Whole-Disk VBR Fallback (FAT32 mkfs.vfat -I & GFS v1)
+    // ========================================================================
+.t6:
+    // 6a. Build a realistic FAT32 superfloppy VBR at LBA 0 with bogus x86 boot bytes at +446..+509
+    lea rdi, [rip + mbr_sector_buf]
+    mov esi, 512
+    call crypto.zero_bytes
+
+    lea rbx, [rip + mbr_sector_buf]
+    mov byte [rbx + 0], 0xEB                // short jmp
+    mov byte [rbx + 1], 0x58
+    mov byte [rbx + 2], 0x90
+    mov word [rbx + 11], 512                // bytes_per_sector = 512
+    mov byte [rbx + 13], 8                  // sectors_per_cluster = 8
+    mov word [rbx + 14], 32                 // reserved_sectors = 32
+    mov byte [rbx + 16], 2                  // num_fats = 2
+    mov word [rbx + 17], 0                  // root_entry_count = 0 (FAT32)
+    mov word [rbx + 22], 0                  // fat_size_16 = 0
+    mov dword [rbx + 36], 1024              // fat_size_32 = 1024
+    mov dword [rbx + 44], 2                 // root_cluster = 2
+    lea rdi, [rbx + 82]
+    lea rsi, [rip + magic_fat32_label]
+    mov edx, 8
+    call crypto.copy_bytes
+    mov byte [rbx + 510], 0x55
+    mov byte [rbx + 511], 0xAA
+
+    // Plant hostile/boot-code bytes inside MBR partition table slots +446..+477!
+    lea rbx, [rip + mbr_sector_buf]
+    mov byte [rbx + 446 + 4], 0x0C          // looks like FAT32 MBR type
+    mov dword [rbx + 446 + 8], 999999       // out-of-range bogus LBA
+    mov dword [rbx + 446 + 12], 888888      // bogus size
+    mov byte [rbx + 446 + 16 + 4], 0x83     // second bogus entry
+    mov dword [rbx + 446 + 16 + 8], 123456
+    mov dword [rbx + 446 + 16 + 12], 654321
+
+    // detect_superfloppy_vbr MUST recognize FAT32 superfloppy and emit [0, 65536)
+    lea rdi, [rip + mbr_sector_buf]
+    mov esi, 512
+    mov rdx, 65536
+    lea rcx, [rip + part_desc]
+    call volumes.detect_superfloppy_vbr
+    cmp eax, 1
+    jne .t6_fail
+    lea rbx, [rip + part_desc]
+    cmp qword [rbx + volumes.PartitionDescriptor.start_sector], 0
+    jne .t6_fail
+    cmp qword [rbx + volumes.PartitionDescriptor.sector_count], 65536
+    jne .t6_fail
+    cmp byte [rbx + volumes.PartitionDescriptor.scheme], volumes.SCHEME_SUPERFLOPPY
+    jne .t6_fail
+
+    // parse_mbr_partitions MUST emit 1 whole-disk slice [0, 65536) instead of misparsing +446..+509!
+    lea rdi, [rip + mbr_sector_buf]
+    mov esi, 512
+    mov rdx, 65536
+    lea rcx, [rip + mbr_descs]
+    mov r8, 4
+    call volumes.parse_mbr_partitions
+    cmp eax, volumes.MBR_RESULT_OK
+    jne .t6_fail
+    cmp rdx, 1
+    jne .t6_fail
+    lea rbx, [rip + mbr_descs]
+    cmp qword [rbx + volumes.PartitionDescriptor.start_sector], 0
+    jne .t6_fail
+    cmp qword [rbx + volumes.PartitionDescriptor.sector_count], 65536
+    jne .t6_fail
+    cmp byte [rbx + volumes.PartitionDescriptor.scheme], volumes.SCHEME_SUPERFLOPPY
+    jne .t6_fail
+
+    // 6b. Whole-disk GFS v1 superblock ("GEODEFS1" @ +0, version == 1 @ +8, no 0x55AA)
+    lea rdi, [rip + mbr_sector_buf]
+    mov esi, 512
+    call crypto.zero_bytes
+    lea rdi, [rip + mbr_sector_buf]
+    call format.write_superblock_magic
+    lea rbx, [rip + mbr_sector_buf]
+    mov dword [rbx + 8], format.FORMAT_VERSION_1
+
+    lea rdi, [rip + mbr_sector_buf]
+    mov esi, 512
+    mov rdx, 131072
+    lea rcx, [rip + mbr_descs]
+    mov r8, 4
+    call volumes.parse_mbr_partitions
+    cmp eax, volumes.MBR_RESULT_OK
+    jne .t6_fail
+    cmp rdx, 1
+    jne .t6_fail
+    lea rbx, [rip + mbr_descs]
+    cmp qword [rbx + volumes.PartitionDescriptor.sector_count], 131072
+    jne .t6_fail
+    cmp byte [rbx + volumes.PartitionDescriptor.scheme], volumes.SCHEME_SUPERFLOPPY
+    je .t7
+.t6_fail:
+    mov edi, '6'
+    jmp fail_step
+
+    // ========================================================================
+    // Test 7: Pairwise MBR & GPT Overlapping Partition Rejection
+    // ========================================================================
+.t7:
+    // 7a. Overlapping MBR partitions: [2048, 34816) and [30000, 40000) -> STATUS_CORRUPT
+    lea rdi, [rip + mbr_sector_buf]
+    mov esi, 512
+    call crypto.zero_bytes
+    lea rbx, [rip + mbr_sector_buf]
+    mov byte [rbx + 510], 0x55
+    mov byte [rbx + 511], 0xAA
+    mov byte [rbx + 446 + 4], 0x0C
+    mov dword [rbx + 446 + 8], 2048
+    mov dword [rbx + 446 + 12], 32768
+    mov byte [rbx + 446 + 16 + 4], 0x0C
+    mov dword [rbx + 446 + 16 + 8], 30000
+    mov dword [rbx + 446 + 16 + 12], 10000
+
+    lea rdi, [rip + mbr_sector_buf]
+    mov esi, 512
+    mov rdx, 100000
+    lea rcx, [rip + mbr_descs]
+    mov r8, 4
+    call volumes.parse_mbr_partitions
+    cmp eax, format.STATUS_CORRUPT
+    jne .t7_fail
+    test rdx, rdx
+    jnz .t7_fail
+
+    // 7b. Exact adjacent non-overlapping boundary [2048, 34816) and [34816, 44816) -> MBR_RESULT_OK, 2
+    lea rbx, [rip + mbr_sector_buf]
+    mov dword [rbx + 446 + 16 + 8], 34816
+    lea rdi, [rip + mbr_sector_buf]
+    mov esi, 512
+    mov rdx, 100000
+    lea rcx, [rip + mbr_descs]
+    mov r8, 4
+    call volumes.parse_mbr_partitions
+    cmp eax, volumes.MBR_RESULT_OK
+    jne .t7_fail
+    cmp rdx, 2
+    jne .t7_fail
+
+    // 7c. Overlapping GPT PartitionDescriptors: [4096, 14096) and [10000, 15000) -> STATUS_CORRUPT
+    lea rdi, [rip + mbr_descs]
+    mov esi, volumes.PartitionDescriptor.SIZE * 2
+    call crypto.zero_bytes
+    lea rbx, [rip + mbr_descs]
+    mov qword [rbx + volumes.PartitionDescriptor.start_sector], 4096
+    mov qword [rbx + volumes.PartitionDescriptor.sector_count], 10000
+    mov byte [rbx + volumes.PartitionDescriptor.scheme], volumes.SCHEME_GPT
+    add rbx, volumes.PartitionDescriptor.SIZE
+    mov qword [rbx + volumes.PartitionDescriptor.start_sector], 10000
+    mov qword [rbx + volumes.PartitionDescriptor.sector_count], 5000
+    mov byte [rbx + volumes.PartitionDescriptor.scheme], volumes.SCHEME_GPT
+
+    lea rdi, [rip + mbr_descs]
+    mov esi, 2
+    call volumes.reject_overlapping_partitions
+    cmp eax, format.STATUS_CORRUPT
+    jne .t7_fail
+
+    // 7d. u64 overflow in descriptor slice -> STATUS_CORRUPT
+    lea rbx, [rip + mbr_descs]
+    mov rax, -16
+    mov qword [rbx + volumes.PartitionDescriptor.start_sector], rax
+    mov qword [rbx + volumes.PartitionDescriptor.sector_count], 32
+    lea rdi, [rip + mbr_descs]
+    mov esi, 2
+    call volumes.reject_overlapping_partitions
+    cmp eax, format.STATUS_CORRUPT
+    jne .t7_fail
+
+    // 7e. Non-overlapping GPT descriptors: [2048, 4096) and [4096, 53248) -> STATUS_OK
+    lea rbx, [rip + mbr_descs]
+    mov qword [rbx + volumes.PartitionDescriptor.start_sector], 2048
+    mov qword [rbx + volumes.PartitionDescriptor.sector_count], 2048
+    add rbx, volumes.PartitionDescriptor.SIZE
+    mov qword [rbx + volumes.PartitionDescriptor.start_sector], 4096
+    mov qword [rbx + volumes.PartitionDescriptor.sector_count], 49152
+    lea rdi, [rip + mbr_descs]
+    mov esi, 2
+    call volumes.reject_overlapping_partitions
+    cmp eax, format.STATUS_OK
+    je .t8
+.t7_fail:
+    mov edi, '7'
+    jmp fail_step
+
+    // ========================================================================
+    // Test 8: /Volumes OSP v1 ("GSTOR001") Router (Dedup, List, Open, Route, Noexec, RO, Unmount)
+    // ========================================================================
+.t8:
+    lea rdi, [rip + router_buf]
+    call volumes.volumes_router_init
+
+    // 8a. Mount 2 volumes both labeled "USB" -> vol_id 1 ("USB", RW) and vol_id 2 ("USB 2", RO)
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + str_usb]
+    mov edx, 3
+    mov ecx, volumes.FILESYSTEM_FAT32
+    xor r8d, r8d                            // read_only = 0
+    mov r9, 0xAA01                          // mock shim_chan_h 1
+    call volumes.volumes_router_mount
+    cmp eax, 1
+    jne .t8_fail
+
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + str_usb]
+    mov edx, 3
+    mov ecx, volumes.FILESYSTEM_FAT32
+    mov r8d, 1                              // read_only = 1
+    mov r9, 0xBB02                          // mock shim_chan_h 2
+    call volumes.volumes_router_mount
+    cmp eax, 2
+    jne .t8_fail
+
+    // 8b. GET_VOLUME_INFO(1) with RIGHT_EXEC included in session_rights -> must strip RIGHT_EXEC & RIGHT_WRITE
+    lea rdi, [rip + osp_req_buf]
+    mov esi, 256
+    call crypto.zero_bytes
+    lea rdi, [rip + osp_req_buf]
+    call protocol.write_protocol_magic
+    lea rbx, [rip + osp_req_buf]
+    mov qword [rbx + protocol.MessageHeader.request_id], 101
+    mov qword [rbx + protocol.MessageHeader.object_id], 1
+    mov word [rbx + protocol.MessageHeader.operation], protocol.OPERATION_GET_VOLUME_INFO
+
+    lea rbx, [rip + dispatch_buf]
+    lea rax, [rip + osp_req_buf]
+    mov [rbx + volumes.RouterDispatchContext.request_buffer], rax
+    lea rax, [rip + osp_rep_buf]
+    mov [rbx + volumes.RouterDispatchContext.reply_buffer], rax
+    mov dword [rbx + volumes.RouterDispatchContext.request_bytes], protocol.MessageHeader.SIZE
+    mov dword [rbx + volumes.RouterDispatchContext.reply_capacity], 4096
+    mov eax, volumes.DEFAULT_VOLUMES_RIGHTS_RW | shim_sdk.RIGHT_EXEC
+    mov [rbx + volumes.RouterDispatchContext.session_rights], eax
+
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + dispatch_buf]
+    call volumes.volumes_router_handle_request
+    cmp eax, volumes.ROUTER_ACTION_REPLY_LOCAL
+    jne .t8_fail
+    lea rbx, [rip + osp_rep_buf]
+    cmp dword [rbx + protocol.MessageHeader.status], format.STATUS_OK
+    jne .t8_fail
+    // Verify active_rights has RIGHT_EXEC == 0 and RIGHT_WRITE == 0
+    mov eax, [rbx + protocol.MessageHeader.SIZE + protocol.VolumeInfo.active_rights]
+    test eax, shim_sdk.RIGHT_EXEC | shim_sdk.RIGHT_WRITE
+    jnz .t8_fail
+    // Verify format_name == "volumes" (7 bytes)
+    cmp dword [rbx + protocol.MessageHeader.SIZE + protocol.VolumeInfo.format_name_bytes], 7
+    jne .t8_fail
+    lea rdi, [rbx + protocol.MessageHeader.SIZE + protocol.VolumeInfo.SIZE]
+    lea rsi, [rip + str_volumes_fmt]
+    mov edx, 7
+    call crypto.compare_bytes
+    test eax, eax
+    jnz .t8_fail
+
+    // 8c. LIST_DIRECTORY(1) -> must return 2 entries: "USB" ((1<<48)|1) and "USB 2" ((2<<48)|1)
+    lea rdi, [rip + osp_req_buf]
+    mov esi, 256
+    call crypto.zero_bytes
+    lea rdi, [rip + osp_req_buf]
+    call protocol.write_protocol_magic
+    lea rbx, [rip + osp_req_buf]
+    mov qword [rbx + protocol.MessageHeader.request_id], 102
+    mov qword [rbx + protocol.MessageHeader.object_id], 1
+    mov word [rbx + protocol.MessageHeader.operation], protocol.OPERATION_LIST_DIRECTORY
+    mov dword [rbx + protocol.MessageHeader.payload_bytes], protocol.ListDirectoryRequest.SIZE
+
+    lea rbx, [rip + dispatch_buf]
+    mov dword [rbx + volumes.RouterDispatchContext.request_bytes], protocol.MessageHeader.SIZE + protocol.ListDirectoryRequest.SIZE
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + dispatch_buf]
+    call volumes.volumes_router_handle_request
+    cmp eax, volumes.ROUTER_ACTION_REPLY_LOCAL
+    jne .t8_fail
+    lea rbx, [rip + osp_rep_buf]
+    cmp dword [rbx + protocol.MessageHeader.status], format.STATUS_OK
+    jne .t8_fail
+    cmp dword [rbx + protocol.MessageHeader.auxiliary], 2
+    jne .t8_fail
+
+    // Check entry 0: object_id == (1<<48)|1, name == "USB" (3B, padded to 8B -> entry stride = 32+8 = 40)
+    lea rbx, [rip + osp_rep_buf + protocol.MessageHeader.SIZE + protocol.DirectoryCursor.SIZE]
+    mov rax, 0x0001000000000001
+    cmp qword [rbx + protocol.DirectoryListEntry.object_id], rax
+    jne .t8_fail
+    cmp qword [rbx + protocol.DirectoryListEntry.name_bytes], 3
+    jne .t8_fail
+    lea rdi, [rbx + protocol.DirectoryListEntry.SIZE]
+    lea rsi, [rip + str_usb]
+    mov edx, 3
+    call crypto.compare_bytes
+    test eax, eax
+    jnz .t8_fail
+
+    // Check entry 1 at +40: object_id == (2<<48)|1, name == "USB 2" (5B)
+    add rbx, protocol.DirectoryListEntry.SIZE + 8
+    mov rax, 0x0002000000000001
+    cmp qword [rbx + protocol.DirectoryListEntry.object_id], rax
+    jne .t8_fail
+    cmp qword [rbx + protocol.DirectoryListEntry.name_bytes], 5
+    jne .t8_fail
+    lea rdi, [rbx + protocol.DirectoryListEntry.SIZE]
+    lea rsi, [rip + str_usb2]
+    mov edx, 5
+    call crypto.compare_bytes
+    test eax, eax
+    jnz .t8_fail
+
+    // 8d. READ_DIRECTORY_ENTRY_NAME(1, cookie=2) -> returns "USB 2"
+    lea rdi, [rip + osp_req_buf]
+    mov esi, 256
+    call crypto.zero_bytes
+    lea rdi, [rip + osp_req_buf]
+    call protocol.write_protocol_magic
+    lea rbx, [rip + osp_req_buf]
+    mov qword [rbx + protocol.MessageHeader.request_id], 103
+    mov qword [rbx + protocol.MessageHeader.object_id], 1
+    mov word [rbx + protocol.MessageHeader.operation], protocol.OPERATION_READ_DIRECTORY_ENTRY_NAME
+    mov dword [rbx + protocol.MessageHeader.payload_bytes], volumes.VolumesReadDirEntryNameReq.SIZE
+    mov qword [rbx + protocol.MessageHeader.SIZE + volumes.VolumesReadDirEntryNameReq.entry_cookie], 2
+    mov qword [rbx + protocol.MessageHeader.SIZE + volumes.VolumesReadDirEntryNameReq.byte_offset], 0
+    mov qword [rbx + protocol.MessageHeader.SIZE + volumes.VolumesReadDirEntryNameReq.byte_count], 64
+
+    lea rbx, [rip + dispatch_buf]
+    mov dword [rbx + volumes.RouterDispatchContext.request_bytes], protocol.MessageHeader.SIZE + volumes.VolumesReadDirEntryNameReq.SIZE
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + dispatch_buf]
+    call volumes.volumes_router_handle_request
+    cmp eax, volumes.ROUTER_ACTION_REPLY_LOCAL
+    jne .t8_fail
+    lea rbx, [rip + osp_rep_buf]
+    cmp dword [rbx + protocol.MessageHeader.status], format.STATUS_OK
+    jne .t8_fail
+    cmp dword [rbx + protocol.MessageHeader.payload_bytes], 5
+    jne .t8_fail
+    lea rdi, [rbx + protocol.MessageHeader.SIZE]
+    lea rsi, [rip + str_usb2]
+    mov edx, 5
+    call crypto.compare_bytes
+    test eax, eax
+    jnz .t8_fail
+
+    // 8e. OPEN_CHILD(1, "USB") -> returns (1 << 48) | 1 with RIGHT_EXEC stripped
+    lea rdi, [rip + osp_req_buf]
+    mov esi, 256
+    call crypto.zero_bytes
+    lea rdi, [rip + osp_req_buf]
+    call protocol.write_protocol_magic
+    lea rbx, [rip + osp_req_buf]
+    mov qword [rbx + protocol.MessageHeader.request_id], 104
+    mov qword [rbx + protocol.MessageHeader.object_id], 1
+    mov word [rbx + protocol.MessageHeader.operation], protocol.OPERATION_OPEN_CHILD
+    mov dword [rbx + protocol.MessageHeader.payload_bytes], protocol.OpenChildRequest.SIZE + 3
+    mov qword [rbx + protocol.MessageHeader.SIZE + protocol.OpenChildRequest.name + protocol.NameSpan.byte_count], 3
+    lea rdi, [rbx + protocol.MessageHeader.SIZE + protocol.OpenChildRequest.SIZE]
+    lea rsi, [rip + str_usb]
+    mov edx, 3
+    call crypto.copy_bytes
+
+    lea rbx, [rip + dispatch_buf]
+    mov dword [rbx + volumes.RouterDispatchContext.request_bytes], protocol.MessageHeader.SIZE + protocol.OpenChildRequest.SIZE + 3
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + dispatch_buf]
+    call volumes.volumes_router_handle_request
+    cmp eax, volumes.ROUTER_ACTION_REPLY_LOCAL
+    jne .t8_fail
+    lea rbx, [rip + osp_rep_buf]
+    cmp dword [rbx + protocol.MessageHeader.status], format.STATUS_OK
+    jne .t8_fail
+    mov rax, 0x0001000000000001
+    cmp qword [rbx + protocol.MessageHeader.object_id], rax
+    jne .t8_fail
+    mov eax, [rbx + protocol.MessageHeader.SIZE + protocol.ObjectInfo.effective_rights]
+    test eax, shim_sdk.RIGHT_EXEC
+    jnz .t8_fail
+
+    // 8f. OPEN_CHILD(1, "USB") with requested_rights = RIGHT_EXEC -> STATUS_ACCESS_DENIED
+    lea rbx, [rip + osp_req_buf]
+    mov dword [rbx + protocol.MessageHeader.SIZE + protocol.OpenChildRequest.requested_rights], shim_sdk.RIGHT_EXEC
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + dispatch_buf]
+    call volumes.volumes_router_handle_request
+    cmp eax, volumes.ROUTER_ACTION_REPLY_LOCAL
+    jne .t8_fail
+    lea rbx, [rip + osp_rep_buf]
+    cmp dword [rbx + protocol.MessageHeader.status], format.STATUS_ACCESS_DENIED
+    jne .t8_fail
+
+    // 8g. CREATE_OBJECT on /Volumes root (object_id == 1) -> STATUS_READ_ONLY
+    lea rdi, [rip + osp_req_buf]
+    mov esi, 256
+    call crypto.zero_bytes
+    lea rdi, [rip + osp_req_buf]
+    call protocol.write_protocol_magic
+    lea rbx, [rip + osp_req_buf]
+    mov qword [rbx + protocol.MessageHeader.request_id], 105
+    mov qword [rbx + protocol.MessageHeader.object_id], 1
+    mov word [rbx + protocol.MessageHeader.operation], protocol.OPERATION_CREATE_OBJECT
+    mov dword [rbx + protocol.MessageHeader.payload_bytes], protocol.CreateObjectRequest.SIZE
+
+    lea rbx, [rip + dispatch_buf]
+    mov dword [rbx + volumes.RouterDispatchContext.request_bytes], protocol.MessageHeader.SIZE + protocol.CreateObjectRequest.SIZE
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + dispatch_buf]
+    call volumes.volumes_router_handle_request
+    cmp eax, volumes.ROUTER_ACTION_REPLY_LOCAL
+    jne .t8_fail
+    lea rbx, [rip + osp_rep_buf]
+    cmp dword [rbx + protocol.MessageHeader.status], volumes.STATUS_READ_ONLY
+    jne .t8_fail
+
+    // 8h. Composite object_id routing round-trip: GET_OBJECT_INFO((1<<48)|42) -> FORWARD_SHIM + reply rewrite
+    lea rdi, [rip + osp_req_buf]
+    mov esi, 256
+    call crypto.zero_bytes
+    lea rdi, [rip + osp_req_buf]
+    call protocol.write_protocol_magic
+    lea rbx, [rip + osp_req_buf]
+    mov qword [rbx + protocol.MessageHeader.request_id], 106
+    mov rax, 0x000100000000002A             // (1 << 48) | 42
+    mov qword [rbx + protocol.MessageHeader.object_id], rax
+    mov word [rbx + protocol.MessageHeader.operation], protocol.OPERATION_GET_OBJECT_INFO
+
+    lea rbx, [rip + dispatch_buf]
+    mov dword [rbx + volumes.RouterDispatchContext.request_bytes], protocol.MessageHeader.SIZE
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + dispatch_buf]
+    call volumes.volumes_router_handle_request
+    cmp eax, volumes.ROUTER_ACTION_FORWARD_SHIM
+    jne .t8_fail
+    lea rbx, [rip + dispatch_buf]
+    cmp dword [rbx + volumes.RouterDispatchContext.out_target_vol_id], 1
+    jne .t8_fail
+    cmp qword [rbx + volumes.RouterDispatchContext.out_shim_chan_h], 0xAA01
+    jne .t8_fail
+    // Request header object_id MUST be rewritten to child_id == 42!
+    lea rbx, [rip + osp_req_buf]
+    cmp qword [rbx + protocol.MessageHeader.object_id], 42
+    jne .t8_fail
+
+    // Simulate shim reply for child_id=42 (with rogue RIGHT_EXEC set by untrusted shim!)
+    lea rdi, [rip + osp_rep_buf]
+    mov esi, protocol.MessageHeader.SIZE + protocol.ObjectInfo.SIZE
+    call crypto.zero_bytes
+    lea rdi, [rip + osp_rep_buf]
+    call protocol.write_protocol_magic
+    lea rbx, [rip + osp_rep_buf]
+    mov qword [rbx + protocol.MessageHeader.object_id], 42
+    mov dword [rbx + protocol.MessageHeader.status], format.STATUS_OK
+    mov qword [rbx + protocol.MessageHeader.SIZE + protocol.ObjectInfo.object_id], 42
+    mov qword [rbx + protocol.MessageHeader.SIZE + protocol.ObjectInfo.parent_object_id], 1
+    mov eax, volumes.DEFAULT_VOLUMES_RIGHTS_RW | shim_sdk.RIGHT_EXEC
+    mov dword [rbx + protocol.MessageHeader.SIZE + protocol.ObjectInfo.effective_rights], eax
+
+    mov edi, 1
+    mov esi, protocol.OPERATION_GET_OBJECT_INFO
+    lea rdx, [rip + osp_rep_buf]
+    mov ecx, protocol.MessageHeader.SIZE + protocol.ObjectInfo.SIZE
+    call volumes.volumes_router_rewrite_shim_reply
+    cmp eax, format.STATUS_OK
+    jne .t8_fail
+    lea rbx, [rip + osp_rep_buf]
+    mov rax, 0x000100000000002A
+    cmp qword [rbx + protocol.MessageHeader.object_id], rax
+    jne .t8_fail
+    cmp qword [rbx + protocol.MessageHeader.SIZE + protocol.ObjectInfo.object_id], rax
+    jne .t8_fail
+    mov rax, 0x0001000000000001
+    cmp qword [rbx + protocol.MessageHeader.SIZE + protocol.ObjectInfo.parent_object_id], rax
+    jne .t8_fail
+    mov eax, [rbx + protocol.MessageHeader.SIZE + protocol.ObjectInfo.effective_rights]
+    test eax, shim_sdk.RIGHT_EXEC
+    jnz .t8_fail
+
+    // 8i. Unmount vol_id 1 -> LIST_DIRECTORY(1) returns only 1 entry ("USB 2")!
+    lea rdi, [rip + router_buf]
+    mov esi, 1
+    call volumes.volumes_router_unmount
+    cmp eax, format.STATUS_OK
+    jne .t8_fail
+
+    lea rdi, [rip + osp_req_buf]
+    mov esi, 256
+    call crypto.zero_bytes
+    lea rdi, [rip + osp_req_buf]
+    call protocol.write_protocol_magic
+    lea rbx, [rip + osp_req_buf]
+    mov qword [rbx + protocol.MessageHeader.request_id], 107
+    mov qword [rbx + protocol.MessageHeader.object_id], 1
+    mov word [rbx + protocol.MessageHeader.operation], protocol.OPERATION_LIST_DIRECTORY
+    mov dword [rbx + protocol.MessageHeader.payload_bytes], protocol.ListDirectoryRequest.SIZE
+
+    lea rbx, [rip + dispatch_buf]
+    mov dword [rbx + volumes.RouterDispatchContext.request_bytes], protocol.MessageHeader.SIZE + protocol.ListDirectoryRequest.SIZE
+    lea rdi, [rip + router_buf]
+    lea rsi, [rip + dispatch_buf]
+    call volumes.volumes_router_handle_request
+    cmp eax, volumes.ROUTER_ACTION_REPLY_LOCAL
+    jne .t8_fail
+    lea rbx, [rip + osp_rep_buf]
+    cmp dword [rbx + protocol.MessageHeader.status], format.STATUS_OK
+    jne .t8_fail
+    cmp dword [rbx + protocol.MessageHeader.auxiliary], 1
+    je .all_ok
+.t8_fail:
+    mov edi, '8'
     jmp fail_step
 
 .all_ok:
@@ -1019,5 +1541,7 @@ emit lz4.text
 emit mem.text
 emit crypto.text
 emit format.text
+emit protocol.text
+emit shim_sdk.text
 emit volumes.text
 end

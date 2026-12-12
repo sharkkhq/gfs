@@ -4,6 +4,8 @@
 
 import "user/gfs/core/format.hydro" as format
 import "user/gfs/core/crypto.asm" as crypto
+import "user/gfs/protocol/storage_protocol.hydro" as protocol
+import "user/gfs/shim/shim_sdk.hydro" as shim_sdk
 
 // ============================================================================
 // Constants
@@ -13,9 +15,35 @@ import "user/gfs/core/crypto.asm" as crypto
 export const IEEE_CRC32_POLYNOMIAL: u32 = 0xEDB88320
 
 // Partition table schemes
-export const SCHEME_UNKNOWN: u8 = 0
-export const SCHEME_MBR: u8     = 1
-export const SCHEME_GPT: u8     = 2
+export const SCHEME_UNKNOWN: u8     = 0
+export const SCHEME_MBR: u8         = 1
+export const SCHEME_GPT: u8         = 2
+export const SCHEME_SUPERFLOPPY: u8 = 3
+
+// Read-only virtual root / read-only volume mutation rejection status
+export const STATUS_READ_ONLY: i32 = format.STATUS_ACCESS_DENIED
+
+// /Volumes mount table & OSP v1 router constants
+export const MAX_MOUNTED_VOLUMES: u64    = 16
+export const MAX_VOLUME_LABEL_BYTES: u64 = 64
+export const ROOT_OBJECT_ID: u64         = 1
+
+export const ROUTER_ACTION_REPLY_LOCAL: i32  = 0
+export const ROUTER_ACTION_FORWARD_SHIM: i32 = 1
+
+export const RIGHTS_NOEXEC_MASK: u32 = 0xFFFF_FFFF ^ shim_sdk.RIGHT_EXEC
+
+export const DEFAULT_VOLUMES_RIGHTS_RW: u32 =
+    shim_sdk.RIGHT_READ
+    | shim_sdk.RIGHT_WRITE
+    | shim_sdk.RIGHT_INSPECT
+    | shim_sdk.RIGHT_ENUMERATE
+    | shim_sdk.RIGHT_FLUSH
+
+export const DEFAULT_VOLUMES_RIGHTS_RO: u32 =
+    shim_sdk.RIGHT_READ
+    | shim_sdk.RIGHT_INSPECT
+    | shim_sdk.RIGHT_ENUMERATE
 
 // MBR geometry & constants
 export const MBR_MIN_SECTOR_BYTES: u32      = 512
@@ -98,6 +126,55 @@ export struct MagicCheck
     reserved:       u32
 end
 const assert(sizeof(MagicCheck) == 24)
+
+export struct MountedVolume
+    shim_chan_h:      u64
+    shim_job_h:       u64
+    shim_proc_h:      u64
+    blk_proxy_chan_h: u64
+    start_sector:     u64
+    sector_count:     u64
+    vol_id:           u32
+    fs_kind:          u32
+    read_only:        u8
+    active:           u8
+    label_bytes:      u16
+    reserved0:        u32
+    label:            [64]u8
+end
+const assert(sizeof(MountedVolume) == 128)
+
+export struct VolumesRouter
+    mounted_count: u32
+    generation:    u32
+    reserved:      u64
+    slots:         [16]MountedVolume
+end
+const assert(sizeof(VolumesRouter) == 2064)
+
+export struct RouterDispatchContext
+    request_buffer:      *u8
+    reply_buffer:        *u8
+    request_bytes:       u32
+    reply_capacity:      u32
+    session_rights:      u32
+    out_reply_bytes:     u32
+    out_target_vol_id:   u32
+    out_original_op:     u16
+    reserved0:           u16
+    out_shim_chan_h:     u64
+    out_original_obj_id: u64
+    reserved1:           u64
+end
+const assert(sizeof(RouterDispatchContext) == 64)
+
+export struct VolumesReadDirEntryNameReq
+    entry_cookie: u64
+    byte_offset:  u64
+    byte_count:   u64
+    output_slab:  protocol.NameSpan
+end
+const assert(sizeof(VolumesReadDirEntryNameReq) == 48)
 
 region text
 
@@ -502,8 +579,117 @@ region text
     end
 
     // ========================================================================
-    // 4. MBR Partition Table Parser & Protective MBR Detection
+    // 4. Superfloppy VBR Fallback, Overlap Rejection & MBR Partition Parser
     // ========================================================================
+
+    // Detect whole-disk superfloppy layouts at LBA 0 (mkfs.vfat -I FAT32 VBR or whole-disk GFS v1)
+    // BEFORE misinterpreting x86 boot code at +446..+509 as legacy MBR partition table entries.
+    // When detected, emits 1 whole-disk slice [0, total_sectors) with scheme = SCHEME_SUPERFLOPPY.
+    export function detect_superfloppy_vbr(
+        sector0: *const u8,
+        sector_bytes: u32,
+        total_sectors: u64,
+        out_descriptor: *PartitionDescriptor
+    ): bool
+        if (sector0 as u64) == 0 or total_sectors == 0 then
+            return false
+        end
+        if sector_bytes < MBR_MIN_SECTOR_BYTES or not format.is_power_of_two_u32(sector_bytes) then
+            return false
+        end
+
+        local matched: bool = false
+
+        // Case A: Whole-disk GFS v1 superblock ("GEODEFS1" at +0, format_version == 1 at +8)
+        if format.check_superblock_magic(sector0) then
+            if read_u32_le(sector0, 8) == format.FORMAT_VERSION_1 then
+                matched = true
+            end
+        end
+
+        // Case B: Whole-disk FAT32 VBR (mkfs.vfat -I)
+        if not matched then
+            local jmp0: u8 = sector0[0]
+            if (jmp0 == 0xEB or jmp0 == 0xE9) and has_mbr_boot_signature(sector0) then
+                if sector0[82] == 0x46 and sector0[83] == 0x41 and sector0[84] == 0x54
+                    and sector0[85] == 0x33 and sector0[86] == 0x32 and sector0[87] == 0x20
+                    and sector0[88] == 0x20 and sector0[89] == 0x20 then
+                    local bps: u32 = read_u16_le(sector0, 11) as u32
+                    local spc: u32 = sector0[13] as u32
+                    local rsvd_secs: u16 = read_u16_le(sector0, 14)
+                    local num_fats: u8 = sector0[16]
+                    local root_entries: u16 = read_u16_le(sector0, 17)
+                    local fat_size_16: u16 = read_u16_le(sector0, 22)
+                    local fat_size_32: u32 = read_u32_le(sector0, 36)
+                    local root_cluster: u32 = read_u32_le(sector0, 44)
+                    if bps >= 512 and bps <= 4096 and format.is_power_of_two_u32(bps)
+                        and spc >= 1 and spc <= 128 and format.is_power_of_two_u32(spc)
+                        and rsvd_secs > 0 and num_fats >= 1
+                        and root_entries == 0 and fat_size_16 == 0
+                        and fat_size_32 > 0 and root_cluster >= 2 then
+                        matched = true
+                    end
+                end
+            end
+        end
+
+        if not matched then
+            return false
+        end
+
+        if (out_descriptor as u64) ~= 0 then
+            crypto.zero_bytes(out_descriptor as *u8, sizeof(PartitionDescriptor) as u64)
+            out_descriptor.partition_index = 0
+            out_descriptor.start_sector = 0
+            out_descriptor.sector_count = total_sectors
+            out_descriptor.mbr_type = 0
+            out_descriptor.scheme = SCHEME_SUPERFLOPPY
+        end
+        return true
+    end
+
+    // Pairwise overlap & overflow validator for parsed MBR or GPT PartitionDescriptor slices.
+    // Returns STATUS_OK if all non-empty slices are pairwise disjoint and overflow-free,
+    // or STATUS_CORRUPT if any slice overflows u64 or overlaps another slice.
+    export function reject_overlapping_partitions(
+        descriptors: *const PartitionDescriptor,
+        count: u64
+    ): i32
+        if count == 0 then
+            return format.STATUS_OK
+        end
+        if (descriptors as u64) == 0 then
+            return format.STATUS_INVALID
+        end
+
+        local stride: u64 = sizeof(PartitionDescriptor) as u64
+        local i: u64 = 0
+        while i < count do
+            local a: *const PartitionDescriptor = ((descriptors as usize) + (i * stride) as usize) as *const PartitionDescriptor
+            if a.sector_count > 0 then
+                local a_ok, a_end = checked_add_u64(a.start_sector, a.sector_count)
+                if not a_ok then
+                    return format.STATUS_CORRUPT
+                end
+                local j: u64 = i + 1
+                while j < count do
+                    local b: *const PartitionDescriptor = ((descriptors as usize) + (j * stride) as usize) as *const PartitionDescriptor
+                    if b.sector_count > 0 then
+                        local b_ok, b_end = checked_add_u64(b.start_sector, b.sector_count)
+                        if not b_ok then
+                            return format.STATUS_CORRUPT
+                        end
+                        if a.start_sector < b_end and b.start_sector < a_end then
+                            return format.STATUS_CORRUPT
+                        end
+                    end
+                    j = j + 1
+                end
+            end
+            i = i + 1
+        end
+        return format.STATUS_OK
+    end
 
     export function is_protective_mbr(sector0: *const u8, sector_bytes: u32): bool
         if (sector0 as u64) == 0 or sector_bytes < MBR_MIN_SECTOR_BYTES then
@@ -529,10 +715,12 @@ region text
     end
 
     // Parse an MBR sector (LBA 0) into PartitionDescriptors.
+    // Checks whole-disk superfloppy VBR first, then Protective MBR (0xEE), then 4 legacy MBR entries,
+    // and finally rejects any pairwise overlapping slices.
     // Returns:
     //   (MBR_RESULT_PROTECTIVE_GPT, 0) when a GPT Protective MBR (0xEE) is detected
-    //   (MBR_RESULT_OK, count)         on valid MBR partition table
-    //   (STATUS_*, 0)                  on invalid signature, malformed entry, or out-of-range sectors
+    //   (MBR_RESULT_OK, count)         on valid superfloppy or non-overlapping MBR partition table
+    //   (STATUS_*, 0)                  on invalid signature, malformed/overlapping entry, or OOB sectors
     export function parse_mbr_partitions(
         sector0: *const u8,
         sector_bytes: u32,
@@ -546,11 +734,21 @@ region text
         if max_descriptors > 0 and (out_descriptors as u64) == 0 then
             return format.STATUS_INVALID, 0
         end
+
+        // 1. Check whole-disk superfloppy VBR (FAT32 mkfs.vfat -I or GFS v1) before MBR table parsing!
+        if detect_superfloppy_vbr(sector0, sector_bytes, total_sectors, 0 as *PartitionDescriptor) then
+            if max_descriptors < 1 then
+                return format.STATUS_OUT_OF_RANGE, 0
+            end
+            detect_superfloppy_vbr(sector0, sector_bytes, total_sectors, out_descriptors)
+            return MBR_RESULT_OK, 1
+        end
+
         if not has_mbr_boot_signature(sector0) then
             return format.STATUS_INVALID, 0
         end
 
-        // Detect Protective MBR (0xEE) before interpreting entries as legacy MBR partitions
+        // 2. Detect Protective MBR (0xEE) before interpreting entries as legacy MBR partitions
         if is_protective_mbr(sector0, sector_bytes) then
             return MBR_RESULT_PROTECTIVE_GPT, 0
         end
@@ -589,6 +787,12 @@ region text
                 written_count = written_count + 1
             end
             slot = slot + 1
+        end
+
+        // 3. Reject overlapping MBR slices so two shims can never concurrently mutate shared LBAs
+        local ov_st: i32 = reject_overlapping_partitions(out_descriptors as *const PartitionDescriptor, written_count)
+        if ov_st ~= format.STATUS_OK then
+            return ov_st, 0
         end
 
         return MBR_RESULT_OK, written_count
@@ -712,6 +916,728 @@ region text
         end
 
         return FILESYSTEM_UNKNOWN
+    end
+
+    // ========================================================================
+    // 6. /Volumes Mount Table & OSP v1 ("GSTOR001") Router
+    // ========================================================================
+
+    export function encode_volume_object_id(vol_id: u32, child_object_id: u64): u64
+        return ((vol_id as u64) << 48) | (child_object_id & 0x0000_FFFF_FFFF_FFFF)
+    end
+
+    export function decode_volume_id(composite_object_id: u64): u32
+        return ((composite_object_id >> 48) & 0xFFFF) as u32
+    end
+
+    export function decode_child_object_id(composite_object_id: u64): u64
+        return composite_object_id & 0x0000_FFFF_FFFF_FFFF
+    end
+
+    function router_slot_ptr(router: *VolumesRouter, slot_index: u64): *MountedVolume
+        local base: usize = (&router.slots[0] as usize)
+        local stride: usize = sizeof(MountedVolume) as usize
+        return (base + (slot_index as usize) * stride) as *MountedVolume
+    end
+
+    function router_label_exists(router: *const VolumesRouter, label: *const u8, label_len: u64): bool
+        local idx: u64 = 0
+        while idx < MAX_MOUNTED_VOLUMES do
+            local slot: *const MountedVolume = router_slot_ptr(router as *VolumesRouter, idx) as *const MountedVolume
+            if slot.active ~= 0 and (slot.label_bytes as u64) == label_len then
+                if crypto.compare_bytes(&slot.label[0], label, label_len) == 0 then
+                    return true
+                end
+            end
+            idx = idx + 1
+        end
+        return false
+    end
+
+    // Sanitize an untrusted volume label into a safe UTF-8 /Volumes component name (max 56 bytes
+    // so deduplication suffixes like " 16" always fit inside MAX_VOLUME_LABEL_BYTES = 64).
+    function sanitize_volume_label(raw: *const u8, raw_len: u64, out_buf: *u8): u64
+        local clean_len: u64 = 0
+        if (raw as u64) ~= 0 and raw_len > 0 then
+            local i: u64 = 0
+            while i < raw_len and clean_len < 56 do
+                local b: u8 = raw[i]
+                if b >= 0x20 and b ~= 0x7F and b ~= 0x2F and b ~= 0x5C then
+                    out_buf[clean_len] = b
+                    clean_len = clean_len + 1
+                end
+                i = i + 1
+            end
+        end
+
+        // Trim leading spaces
+        local start: u64 = 0
+        while start < clean_len and out_buf[start] == 0x20 do
+            start = start + 1
+        end
+        if start > 0 then
+            local new_len: u64 = clean_len - start
+            local k: u64 = 0
+            while k < new_len do
+                out_buf[k] = out_buf[start + k]
+                k = k + 1
+            end
+            clean_len = new_len
+        end
+
+        // Trim trailing spaces
+        while clean_len > 0 and out_buf[clean_len - 1] == 0x20 do
+            clean_len = clean_len - 1
+        end
+
+        // Reject empty, ".", or ".." -> fall back to "Volume"
+        if clean_len == 0
+            or (clean_len == 1 and out_buf[0] == 0x2E)
+            or (clean_len == 2 and out_buf[0] == 0x2E and out_buf[1] == 0x2E) then
+            out_buf[0] = 0x56 // 'V'
+            out_buf[1] = 0x6F // 'o'
+            out_buf[2] = 0x6C // 'l'
+            out_buf[3] = 0x75 // 'u'
+            out_buf[4] = 0x6D // 'm'
+            out_buf[5] = 0x65 // 'e'
+            return 6
+        end
+
+        return clean_len
+    end
+
+    export function volumes_router_init(router: *VolumesRouter)
+        if (router as u64) == 0 then
+            return
+        end
+        crypto.zero_bytes(router as *u8, sizeof(VolumesRouter) as u64)
+        router.generation = 1
+    end
+
+    export function volumes_router_get_slot(router: *VolumesRouter, vol_id: u32): *MountedVolume
+        if (router as u64) == 0 or vol_id == 0 or (vol_id as u64) > MAX_MOUNTED_VOLUMES then
+            return 0 as *MountedVolume
+        end
+        local slot: *MountedVolume = router_slot_ptr(router, (vol_id - 1) as u64)
+        if slot.active == 0 then
+            return 0 as *MountedVolume
+        end
+        return slot
+    end
+
+    // Register a new mounted volume with automatic label sanitization & deduplication ("Label", "Label 2", ...).
+    // Returns vol_id (1..16) on success or negative STATUS_* on error.
+    export function volumes_router_mount(
+        router: *VolumesRouter,
+        raw_label: *const u8,
+        raw_label_bytes: u64,
+        fs_kind: u32,
+        read_only: u8,
+        shim_chan_h: u64
+    ): i32
+        if (router as u64) == 0 then
+            return format.STATUS_INVALID
+        end
+
+        local free_idx: u64 = MAX_MOUNTED_VOLUMES
+        local idx: u64 = 0
+        while idx < MAX_MOUNTED_VOLUMES do
+            local probe_slot: *MountedVolume = router_slot_ptr(router, idx)
+            if probe_slot.active == 0 then
+                free_idx = idx
+                break
+            end
+            idx = idx + 1
+        end
+        if free_idx >= MAX_MOUNTED_VOLUMES then
+            return format.STATUS_QUOTA
+        end
+
+        local base_label: [64]u8
+        local candidate: [64]u8
+        crypto.zero_bytes(&base_label[0], 64)
+        crypto.zero_bytes(&candidate[0], 64)
+
+        local base_len: u64 = sanitize_volume_label(raw_label, raw_label_bytes, &base_label[0])
+        crypto.copy_bytes(&candidate[0], &base_label[0], base_len)
+        local final_len: u64 = base_len
+
+        if router_label_exists(router as *const VolumesRouter, &candidate[0], final_len) then
+            local suffix_num: u64 = 2
+            while suffix_num <= MAX_MOUNTED_VOLUMES + 2 do
+                crypto.copy_bytes(&candidate[0], &base_label[0], base_len)
+                local pos: u64 = base_len
+                candidate[pos] = 0x20 // ' '
+                pos = pos + 1
+                if suffix_num >= 10 then
+                    candidate[pos] = (0x30 + (suffix_num / 10)) as u8
+                    pos = pos + 1
+                    candidate[pos] = (0x30 + (suffix_num % 10)) as u8
+                    pos = pos + 1
+                else
+                    candidate[pos] = (0x30 + suffix_num) as u8
+                    pos = pos + 1
+                end
+                if not router_label_exists(router as *const VolumesRouter, &candidate[0], pos) then
+                    final_len = pos
+                    break
+                end
+                suffix_num = suffix_num + 1
+            end
+        end
+
+        local slot: *MountedVolume = router_slot_ptr(router, free_idx)
+        crypto.zero_bytes(slot as *u8, sizeof(MountedVolume) as u64)
+        slot.shim_chan_h = shim_chan_h
+        slot.vol_id = (free_idx + 1) as u32
+        slot.fs_kind = fs_kind
+        slot.read_only = read_only
+        slot.active = 1
+        slot.label_bytes = final_len as u16
+        crypto.copy_bytes(&slot.label[0], &candidate[0], final_len)
+
+        router.mounted_count = router.mounted_count + 1
+        router.generation = router.generation + 1
+        return slot.vol_id as i32
+    end
+
+    export function volumes_router_set_handles(
+        router: *VolumesRouter,
+        vol_id: u32,
+        shim_job_h: u64,
+        shim_proc_h: u64,
+        blk_proxy_chan_h: u64
+    )
+        local slot: *MountedVolume = volumes_router_get_slot(router, vol_id)
+        if (slot as u64) == 0 then
+            return
+        end
+        slot.shim_job_h = shim_job_h
+        slot.shim_proc_h = shim_proc_h
+        slot.blk_proxy_chan_h = blk_proxy_chan_h
+    end
+
+    export function volumes_router_set_slice(
+        router: *VolumesRouter,
+        vol_id: u32,
+        start_sector: u64,
+        sector_count: u64
+    )
+        local slot: *MountedVolume = volumes_router_get_slot(router, vol_id)
+        if (slot as u64) == 0 then
+            return
+        end
+        slot.start_sector = start_sector
+        slot.sector_count = sector_count
+    end
+
+    export function volumes_router_unmount(router: *VolumesRouter, vol_id: u32): i32
+        local slot: *MountedVolume = volumes_router_get_slot(router, vol_id)
+        if (slot as u64) == 0 then
+            return format.STATUS_NOT_FOUND
+        end
+        crypto.zero_bytes(slot as *u8, sizeof(MountedVolume) as u64)
+        if router.mounted_count > 0 then
+            router.mounted_count = router.mounted_count - 1
+        end
+        router.generation = router.generation + 1
+        return format.STATUS_OK
+    end
+
+    function router_write_local_reply(
+        ctx: *RouterDispatchContext,
+        req_hdr: *const protocol.MessageHeader,
+        status: i32,
+        payload_bytes: u32,
+        auxiliary: u32,
+        extra_flags: u16
+    )
+        local hdr_sz: u32 = sizeof(protocol.MessageHeader) as u32
+        if ctx.reply_capacity < hdr_sz then
+            ctx.out_reply_bytes = 0
+            return
+        end
+        local rep_hdr: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+        shim_sdk.write_reply_header(rep_hdr, req_hdr, status, payload_bytes, auxiliary)
+        rep_hdr.flags = rep_hdr.flags | extra_flags
+        ctx.out_reply_bytes = hdr_sz + payload_bytes
+    end
+
+    function is_mutating_osp_operation(op: u16): bool
+        return op == protocol.OPERATION_WRITE_BYTES
+            or op == protocol.OPERATION_SET_FILE_SIZE
+            or op == protocol.OPERATION_CREATE_OBJECT
+            or op == protocol.OPERATION_DELETE_CHILD
+            or op == protocol.OPERATION_RENAME_CHILD
+            or op == protocol.OPERATION_SET_OBJECT_INFO
+            or op == protocol.OPERATION_TRANSACTION_BEGIN
+            or op == protocol.OPERATION_TRANSACTION_COMMIT
+            or op == protocol.OPERATION_TRANSACTION_ABORT
+            or op == protocol.OPERATION_ATTRIBUTE_SET
+            or op == protocol.OPERATION_ATTRIBUTE_DELETE
+            or op == protocol.OPERATION_CLONE_RANGE
+            or op == protocol.OPERATION_SNAPSHOT_CONTROL
+    end
+
+    // Handle an incoming OSP v1 ("GSTOR001") request targeting /Volumes.
+    // Returns:
+    //   ROUTER_ACTION_REPLY_LOCAL (0)  -> reply already written into ctx.reply_buffer (ctx.out_reply_bytes)
+    //   ROUTER_ACTION_FORWARD_SHIM (1) -> ctx.request_buffer rewritten with child object_id; forward to ctx.out_shim_chan_h
+    export function volumes_router_handle_request(
+        router: *VolumesRouter,
+        ctx: *RouterDispatchContext
+    ): i32
+        if (router as u64) == 0 or (ctx as u64) == 0 then
+            return ROUTER_ACTION_REPLY_LOCAL
+        end
+        ctx.out_reply_bytes = 0
+        ctx.out_target_vol_id = 0
+        ctx.out_shim_chan_h = 0
+        ctx.out_original_obj_id = 0
+        ctx.out_original_op = 0
+
+        if (ctx.request_buffer as u64) == 0 or (ctx.reply_buffer as u64) == 0 then
+            return ROUTER_ACTION_REPLY_LOCAL
+        end
+
+        local req_hdr: *protocol.MessageHeader = ctx.request_buffer as *protocol.MessageHeader
+        local v_st: i32 = shim_sdk.validate_request_header(req_hdr as *const protocol.MessageHeader, ctx.request_bytes)
+        if v_st ~= format.STATUS_OK then
+            router_write_local_reply(ctx, 0 as *const protocol.MessageHeader, format.STATUS_INVALID, 0, 0, 0)
+            return ROUTER_ACTION_REPLY_LOCAL
+        end
+
+        // Strip RIGHT_EXEC unconditionally across /Volumes and all mounted removable media
+        local eff_rights: u32 = ctx.session_rights & RIGHTS_NOEXEC_MASK
+        local hdr_sz: u32 = sizeof(protocol.MessageHeader) as u32
+        local pay_ptr: *const u8 = ((ctx.request_buffer as usize) + (hdr_sz as usize)) as *const u8
+        local pay_len: u64 = req_hdr.payload_bytes as u64
+        local rep_pay_ptr: *u8 = ((ctx.reply_buffer as usize) + (hdr_sz as usize)) as *u8
+        local rep_pay_cap: u32 = 0
+        if ctx.reply_capacity > hdr_sz then
+            rep_pay_cap = ctx.reply_capacity - hdr_sz
+        end
+
+        local op: u16 = req_hdr.operation
+        local target_id: u64 = req_hdr.object_id
+        if target_id == 0 then
+            target_id = ROOT_OBJECT_ID
+        end
+
+        // ---- Case A: /Volumes virtual root directory (object_id == 1) ----
+        if target_id == ROOT_OBJECT_ID then
+            local root_rights: u32 = eff_rights & DEFAULT_VOLUMES_RIGHTS_RO
+
+            // Reject all writes directly on /Volumes root with STATUS_READ_ONLY
+            if is_mutating_osp_operation(op) then
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, STATUS_READ_ONLY, 0, 0, 0)
+                return ROUTER_ACTION_REPLY_LOCAL
+            end
+
+            if op == protocol.OPERATION_GET_VOLUME_INFO then
+                if (eff_rights & shim_sdk.RIGHT_INSPECT) == 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local vinfo: protocol.VolumeInfo
+                crypto.zero_bytes(&vinfo as *u8, sizeof(protocol.VolumeInfo) as u64)
+                vinfo.protocol_version = protocol.PROTOCOL_VERSION
+                vinfo.profile_tier = 0
+                vinfo.case_policy = protocol.CASE_SENSITIVE
+                vinfo.capabilities = 0
+                vinfo.max_file_bytes = 0
+                vinfo.max_name_bytes = MAX_VOLUME_LABEL_BYTES
+                vinfo.total_bytes = 0
+                vinfo.free_bytes = 0
+                vinfo.timestamp_granularity_nanoseconds = 1
+                vinfo.preferred_block_bytes = 4096
+                vinfo.active_rights = root_rights
+                local fmt_name: [7]u8
+                fmt_name[0] = 0x76 // 'v'
+                fmt_name[1] = 0x6F // 'o'
+                fmt_name[2] = 0x6C // 'l'
+                fmt_name[3] = 0x75 // 'u'
+                fmt_name[4] = 0x6D // 'm'
+                fmt_name[5] = 0x65 // 'e'
+                fmt_name[6] = 0x73 // 's'
+                local enc: i32 = shim_sdk.encode_volume_info_reply(&vinfo, &fmt_name[0], 7, rep_pay_ptr, rep_pay_cap)
+                if enc < 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, enc, 0, 0, 0)
+                else
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OK, enc as u32, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+                end
+                return ROUTER_ACTION_REPLY_LOCAL
+
+            elseif op == protocol.OPERATION_CLOSE_OBJECT or op == protocol.OPERATION_FLUSH then
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OK, 0, 0, 0)
+                return ROUTER_ACTION_REPLY_LOCAL
+
+            elseif op == protocol.OPERATION_GET_OBJECT_INFO then
+                if (eff_rights & shim_sdk.RIGHT_INSPECT) == 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local info_sz: u32 = sizeof(protocol.ObjectInfo) as u32
+                if rep_pay_cap < info_sz then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local oinfo: *protocol.ObjectInfo = rep_pay_ptr as *protocol.ObjectInfo
+                crypto.zero_bytes(rep_pay_ptr, info_sz as u64)
+                oinfo.object_id = ROOT_OBJECT_ID
+                oinfo.parent_object_id = ROOT_OBJECT_ID
+                oinfo.content_version = router.generation as u64
+                oinfo.modified_nanoseconds = protocol.TIMESTAMP_UNKNOWN
+                oinfo.created_nanoseconds = protocol.TIMESTAMP_UNKNOWN
+                oinfo.direct_child_count = router.mounted_count as u64
+                oinfo.link_count = 1
+                oinfo.kind = protocol.OBJECT_KIND_DIRECTORY
+                oinfo.flags = protocol.OBJECT_INFO_FLAG_READ_ONLY
+                oinfo.effective_rights = root_rights
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+                local rep_h: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+                rep_h.object_id = ROOT_OBJECT_ID
+                return ROUTER_ACTION_REPLY_LOCAL
+
+            elseif op == protocol.OPERATION_LIST_DIRECTORY then
+                if (eff_rights & shim_sdk.RIGHT_ENUMERATE) == 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local fixed_sz: u64 = sizeof(protocol.ListDirectoryRequest) as u64
+                if pay_len < fixed_sz then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_INVALID, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local req: protocol.ListDirectoryRequest
+                crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+                if req.output_slab.slab_id ~= 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_UNSUPPORTED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local cur_sz: u32 = sizeof(protocol.DirectoryCursor) as u32
+                if rep_pay_cap < cur_sz then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local entries_buf: *u8 = ((rep_pay_ptr as usize) + (cur_sz as usize)) as *u8
+                local entries_cap: u32 = rep_pay_cap - cur_sz
+                if entries_cap > shim_sdk.INLINE_PAYLOAD_LIMIT - cur_sz then
+                    entries_cap = shim_sdk.INLINE_PAYLOAD_LIMIT - cur_sz
+                end
+
+                local slot_cursor: u64 = req.cursor.primary
+                local write_off: u32 = 0
+                local entry_count: u32 = 0
+                local exhausted: bool = true
+
+                while slot_cursor < MAX_MOUNTED_VOLUMES do
+                    local slot: *MountedVolume = router_slot_ptr(router, slot_cursor)
+                    if slot.active ~= 0 then
+                        local spec: shim_sdk.DirectoryEntrySpec
+                        spec.object_id = encode_volume_object_id(slot.vol_id, ROOT_OBJECT_ID)
+                        spec.entry_cookie = slot.vol_id as u64
+                        spec.name = &slot.label[0]
+                        spec.name_bytes = slot.label_bytes as u64
+                        spec.kind = protocol.OBJECT_KIND_DIRECTORY
+                        spec.flags = 0
+                        spec.reserved = 0
+                        local pst: i32 = shim_sdk.pack_directory_entry(entries_buf, entries_cap, &write_off, &spec)
+                        if pst == format.STATUS_OUT_OF_RANGE then
+                            if entry_count == 0 then
+                                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                                return ROUTER_ACTION_REPLY_LOCAL
+                            end
+                            exhausted = false
+                            break
+                        elseif pst ~= format.STATUS_OK then
+                            router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, pst, 0, 0, 0)
+                            return ROUTER_ACTION_REPLY_LOCAL
+                        end
+                        entry_count = entry_count + 1
+                    end
+                    slot_cursor = slot_cursor + 1
+                end
+
+                local out_cur: protocol.DirectoryCursor
+                if exhausted then
+                    out_cur.primary = 0
+                    out_cur.secondary = 0
+                else
+                    out_cur.primary = slot_cursor
+                    out_cur.secondary = 1
+                end
+                crypto.copy_bytes(rep_pay_ptr, &out_cur as *const u8, cur_sz as u64)
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OK, cur_sz + write_off, entry_count, protocol.MESSAGE_FLAG_INLINE_DATA)
+                return ROUTER_ACTION_REPLY_LOCAL
+
+            elseif op == protocol.OPERATION_READ_DIRECTORY_ENTRY_NAME then
+                if (eff_rights & shim_sdk.RIGHT_ENUMERATE) == 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local fixed_sz: u64 = sizeof(VolumesReadDirEntryNameReq) as u64
+                if pay_len < fixed_sz then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_INVALID, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local req: VolumesReadDirEntryNameReq
+                crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+                if req.output_slab.slab_id ~= 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_UNSUPPORTED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local slot: *MountedVolume = volumes_router_get_slot(router, req.entry_cookie as u32)
+                if (slot as u64) == 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_NOT_FOUND, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local total_len: u64 = slot.label_bytes as u64
+                local slice_len: u64 = 0
+                if req.byte_offset < total_len then
+                    slice_len = total_len - req.byte_offset
+                    if req.byte_count < slice_len then
+                        slice_len = req.byte_count
+                    end
+                end
+                if slice_len > (rep_pay_cap as u64) then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                if slice_len > 0 then
+                    local src_ptr: *const u8 = pointer_add_const(&slot.label[0], req.byte_offset)
+                    crypto.copy_bytes(rep_pay_ptr, src_ptr, slice_len)
+                end
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OK, slice_len as u32, total_len as u32, protocol.MESSAGE_FLAG_INLINE_DATA)
+                return ROUTER_ACTION_REPLY_LOCAL
+
+            elseif op == protocol.OPERATION_OPEN_CHILD then
+                if (eff_rights & shim_sdk.RIGHT_READ) == 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local fixed_sz: u64 = sizeof(protocol.OpenChildRequest) as u64
+                if pay_len < fixed_sz then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_INVALID, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local req: protocol.OpenChildRequest
+                crypto.copy_bytes(&req as *u8, pay_ptr, fixed_sz)
+                // Enforce noexec unconditionally!
+                if (req.requested_rights & shim_sdk.RIGHT_EXEC) ~= 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                if req.name.slab_id ~= 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_UNSUPPORTED, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local inline_avail: u64 = pay_len - fixed_sz
+                local add_ok, span_end = checked_add_u64(req.name.slab_offset, req.name.byte_count)
+                if not add_ok or span_end > inline_avail or req.name.byte_count == 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_INVALID, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local name_ptr: *const u8 = pointer_add_const(pay_ptr, fixed_sz + req.name.slab_offset)
+                local name_len: u64 = req.name.byte_count
+
+                local matched_slot: *MountedVolume = 0 as *MountedVolume
+                local idx: u64 = 0
+                while idx < MAX_MOUNTED_VOLUMES do
+                    local s: *MountedVolume = router_slot_ptr(router, idx)
+                    if s.active ~= 0 and (s.label_bytes as u64) == name_len then
+                        if crypto.compare_bytes(&s.label[0], name_ptr, name_len) == 0 then
+                            matched_slot = s
+                            break
+                        end
+                    end
+                    idx = idx + 1
+                end
+                if (matched_slot as u64) == 0 then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_NOT_FOUND, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+
+                local info_sz: u32 = sizeof(protocol.ObjectInfo) as u32
+                if rep_pay_cap < info_sz then
+                    router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OUT_OF_RANGE, 0, 0, 0)
+                    return ROUTER_ACTION_REPLY_LOCAL
+                end
+                local composite_id: u64 = encode_volume_object_id(matched_slot.vol_id, ROOT_OBJECT_ID)
+                local vol_rights: u32 = eff_rights
+                if matched_slot.read_only ~= 0 then
+                    vol_rights = vol_rights & (0xFFFF_FFFF ^ shim_sdk.RIGHT_WRITE)
+                end
+                if req.requested_rights ~= 0 then
+                    vol_rights = shim_sdk.attenuate_rights(vol_rights, req.requested_rights)
+                end
+                vol_rights = vol_rights & RIGHTS_NOEXEC_MASK
+
+                local oinfo: *protocol.ObjectInfo = rep_pay_ptr as *protocol.ObjectInfo
+                crypto.zero_bytes(rep_pay_ptr, info_sz as u64)
+                oinfo.object_id = composite_id
+                oinfo.parent_object_id = ROOT_OBJECT_ID
+                oinfo.content_version = 1
+                oinfo.modified_nanoseconds = protocol.TIMESTAMP_UNKNOWN
+                oinfo.created_nanoseconds = protocol.TIMESTAMP_UNKNOWN
+                oinfo.link_count = 1
+                oinfo.kind = protocol.OBJECT_KIND_DIRECTORY
+                if matched_slot.read_only ~= 0 then
+                    oinfo.flags = protocol.OBJECT_INFO_FLAG_READ_ONLY
+                else
+                    oinfo.flags = 0
+                end
+                oinfo.effective_rights = vol_rights
+
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_OK, info_sz, 0, protocol.MESSAGE_FLAG_INLINE_DATA)
+                local rep_h: *protocol.MessageHeader = ctx.reply_buffer as *protocol.MessageHeader
+                rep_h.object_id = composite_id
+                return ROUTER_ACTION_REPLY_LOCAL
+            end
+
+            router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_UNSUPPORTED, 0, 0, 0)
+            return ROUTER_ACTION_REPLY_LOCAL
+        end
+
+        // ---- Case B: Composite object_id = (vol_id << 48) | child_object_id -> Route to Shim ----
+        local vol_id: u32 = decode_volume_id(target_id)
+        local child_id: u64 = decode_child_object_id(target_id)
+        if vol_id == 0 or (vol_id as u64) > MAX_MOUNTED_VOLUMES or child_id == 0 then
+            router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_NOT_FOUND, 0, 0, 0)
+            return ROUTER_ACTION_REPLY_LOCAL
+        end
+
+        local slot: *MountedVolume = volumes_router_get_slot(router, vol_id)
+        if (slot as u64) == 0 then
+            router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_NOT_FOUND, 0, 0, 0)
+            return ROUTER_ACTION_REPLY_LOCAL
+        end
+
+        // Enforce noexec on forwarded OPEN_CHILD / CREATE_OBJECT requests
+        if op == protocol.OPERATION_OPEN_CHILD and pay_len >= (sizeof(protocol.OpenChildRequest) as u64) then
+            local oreq: protocol.OpenChildRequest
+            crypto.copy_bytes(&oreq as *u8, pay_ptr, sizeof(protocol.OpenChildRequest) as u64)
+            if (oreq.requested_rights & shim_sdk.RIGHT_EXEC) ~= 0 then
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                return ROUTER_ACTION_REPLY_LOCAL
+            end
+        elseif op == protocol.OPERATION_CREATE_OBJECT and pay_len >= (sizeof(protocol.CreateObjectRequest) as u64) then
+            local creq: protocol.CreateObjectRequest
+            crypto.copy_bytes(&creq as *u8, pay_ptr, sizeof(protocol.CreateObjectRequest) as u64)
+            if (creq.requested_rights & shim_sdk.RIGHT_EXEC) ~= 0 then
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_ACCESS_DENIED, 0, 0, 0)
+                return ROUTER_ACTION_REPLY_LOCAL
+            end
+        end
+
+        // Enforce read-only mount policy before forwarding mutating ops to shim
+        if slot.read_only ~= 0 and is_mutating_osp_operation(op) then
+            router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, STATUS_READ_ONLY, 0, 0, 0)
+            return ROUTER_ACTION_REPLY_LOCAL
+        end
+
+        // For RENAME_CHILD, verify destination_directory_id belongs to the same vol_id and strip vol_id tag
+        if op == protocol.OPERATION_RENAME_CHILD then
+            local rsz: u64 = sizeof(protocol.RenameChildRequest) as u64
+            if pay_len < rsz then
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_INVALID, 0, 0, 0)
+                return ROUTER_ACTION_REPLY_LOCAL
+            end
+            local mut_pay: *protocol.RenameChildRequest = ((ctx.request_buffer as usize) + (hdr_sz as usize)) as *protocol.RenameChildRequest
+            local dst_vol: u32 = decode_volume_id(mut_pay.destination_directory_id)
+            local dst_child: u64 = decode_child_object_id(mut_pay.destination_directory_id)
+            if dst_vol ~= vol_id or dst_child == 0 then
+                router_write_local_reply(ctx, req_hdr as *const protocol.MessageHeader, format.STATUS_INVALID, 0, 0, 0)
+                return ROUTER_ACTION_REPLY_LOCAL
+            end
+            mut_pay.destination_directory_id = dst_child
+        end
+
+        // Rewrite request header object_id cleanly to the shim's local child_id
+        ctx.out_target_vol_id = vol_id
+        ctx.out_shim_chan_h = slot.shim_chan_h
+        ctx.out_original_obj_id = target_id
+        ctx.out_original_op = op
+        req_hdr.object_id = child_id
+        return ROUTER_ACTION_FORWARD_SHIM
+    end
+
+    // Rewrite a shim's OSP v1 reply in-place: tags returned object_ids with (vol_id << 48),
+    // masks volume root parent_object_id to /Volumes (1), and strips RIGHT_EXEC unconditionally.
+    export function volumes_router_rewrite_shim_reply(
+        vol_id: u32,
+        original_op: u16,
+        reply_buffer: *u8,
+        reply_bytes: u32
+    ): i32
+        local hdr_sz: u32 = sizeof(protocol.MessageHeader) as u32
+        if (reply_buffer as u64) == 0 or reply_bytes < hdr_sz then
+            return format.STATUS_INVALID
+        end
+        if vol_id == 0 or (vol_id as u64) > MAX_MOUNTED_VOLUMES then
+            return format.STATUS_INVALID
+        end
+
+        local rep_hdr: *protocol.MessageHeader = reply_buffer as *protocol.MessageHeader
+        if rep_hdr.object_id ~= 0 then
+            rep_hdr.object_id = encode_volume_object_id(vol_id, rep_hdr.object_id)
+        end
+
+        if rep_hdr.status ~= format.STATUS_OK then
+            return format.STATUS_OK
+        end
+
+        local pay_ptr: *u8 = ((reply_buffer as usize) + (hdr_sz as usize)) as *u8
+        local pay_bytes: u32 = reply_bytes - hdr_sz
+
+        if original_op == protocol.OPERATION_GET_OBJECT_INFO
+            or original_op == protocol.OPERATION_OPEN_CHILD
+            or original_op == protocol.OPERATION_CREATE_OBJECT then
+            local info_sz: u32 = sizeof(protocol.ObjectInfo) as u32
+            if pay_bytes >= info_sz then
+                local oinfo: *protocol.ObjectInfo = pay_ptr as *protocol.ObjectInfo
+                local child_id: u64 = decode_child_object_id(oinfo.object_id)
+                if child_id ~= 0 then
+                    oinfo.object_id = encode_volume_object_id(vol_id, child_id)
+                end
+                if child_id == ROOT_OBJECT_ID then
+                    oinfo.parent_object_id = ROOT_OBJECT_ID
+                elseif oinfo.parent_object_id ~= 0 then
+                    oinfo.parent_object_id = encode_volume_object_id(vol_id, oinfo.parent_object_id)
+                end
+                oinfo.effective_rights = oinfo.effective_rights & RIGHTS_NOEXEC_MASK
+            end
+
+        elseif original_op == protocol.OPERATION_GET_VOLUME_INFO then
+            local vinfo_sz: u32 = sizeof(protocol.VolumeInfo) as u32
+            if pay_bytes >= vinfo_sz then
+                local vinfo: *protocol.VolumeInfo = pay_ptr as *protocol.VolumeInfo
+                vinfo.active_rights = vinfo.active_rights & RIGHTS_NOEXEC_MASK
+            end
+
+        elseif original_op == protocol.OPERATION_LIST_DIRECTORY then
+            local cur_sz: u32 = sizeof(protocol.DirectoryCursor) as u32
+            local ent_sz: u32 = sizeof(protocol.DirectoryListEntry) as u32
+            if pay_bytes >= cur_sz then
+                local entry_count: u32 = rep_hdr.auxiliary
+                local off: u64 = cur_sz as u64
+                local i: u32 = 0
+                while i < entry_count do
+                    if off + (ent_sz as u64) > (pay_bytes as u64) then
+                        break
+                    end
+                    local ent: *protocol.DirectoryListEntry = ((pay_ptr as usize) + (off as usize)) as *protocol.DirectoryListEntry
+                    if ent.object_id ~= 0 then
+                        ent.object_id = encode_volume_object_id(vol_id, ent.object_id)
+                    end
+                    local padded_inline: u64 = format.align_up_8(ent.inline_name_bytes as u64)
+                    off = off + (ent_sz as u64) + padded_inline
+                    i = i + 1
+                end
+            end
+        end
+
+        return format.STATUS_OK
     end
 
 end
