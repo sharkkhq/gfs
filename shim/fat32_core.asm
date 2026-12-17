@@ -233,84 +233,201 @@ assert DirScanEntry.name_len == 36
 assert DirScanEntry.short_name == 40
 assert DirScanEntry.reserved1 == 51
 
+if_abi win64_x64
+    contract is_power_of_two_u32
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract is_power_of_two_u32
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract checked_add_u64
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract checked_add_u64
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0, abi.ret1
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract checked_mul_u64
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract checked_mul_u64
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0, abi.ret1
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract read_u16_le
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract read_u16_le
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract read_u32_le
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract read_u32_le
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract write_u16_le
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract write_u16_le
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract write_u32_le
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract write_u32_le
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract ascii_upper
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract ascii_upper
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract ascii_lower
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract ascii_lower
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract names_equal_ci
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract names_equal_ci
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract sfn_checksum
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract sfn_checksum
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
 // hydro: function fat32_build_volume_info(vol: *const Fat32Volume, session_rights: u32, out_info: *protocol.VolumeInfo)
+if_abi win64_x64
+    contract fat32_build_volume_info
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract fat32_build_volume_info
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract is_dos_device_name
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract is_dos_device_name
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 contract validate_fat32_create_name
     inputs    abi.arg0, abi.arg1, abi.arg2
@@ -318,17 +435,35 @@ contract validate_fat32_create_name
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract decode_utf16_to_utf8
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract decode_utf16_to_utf8
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0, abi.ret1
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract encode_utf8_to_utf16
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract encode_utf8_to_utf16
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0, abi.ret1
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 contract read_sector
     inputs    abi.arg0, abi.arg1, abi.arg2
@@ -342,17 +477,35 @@ contract write_sector
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract cluster_first_sector
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract cluster_first_sector
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract cluster_valid
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract cluster_valid
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 contract read_fat_entry
     inputs    abi.arg0, abi.arg1
@@ -403,23 +556,50 @@ contract fat32_validate_chain
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract find_object_by_id
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract find_object_by_id
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract find_object_by_location
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract find_object_by_location
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract intern_object
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract intern_object
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   abi.ret0, abi.ret1
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 contract read_dir_entry_at
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
@@ -439,47 +619,110 @@ contract sync_object_dir_entry
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract extract_lfn_slot
+        inputs    abi.arg0, abi.arg1, abi.arg2
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract extract_lfn_slot
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract write_lfn_slot
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract write_lfn_slot
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
     outputs   none
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract decode_short_name
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract decode_short_name
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract is_dot_or_dotdot_sfn
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract is_dot_or_dotdot_sfn
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract sanitize_volume_label
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract sanitize_volume_label
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract scan_directory_next
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract scan_directory_next
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract lookup_dir_entry
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract lookup_dir_entry
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 contract short_name_exists_in_dir
     inputs    abi.arg0, abi.arg1, abi.arg2
@@ -488,11 +731,20 @@ contract short_name_exists_in_dir
     stack_net 0
 end
 // hydro: function fat32_mount_bpb(vol: *Fat32Volume, backend: *const storage_io.StorageBackend, hw_block_bytes: u32, partition_bytes: u64, read_only: u32): i32
+if_abi win64_x64
+    contract fat32_mount_bpb
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract fat32_mount_bpb
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 // hydro: function fat32_get_object_info(vol: *Fat32Volume, object_id: u64, session_rights: u32, out_info: *protocol.ObjectInfo): i32
 contract fat32_get_object_info
@@ -502,42 +754,96 @@ contract fat32_get_object_info
     stack_net 0
 end
 // hydro: function fat32_open_child(vol: *Fat32Volume, parent_id: u64, name: *const u8, name_len: u64, out_object_id: *u64): i32
+if_abi win64_x64
+    contract fat32_open_child
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract fat32_open_child
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+end
 // hydro: function fat32_read_bytes(vol: *Fat32Volume, object_id: u64, file_offset: u64, dst: *u8, byte_count: u64, out_bytes_read: *u64): i32
+if_abi win64_x64
+    contract fat32_read_bytes
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract fat32_read_bytes
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract is_valid_83_char
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract is_valid_83_char
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract hex_digit_upper
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract hex_digit_upper
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract hash_name_u16
+        inputs    abi.arg0, abi.arg1
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract hash_name_u16
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract generate_short_name
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract generate_short_name
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0, abi.ret1
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 contract allocate_dir_slots
     inputs    abi.arg0, abi.arg1, abi.arg2
@@ -552,11 +858,20 @@ contract write_directory_entry_with_lfn
     stack_net 0
 end
 // hydro: function fat32_create_object(vol: *Fat32Volume, parent_id: u64, kind: u16, name: *const u8, name_len: u64, out_object_id: *u64): i32
+if_abi win64_x64
+    contract fat32_create_object
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract fat32_create_object
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 contract ensure_file_clusters
     inputs    abi.arg0, abi.arg1, abi.arg2
@@ -565,11 +880,20 @@ contract ensure_file_clusters
     stack_net 0
 end
 // hydro: function fat32_write_bytes(vol: *Fat32Volume, object_id: u64, file_offset: u64, src: *const u8, byte_count: u64, out_bytes_written: *u64): i32
+if_abi win64_x64
+    contract fat32_write_bytes
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract fat32_write_bytes
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 // hydro: function fat32_set_file_size(vol: *Fat32Volume, object_id: u64, new_size: u64): i32
 contract fat32_set_file_size
@@ -578,11 +902,20 @@ contract fat32_set_file_size
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract unlink_dir_slots
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract unlink_dir_slots
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
     stack_net 0
+end
 end
 contract is_directory_empty
     inputs    abi.arg0, abi.arg1
@@ -611,23 +944,50 @@ contract fat32_flush
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+if_abi win64_x64
+    contract write_reply
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   none
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract write_reply
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5
     outputs   none
     clobbers  abi.volatile_gp, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract resolve_inline_span
+        inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
+        outputs   abi.ret0, abi.ret1
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract resolve_inline_span
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0, abi.ret1
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
 end
+end
+if_abi win64_x64
+    contract resolve_target_id
+        inputs    abi.arg0
+        outputs   abi.ret0
+        clobbers  abi.volatile_gp, flags
+        stack_net 0
+    end
+else
 contract resolve_target_id
     inputs    abi.arg0
     outputs   abi.ret0
     clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
     stack_net 0
+end
 end
 // hydro: function fat32_handle_request(vol: *Fat32Volume, ctx: *DispatchContext): i32
 contract fat32_handle_request
@@ -637,15 +997,19 @@ contract fat32_handle_request
     stack_net 0
 end
 region text
+// @hydro-local is_power_of_two_u32 value u32 fat32_core.hydro 206 1 0 0 4 7
+// @loc fat32_core.hydro:206
 align 4
 is_power_of_two_u32:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.s0, locals(e0: u64), align 16
             r_s0 := a0
+            r_s0:32 := r_s0:32
+        // @loc fat32_core.hydro:207
             t0 := r_s0
             t1 = 0
             if t0 ~= t1 then
@@ -677,26 +1041,27 @@ is_power_of_two_u32:
         ret
     end
 
+// @hydro-local checked_add_u64 left u64 fat32_core.hydro 210 1 0 0 8 7
+// @hydro-local checked_add_u64 right u64 fat32_core.hydro 210 1 1 0 8 7
+// @hydro-local checked_add_u64 max_u64 u64 fat32_core.hydro 211 1 2 0 8 6
+// @loc fat32_core.hydro:210
 align 4
 checked_add_u64:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
         frame save abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-            movi @t0, 18446744073709551615
-            r_s2 := t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:211
+            movi @r_s2, 18446744073709551615
+        // @loc fat32_core.hydro:212
             t0 := r_s2
-            t1 := r_s1
-            t0 -= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >u t1 then
+            t0 -= r_s1
+            if r_s0 >u t0 then
+        // @loc fat32_core.hydro:213
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -704,11 +1069,11 @@ checked_add_u64:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:215
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
-            t1 := r_s1
-            t0 += t1
+            t0 += r_s1
             r1 := t0
             r0 = mem64[stack + frame.e0]
         .ret:
@@ -716,71 +1081,67 @@ checked_add_u64:
         ret
     end
 
+// @hydro-local checked_mul_u64 left u64 fat32_core.hydro 218 0 0 0 8 3
+// @hydro-local checked_mul_u64 right u64 fat32_core.hydro 218 0 0 8 8 3
+// @hydro-local checked_mul_u64 max_u64 u64 fat32_core.hydro 222 1 3 0 8 6
+// @hydro-local checked_mul_u64 half_max u64 fat32_core.hydro 223 1 4 0 8 6
+// @hydro-local checked_mul_u64 result u64 fat32_core.hydro 224 1 2 0 8 6
+// @hydro-local checked_mul_u64 multiplicand u64 fat32_core.hydro 225 1 0 0 8 6
+// @hydro-local checked_mul_u64 multiplier u64 fat32_core.hydro 226 1 1 0 8 6
+// @loc fat32_core.hydro:218
 align 4
 checked_mul_u64:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, e0: u64), align 16
             mem64[stack + frame.l0] = a0
             mem64[stack + frame.l1] = a1
+        // @loc fat32_core.hydro:219
             t0 = mem64[stack + frame.l0]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 0 then
+                goto .L2
             end
+            t0 = mem64[stack + frame.l1]
             if t0 ~= 0 then
                 goto .L1
             end
-            t0 = mem64[stack + frame.l1]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L1:
-            if t0 ~= 0 then
+            .L2:
+        // @loc fat32_core.hydro:220
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
+            .L1:
+        // @loc fat32_core.hydro:222
+            movi @r_s3, 18446744073709551615
+        // @loc fat32_core.hydro:223
+            movi @r_s4, 9223372036854775807
+        // @loc fat32_core.hydro:224
+            r_s2 = 0
+        // @loc fat32_core.hydro:225
+            r_s0 = mem64[stack + frame.l0]
+        // @loc fat32_core.hydro:226
+            r_s1 = mem64[stack + frame.l1]
+        // @loc fat32_core.hydro:227
+            .L3:
+            if r_s1 <=u 0 then
+                goto .L4
             end
-            movi @t0, 18446744073709551615
-            r_s3 := t0
-            movi @t0, 9223372036854775807
-            r_s4 := t0
-            t0 = 0
-            r_s2 := t0
-            t0 = mem64[stack + frame.l0]
-            r_s0 := t0
-            t0 = mem64[stack + frame.l1]
-            r_s1 := t0
-            .L2:
-            t0 := r_s1
-            t1 = 0
-            if t0 <=u t1 then
-                goto .L3
-            end
+        // @loc fat32_core.hydro:228
             t0 := r_s1
             t1 = 1
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:229
             t0 := r_s3
-            t1 := r_s0
-            t0 -= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >u t1 then
+            t0 -= r_s0
+            if r_s2 >u t0 then
+        // @loc fat32_core.hydro:230
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -788,20 +1149,20 @@ checked_mul_u64:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:232
             t0 := r_s2
-            t1 := r_s0
-            t0 += t1
+            t0 += r_s0
             r_s2 := t0
             end
+        // @loc fat32_core.hydro:234
             t0 := r_s1
             t0 >>= 1
             r_s1 := t0
-            t0 := r_s1
-            t1 = 0
-            if t0 >u t1 then
-            t0 := r_s0
-            t1 := r_s4
-            if t0 >u t1 then
+        // @loc fat32_core.hydro:235
+            if r_s1 >u 0 then
+        // @loc fat32_core.hydro:236
+            if r_s0 >u r_s4 then
+        // @loc fat32_core.hydro:237
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -809,12 +1170,14 @@ checked_mul_u64:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:239
             t0 := r_s0
             t0 <<= 1
             r_s0 := t0
             end
-            goto .L2
-            .L3:
+            goto .L3
+            .L4:
+        // @loc fat32_core.hydro:242
             t0 = 1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -825,33 +1188,32 @@ checked_mul_u64:
         ret
     end
 
+// @hydro-local read_u16_le data const*u8 fat32_core.hydro 245 1 0 0 8 7
+// @hydro-local read_u16_le offset u64 fat32_core.hydro 245 1 1 0 8 7
+// @hydro-local read_u16_le b0 u16 fat32_core.hydro 246 1 2 0 2 6
+// @hydro-local read_u16_le b1 u16 fat32_core.hydro 247 1 3 0 2 6
+// @loc fat32_core.hydro:245
 align 4
 read_u16_le:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
         frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:246
+            t0 = mem8[r_s0 + r_s1]
             t0 = zext16(t0)
             r_s2 := t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:247
             t0 := r_s1
             t0 += 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s0 + t0]
             t0 = zext16(t0)
             r_s3 := t0
+        // @loc fat32_core.hydro:248
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -866,51 +1228,46 @@ read_u16_le:
         ret
     end
 
+// @hydro-local read_u32_le data const*u8 fat32_core.hydro 251 1 0 0 8 7
+// @hydro-local read_u32_le offset u64 fat32_core.hydro 251 1 1 0 8 7
+// @hydro-local read_u32_le b0 u32 fat32_core.hydro 252 1 2 0 4 6
+// @hydro-local read_u32_le b1 u32 fat32_core.hydro 253 1 3 0 4 6
+// @hydro-local read_u32_le b2 u32 fat32_core.hydro 254 1 4 0 4 6
+// @hydro-local read_u32_le b3 u32 fat32_core.hydro 255 0 0 0 4 2
+// @loc fat32_core.hydro:251
 align 4
 read_u32_le:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), align 16
             r_s0 := a0
             r_s1 := a1
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:252
+            t0 = mem8[r_s0 + r_s1]
             t0:32 := t0:32
             r_s2 := t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:253
             t0 := r_s1
             t0 += 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s0 + t0]
             t0:32 := t0:32
             r_s3 := t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:254
             t0 := r_s1
             t0 += 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s0 + t0]
             t0:32 := t0:32
             r_s4 := t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:255
             t0 := r_s1
             t0 += 3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s0 + t0]
             t0:32 := t0:32
             mem64[stack + frame.l5] = t0
+        // @loc fat32_core.hydro:256
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s3
@@ -939,10 +1296,14 @@ read_u32_le:
         ret
     end
 
+// @hydro-local write_u16_le data *u8 fat32_core.hydro 259 1 0 0 8 7
+// @hydro-local write_u16_le offset u64 fat32_core.hydro 259 1 1 0 8 7
+// @hydro-local write_u16_le value u16 fat32_core.hydro 259 1 2 0 2 7
+// @loc fat32_core.hydro:259
 align 4
 write_u16_le:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
@@ -950,18 +1311,14 @@ write_u16_le:
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            r_s2 = zext16(r_s2)
+        // @loc fat32_core.hydro:260
             t0 := r_s2
             t1 = 255
             t0 &= t1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s0 + r_s1] = t0
+        // @loc fat32_core.hydro:261
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -981,10 +1338,14 @@ write_u16_le:
         ret
     end
 
+// @hydro-local write_u32_le data *u8 fat32_core.hydro 264 1 0 0 8 7
+// @hydro-local write_u32_le offset u64 fat32_core.hydro 264 1 1 0 8 7
+// @hydro-local write_u32_le value u32 fat32_core.hydro 264 1 2 0 4 7
+// @loc fat32_core.hydro:264
 align 4
 write_u32_le:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
@@ -992,18 +1353,14 @@ write_u32_le:
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            r_s2:32 := r_s2:32
+        // @loc fat32_core.hydro:265
             t0 := r_s2
             t1 = 255
             t0 &= t1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s0 + r_s1] = t0
+        // @loc fat32_core.hydro:266
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -1018,6 +1375,7 @@ write_u32_le:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:267
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -1032,6 +1390,7 @@ write_u32_le:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:268
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -1051,40 +1410,33 @@ write_u32_le:
         ret
     end
 
+// @hydro-local ascii_upper ch u8 fat32_core.hydro 271 1 0 0 1 7
+// @loc fat32_core.hydro:271
 align 4
 ascii_upper:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-            t0 := r_s0
-            t1 = 97
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            r_s0 = zext8(r_s0)
+        // @loc fat32_core.hydro:272
+            if r_s0 <u 97 then
+                goto .L5
             end
-            if t0 == 0 then
-                goto .L4
+            if r_s0 >u 122 then
+                goto .L5
             end
-            t0 := r_s0
-            t1 = 122
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L4:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:273
             t0 := r_s0
             t0 -= 32
             t0 = zext8(t0)
             r0 := t0
             goto .ret
-            end
+            .L5:
+        // @loc fat32_core.hydro:275
             t0 := r_s0
             r0 := t0
         .ret:
@@ -1092,40 +1444,33 @@ ascii_upper:
         ret
     end
 
+// @hydro-local ascii_lower ch u8 fat32_core.hydro 278 1 0 0 1 7
+// @loc fat32_core.hydro:278
 align 4
 ascii_lower:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-            t0 := r_s0
-            t1 = 65
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            r_s0 = zext8(r_s0)
+        // @loc fat32_core.hydro:279
+            if r_s0 <u 65 then
+                goto .L6
             end
-            if t0 == 0 then
-                goto .L5
+            if r_s0 >u 90 then
+                goto .L6
             end
-            t0 := r_s0
-            t1 = 90
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L5:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:280
             t0 := r_s0
             t0 += 32
             t0 = zext8(t0)
             r0 := t0
             goto .ret
-            end
+            .L6:
+        // @loc fat32_core.hydro:282
             t0 := r_s0
             r0 := t0
         .ret:
@@ -1133,64 +1478,65 @@ ascii_lower:
         ret
     end
 
+// @hydro-local names_equal_ci a const*u8 fat32_core.hydro 285 1 2 0 8 7
+// @hydro-local names_equal_ci a_len u64 fat32_core.hydro 285 1 1 0 8 7
+// @hydro-local names_equal_ci b const*u8 fat32_core.hydro 285 1 3 0 8 7
+// @hydro-local names_equal_ci b_len u64 fat32_core.hydro 285 1 4 0 8 7
+// @hydro-local names_equal_ci i u64 fat32_core.hydro 289 1 0 0 8 6
+// @loc fat32_core.hydro:285
 align 4
 names_equal_ci:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s2 := a0
             r_s1 := a1
             r_s3 := a2
             r_s4 := a3
-            t0 := r_s1
-            t1 := r_s4
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:286
+            if r_s1 ~= r_s4 then
+        // @loc fat32_core.hydro:287
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 = 0
-            r_s0 := t0
-            .L6:
-            t0 := r_s0
-            t1 := r_s1
-            if t0 >=u t1 then
-                goto .L7
+        // @loc fat32_core.hydro:289
+            r_s0 = 0
+        // @loc fat32_core.hydro:290
+            .L7:
+            if r_s0 >=u r_s1 then
+                goto .L8
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:291
+            t0 = mem8[r_s2 + r_s0]
             a0 := t0
             invoke ascii_upper
             t0 := r0
+            t0 = zext8(t0)
             mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s3 + r_s0]
             a0 := t0
             invoke ascii_upper
             t0 := r0
+            t0 = zext8(t0)
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc fat32_core.hydro:292
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:294
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L6
-            .L7:
+            goto .L7
+            .L8:
+        // @loc fat32_core.hydro:296
             t0 = 1
             r0 := t0
         .ret:
@@ -1198,25 +1544,30 @@ names_equal_ci:
         ret
     end
 
+// @hydro-local sfn_checksum short_name const*u8 fat32_core.hydro 299 1 3 0 8 7
+// @hydro-local sfn_checksum sum u8 fat32_core.hydro 300 1 1 0 1 6
+// @hydro-local sfn_checksum i u64 fat32_core.hydro 301 1 0 0 8 6
+// @hydro-local sfn_checksum rotated u8 fat32_core.hydro 303 1 2 0 1 6
+// @loc fat32_core.hydro:299
 align 4
 sfn_checksum:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s3 := a0
-            t0 = 0
-            r_s1 := t0
-            t0 = 0
-            r_s0 := t0
-            .L8:
-            t0 := r_s0
-            t1 = 11
-            if t0 >=u t1 then
-                goto .L9
+        // @loc fat32_core.hydro:300
+            r_s1 = 0
+        // @loc fat32_core.hydro:301
+            r_s0 = 0
+        // @loc fat32_core.hydro:302
+            .L9:
+            if r_s0 >=u 11 then
+                goto .L10
             end
+        // @loc fat32_core.hydro:303
             t0 := r_s1
             t1 = 1
             t0 &= t1
@@ -1230,25 +1581,23 @@ sfn_checksum:
             t0 |= t1
             t0 = zext8(t0)
             r_s2 := t0
+        // @loc fat32_core.hydro:304
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s3 + r_s0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 = zext8(t0)
             t0 = zext8(t0)
             r_s1 := t0
+        // @loc fat32_core.hydro:305
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L8
-            .L9:
+            goto .L9
+            .L10:
+        // @loc fat32_core.hydro:307
             t0 := r_s1
             r0 := t0
         .ret:
@@ -1256,46 +1605,46 @@ sfn_checksum:
         ret
     end
 
+// @hydro-local fat32_build_volume_info vol const*Fat32Volume fat32_core.hydro 312 1 1 0 8 7
+// @hydro-local fat32_build_volume_info session_rights u32 fat32_core.hydro 313 1 3 0 4 7
+// @hydro-local fat32_build_volume_info out_info *protocol.VolumeInfo fat32_core.hydro 314 1 0 0 8 7
+// @hydro-local fat32_build_volume_info caps u64 fat32_core.hydro 321 1 2 0 8 6
+// @hydro-local fat32_build_volume_info total_b u64 fat32_core.hydro 329 1 4 0 8 6
+// @hydro-local fat32_build_volume_info free_b u64 fat32_core.hydro 330 0 0 0 8 2
+// @loc fat32_core.hydro:311
 align 4
 fat32_build_volume_info:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, e0: u64), align 16
             r_s1 := a0
             r_s3 := a1
+            r_s3:32 := r_s3:32
             r_s0 := a2
+        // @loc fat32_core.hydro:316
             t0 := r_s0
             a0 := t0
             t0 = 112
             a1 := t0
             invoke crypto.zero_bytes
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:317
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 4
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0] = t0
+        // @loc fat32_core.hydro:318
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            t0 := r_s0
-            t0 += 6
-            mem64[stack + frame.e0] = t0
+            mem16[r_s0 + 4] = t0
+        // @loc fat32_core.hydro:319
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            movi @t0, 8388608
-            r_s2 := t0
-            t0 := r_s1
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+            mem16[r_s0 + 6] = t0
+        // @loc fat32_core.hydro:321
+            movi @r_s2, 8388608
+        // @loc fat32_core.hydro:322
+            t0 = mem32[r_s1 + 84]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:323
             t0 := r_s2
             t1 = 1
             t0 |= t1
@@ -1303,62 +1652,39 @@ fat32_build_volume_info:
             t0 |= t1
             r_s2 := t0
             end
-            t0 := r_s0
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:325
             t0 := r_s2
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 16
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 8] = t0
+        // @loc fat32_core.hydro:326
             movi @t0, 4294967295
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 24
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 16] = t0
+        // @loc fat32_core.hydro:327
             t0 = 765
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s1
-            t0 += 64
-            t0 = mem32[t0]
+            mem64[r_s0 + 24] = t0
+        // @loc fat32_core.hydro:329
+            t0 = mem32[r_s1 + 64]
             a0 := t0
-            t0 := r_s1
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 40]
             a1 := t0
             invoke checked_mul_u64
             r_s4 := r1
-            t0 := r_s1
-            t0 += 72
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:330
+            t0 = mem32[r_s1 + 72]
             a0 := t0
-            t0 := r_s1
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 40]
             a1 := t0
             invoke checked_mul_u64
             mem64[stack + frame.l5] = r1
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:331
             t0 := r_s4
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 40
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 32] = t0
+        // @loc fat32_core.hydro:332
             t0 = mem64[stack + frame.l5]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 48
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 40] = t0
+        // @loc fat32_core.hydro:333
             movi @t0, 2000000000
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
+            mem64[r_s0 + 48] = t0
+        // @loc fat32_core.hydro:335
             t0 := r_s0
             t0 += 56
             mem64[stack + frame.e0] = t0
@@ -1370,6 +1696,7 @@ fat32_build_volume_info:
             movi @t0, 15276355093050425343
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:336
             t0 := r_s0
             t0 += 56
             mem64[stack + frame.e0] = t0
@@ -1381,6 +1708,7 @@ fat32_build_volume_info:
             movi @t0, 10376293541730058240
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:339
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1391,6 +1719,7 @@ fat32_build_volume_info:
             t0 = 70
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:340
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1401,6 +1730,7 @@ fat32_build_volume_info:
             t0 = 65
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:341
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1411,6 +1741,7 @@ fat32_build_volume_info:
             t0 = 84
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:342
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1421,6 +1752,7 @@ fat32_build_volume_info:
             t0 = 51
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:343
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1431,6 +1763,7 @@ fat32_build_volume_info:
             t0 = 50
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:344
             t0 := r_s0
             t0 += 72
             mem64[stack + frame.e0] = t0
@@ -1438,417 +1771,238 @@ fat32_build_volume_info:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 8
-            a1 := t0
-            t0 := r_s1
-            t0 += 80
-            t0 = mem32[t0]
+            a1 = 8
+            t0 = mem32[r_s1 + 80]
             a2 := t0
             invoke write_u32_le
-            t0 := r_s0
-            t0 += 88
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 40
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 92
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:346
+            t0 = mem32[r_s1 + 40]
+            mem32[r_s0 + 88] = t0
+        // @loc fat32_core.hydro:348
             t0 := r_s3
             movi @t1, 4294967231
             t0 &= t1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 96
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 92] = t0
+        // @loc fat32_core.hydro:349
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 96] = t0
         .ret:
         end
         ret
     end
 
+// @hydro-local is_dos_device_name name const*u8 fat32_core.hydro 356 1 1 0 8 7
+// @hydro-local is_dos_device_name name_len u64 fat32_core.hydro 356 1 2 0 8 7
+// @hydro-local is_dos_device_name base_len u64 fat32_core.hydro 358 1 0 0 8 6
+// @hydro-local is_dos_device_name c0 u8 fat32_core.hydro 367 1 3 0 1 6
+// @hydro-local is_dos_device_name c1 u8 fat32_core.hydro 368 1 4 0 1 6
+// @hydro-local is_dos_device_name c2 u8 fat32_core.hydro 369 0 0 0 1 2
+// @hydro-local is_dos_device_name c0 u8 fat32_core.hydro 375 0 0 8 1 2
+// @hydro-local is_dos_device_name c1 u8 fat32_core.hydro 376 0 0 16 1 2
+// @hydro-local is_dos_device_name c2 u8 fat32_core.hydro 377 0 0 24 1 2
+// @hydro-local is_dos_device_name c3 u8 fat32_core.hydro 378 0 0 32 1 2
+// @loc fat32_core.hydro:356
 align 4
 is_dos_device_name:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l5: u64, l6: u64, l7: u64, l8: u64, l9: u64), align 16
             r_s1 := a0
             r_s2 := a1
-            t0 = 0
-            r_s0 := t0
-            .L10:
-            t0 := r_s0
-            t1 := r_s2
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
+        // @loc fat32_core.hydro:358
+            r_s0 = 0
+        // @loc fat32_core.hydro:359
+            .L11:
+            if r_s0 >=u r_s2 then
                 goto .L12
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 46
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = mem8[r_s1 + r_s0]
+            if t0 == 46 then
+                goto .L12
             end
-            .L12:
-            if t0 == 0 then
-                goto .L11
-            end
+        // @loc fat32_core.hydro:360
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L10
-            .L11:
+            goto .L11
+            .L12:
+        // @loc fat32_core.hydro:363
             .L13:
-            t0 := r_s0
-            t1 = 0
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L15
-            end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 -= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L15:
-            if t0 == 0 then
+            if r_s0 <=u 0 then
                 goto .L14
             end
+            t0 := r_s0
+            t0 -= 1
+            t0 = mem8[r_s1 + t0]
+            if t0 ~= 32 then
+                goto .L14
+            end
+        // @loc fat32_core.hydro:364
             t0 := r_s0
             t0 -= 1
             r_s0 := t0
             goto .L13
             .L14:
-            t0 := r_s0
-            t1 = 3
-            if t0 == t1 then
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:366
+            if r_s0 == 3 then
+        // @loc fat32_core.hydro:367
+            t0 = mem8[r_s1]
             a0 := t0
             invoke ascii_upper
             t0 := r0
+            t0 = zext8(t0)
             r_s3 := t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:368
+            t0 = mem8[r_s1 + 1]
             a0 := t0
             invoke ascii_upper
             t0 := r0
+            t0 = zext8(t0)
             r_s4 := t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:369
+            t0 = mem8[r_s1 + 2]
             a0 := t0
             invoke ascii_upper
             t0 := r0
+            t0 = zext8(t0)
             mem64[stack + frame.l5] = t0
-            t0 := r_s3
-            t1 = 67
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:370
+            if r_s3 ~= 67 then
+                goto .L15
             end
-            if t0 == 0 then
-                goto .L17
+            if r_s4 ~= 79 then
+                goto .L15
             end
-            t0 := r_s4
-            t1 = 79
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = mem64[stack + frame.l5]
+            if t0 ~= 78 then
+                goto .L15
             end
-            .L17:
-            if t0 == 0 then
+            t0 = 1
+            r0 := t0
+            goto .ret
+            .L15:
+        // @loc fat32_core.hydro:371
+            if r_s3 ~= 78 then
+                goto .L16
+            end
+            if r_s4 ~= 85 then
                 goto .L16
             end
             t0 = mem64[stack + frame.l5]
-            t1 = 78
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 76 then
+                goto .L16
             end
-            .L16:
-            if t0 ~= 0 then
             t0 = 1
             r0 := t0
             goto .ret
+            .L16:
+        // @loc fat32_core.hydro:372
+            if r_s3 ~= 65 then
+                goto .L17
             end
-            t0 := r_s3
-            t1 = 78
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if r_s4 ~= 85 then
+                goto .L17
             end
-            if t0 == 0 then
-                goto .L19
+            t0 = mem64[stack + frame.l5]
+            if t0 ~= 88 then
+                goto .L17
             end
-            t0 := r_s4
-            t1 = 85
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = 1
+            r0 := t0
+            goto .ret
+            .L17:
+        // @loc fat32_core.hydro:373
+            if r_s3 ~= 80 then
+                goto .L18
             end
-            .L19:
-            if t0 == 0 then
+            if r_s4 ~= 82 then
                 goto .L18
             end
             t0 = mem64[stack + frame.l5]
-            t1 = 76
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 78 then
+                goto .L18
             end
-            .L18:
-            if t0 ~= 0 then
             t0 = 1
             r0 := t0
             goto .ret
-            end
-            t0 := r_s3
-            t1 = 65
-            if t0 == t1 then
-                t0 = 1
+            .L18:
             else
-                t0 = 0
+        // @loc fat32_core.hydro:374
+            if r_s0 == 4 then
+        // @loc fat32_core.hydro:375
+            t0 = mem8[r_s1]
+            a0 := t0
+            invoke ascii_upper
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:376
+            t0 = mem8[r_s1 + 1]
+            a0 := t0
+            invoke ascii_upper
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:377
+            t0 = mem8[r_s1 + 2]
+            a0 := t0
+            invoke ascii_upper
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:378
+            t0 = mem8[r_s1 + 3]
+            mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:379
+            t0 = mem64[stack + frame.l9]
+            if t0 <u 49 then
+                goto .L19
             end
-            if t0 == 0 then
-                goto .L21
+            t0 = mem64[stack + frame.l9]
+            if t0 >u 57 then
+                goto .L19
             end
-            t0 := r_s4
-            t1 = 85
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L21:
-            if t0 == 0 then
+        // @loc fat32_core.hydro:380
+            t0 = mem64[stack + frame.l6]
+            if t0 ~= 67 then
                 goto .L20
             end
-            t0 = mem64[stack + frame.l5]
-            t1 = 88
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = mem64[stack + frame.l7]
+            if t0 ~= 79 then
+                goto .L20
             end
+            t0 = mem64[stack + frame.l8]
+            if t0 ~= 77 then
+                goto .L20
+            end
+            t0 = 1
+            r0 := t0
+            goto .ret
             .L20:
-            if t0 ~= 0 then
-            t0 = 1
-            r0 := t0
-            goto .ret
-            end
-            t0 := r_s3
-            t1 = 80
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L23
-            end
-            t0 := r_s4
-            t1 = 82
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L23:
-            if t0 == 0 then
-                goto .L22
-            end
-            t0 = mem64[stack + frame.l5]
-            t1 = 78
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L22:
-            if t0 ~= 0 then
-            t0 = 1
-            r0 := t0
-            goto .ret
-            end
-            else
-            t0 := r_s0
-            t1 = 4
-            if t0 == t1 then
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            a0 := t0
-            invoke ascii_upper
-            t0 := r0
-            mem64[stack + frame.l6] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            a0 := t0
-            invoke ascii_upper
-            t0 := r0
-            mem64[stack + frame.l7] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            a0 := t0
-            invoke ascii_upper
-            t0 := r0
-            mem64[stack + frame.l8] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            mem64[stack + frame.l9] = t0
-            t0 = mem64[stack + frame.l9]
-            t1 = 49
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L24
-            end
-            t0 = mem64[stack + frame.l9]
-            t1 = 57
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L24:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:381
             t0 = mem64[stack + frame.l6]
-            t1 = 67
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L26
+            if t0 ~= 76 then
+                goto .L21
             end
             t0 = mem64[stack + frame.l7]
-            t1 = 79
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L26:
-            if t0 == 0 then
-                goto .L25
+            if t0 ~= 80 then
+                goto .L21
             end
             t0 = mem64[stack + frame.l8]
-            t1 = 77
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 84 then
+                goto .L21
             end
-            .L25:
-            if t0 ~= 0 then
             t0 = 1
             r0 := t0
             goto .ret
-            end
-            t0 = mem64[stack + frame.l6]
-            t1 = 76
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L28
-            end
-            t0 = mem64[stack + frame.l7]
-            t1 = 80
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L28:
-            if t0 == 0 then
-                goto .L27
-            end
-            t0 = mem64[stack + frame.l8]
-            t1 = 84
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L27:
-            if t0 ~= 0 then
-            t0 = 1
-            r0 := t0
-            goto .ret
+            .L21:
+            .L19:
             end
             end
-            end
-            end
+        // @loc fat32_core.hydro:384
             t0 = 0
             r0 := t0
         .ret:
@@ -1856,82 +2010,77 @@ is_dos_device_name:
         ret
     end
 
+// @hydro-local validate_fat32_create_name vol const*Fat32Volume fat32_core.hydro 388 1 4 0 8 7
+// @hydro-local validate_fat32_create_name name const*u8 fat32_core.hydro 389 1 0 0 8 7
+// @hydro-local validate_fat32_create_name name_len u64 fat32_core.hydro 390 1 1 0 8 7
+// @hydro-local validate_fat32_create_name info protocol.VolumeInfo fat32_core.hydro 392 0 0 0 112 2
+// @hydro-local validate_fat32_create_name st i32 fat32_core.hydro 394 1 2 0 4 6
+// @hydro-local validate_fat32_create_name last u8 fat32_core.hydro 399 1 3 0 1 6
+// @loc fat32_core.hydro:387
 align 4
 validate_fat32_create_name:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u8[112], e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l3: u8[112]), align 16
             r_s4 := a0
             r_s0 := a1
             r_s1 := a2
-            t0 := r_s4
-            a0 := t0
-            movi @t0, 786584
-            a1 := t0
+        // @loc fat32_core.hydro:392
+        // @loc fat32_core.hydro:393
+            a0 := r_s4
+            movi @a1, 786584
             addr_stack @t0, frame.l3
             a2 := t0
             invoke fat32_build_volume_info
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
+        // @loc fat32_core.hydro:394
+            a0 := r_s0
+            a1 := r_s1
             addr_stack @t0, frame.l3
             a2 := t0
             invoke shim_sdk.validate_component_name
             t0 := r0
+            t0 = sext32(t0)
             r_s2 := t0
-            t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:395
+            if r_s2 ~= 0 then
+        // @loc fat32_core.hydro:396
             t0 := r_s2
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:399
             t0 := r_s1
             t0 -= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s0 + t0]
             r_s3 := t0
-            t0 := r_s3
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:400
+            if r_s3 == 32 then
+                goto .L23
             end
-            if t0 ~= 0 then
-                goto .L29
+            if r_s3 ~= 46 then
+                goto .L22
             end
-            t0 := r_s3
-            t1 = 46
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L29:
-            if t0 ~= 0 then
+            .L23:
+        // @loc fat32_core.hydro:401
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
+            .L22:
+        // @loc fat32_core.hydro:403
+            a0 := r_s0
+            a1 := r_s1
             invoke is_dos_device_name
             t0 := r0
             if t0 ~= 0 then
+        // @loc fat32_core.hydro:404
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:406
             t0 = 0
             r0 := t0
         .ret:
@@ -1939,68 +2088,69 @@ validate_fat32_create_name:
         ret
     end
 
+// @hydro-local decode_utf16_to_utf8 units const*u16 fat32_core.hydro 416 0 0 0 8 3
+// @hydro-local decode_utf16_to_utf8 max_units u32 fat32_core.hydro 417 0 0 8 4 3
+// @hydro-local decode_utf16_to_utf8 out_buf *u8 fat32_core.hydro 418 1 2 0 8 7
+// @hydro-local decode_utf16_to_utf8 out_cap u64 fat32_core.hydro 419 0 0 16 8 3
+// @hydro-local decode_utf16_to_utf8 i u32 fat32_core.hydro 421 1 3 0 4 6
+// @hydro-local decode_utf16_to_utf8 out_pos u64 fat32_core.hydro 422 1 0 0 8 6
+// @hydro-local decode_utf16_to_utf8 u u16 fat32_core.hydro 424 1 4 0 2 6
+// @hydro-local decode_utf16_to_utf8 cp u32 fat32_core.hydro 428 1 1 0 4 6
+// @hydro-local decode_utf16_to_utf8 lo u16 fat32_core.hydro 434 0 0 24 2 2
+// @loc fat32_core.hydro:415
 align 4
 decode_utf16_to_utf8:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l3: u64, l8: u64, e0: u64, e1: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l3: u64, l8: u64, e0: u64), align 16
             mem64[stack + frame.l0] = a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             r_s2 := a2
             mem64[stack + frame.l3] = a3
-            t0 = 0
-            r_s3 := t0
-            t0 = 0
-            r_s0 := t0
-            .L30:
-            t0 := r_s3
-            t1 = mem64[stack + frame.l1]
-            if t0 >=u t1 then
-                goto .L31
+        // @loc fat32_core.hydro:421
+            r_s3 = 0
+        // @loc fat32_core.hydro:422
+            r_s0 = 0
+        // @loc fat32_core.hydro:423
+            .L24:
+            t0 = mem64[stack + frame.l1]
+            if r_s3 >=u t0 then
+                goto .L25
             end
-            t0 = mem64[stack + frame.l0]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            t0 <<= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem16[t0]
+        // @loc fat32_core.hydro:424
+            t1 = mem64[stack + frame.l0]
+            t0 = mem16[t1 + r_s3 * 2]
             r_s4 := t0
-            t0 := r_s4
-            t1 = 0
-            if t0 == t1 then
-            goto .L31
+        // @loc fat32_core.hydro:425
+            if r_s4 == 0 then
+        // @loc fat32_core.hydro:426
+            goto .L25
             end
+        // @loc fat32_core.hydro:428
             t0 := r_s4
             t0:32 := t0:32
             r_s1 := t0
-            t0 := r_s4
-            t1 = 55296
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:429
+            t0 = 55296
+            if r_s4 <u t0 then
+                goto .L26
             end
-            if t0 == 0 then
-                goto .L32
+            t0 = 56319
+            if r_s4 >u t0 then
+                goto .L26
             end
-            t0 := r_s4
-            t1 = 56319
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L32:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:431
             t0 := r_s3
             t0 += 1
             t0:32 := t0:32
             t1 = mem64[stack + frame.l1]
             if t0 >=u t1 then
+        // @loc fat32_core.hydro:432
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2008,44 +2158,35 @@ decode_utf16_to_utf8:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 = mem64[stack + frame.l0]
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:434
             t0 := r_s3
             t0 += 1
             t0:32 := t0:32
-            t0 <<= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem16[t0]
+            t0:32 := t0:32
+            t1 = mem64[stack + frame.l0]
+            t0 = mem16[t1 + t0 * 2]
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:435
             t0 = mem64[stack + frame.l8]
             t1 = 56320
             if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L33
+                goto .L28
             end
             t0 = mem64[stack + frame.l8]
             t1 = 57343
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u t1 then
+                goto .L27
             end
-            .L33:
-            if t0 ~= 0 then
+            .L28:
+        // @loc fat32_core.hydro:436
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
-            movi @t0, 65536
-            mem64[stack + frame.e0] = t0
+            .L27:
+        // @loc fat32_core.hydro:438
             t0 := r_s4
             t1 = 55296
             t0 -= t1
@@ -2053,60 +2194,54 @@ decode_utf16_to_utf8:
             t0:32 := t0:32
             t0 <<= 10
             t0:32 := t0:32
-            mem64[stack + frame.e1] = t0
+            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l8]
             t1 = 56320
             t0 -= t1
             t0 = zext16(t0)
             t0:32 := t0:32
             t1 := t0
-            t0 = mem64[stack + frame.e1]
-            t0 |= t1
-            t1 := t0
             t0 = mem64[stack + frame.e0]
+            t0 |= t1
+            movi @t1, 65536
             t0 += t1
             t0:32 := t0:32
             r_s1 := t0
+        // @loc fat32_core.hydro:439
             t0 := r_s3
             t0 += 2
             t0:32 := t0:32
             r_s3 := t0
-            else
-            t0 := r_s4
-            t1 = 56320
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            goto .L29
+            .L26:
+        // @loc fat32_core.hydro:440
+            t0 = 56320
+            if r_s4 <u t0 then
+                goto .L30
             end
-            if t0 == 0 then
-                goto .L34
+            t0 = 57343
+            if r_s4 >u t0 then
+                goto .L30
             end
-            t0 := r_s4
-            t1 = 57343
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L34:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:442
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            else
+            goto .L31
+            .L30:
+        // @loc fat32_core.hydro:444
             t0 := r_s3
             t0 += 1
             t0:32 := t0:32
             r_s3 := t0
-            end
-            end
-            t0 := r_s1
-            t1 = 128
-            if t0 <u t1 then
+            .L31:
+            .L29:
+        // @loc fat32_core.hydro:447
+            if r_s1 <u 128 then
+        // @loc fat32_core.hydro:448
             t0 := r_s0
             t0 += 1
             t1 = mem64[stack + frame.l3]
@@ -2118,23 +2253,18 @@ decode_utf16_to_utf8:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:449
             t0 := r_s1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s2 + r_s0] = t0
+        // @loc fat32_core.hydro:450
             t0 := r_s0
             t0 += 1
             r_s0 := t0
             else
-            t0 := r_s1
-            t1 = 2048
-            if t0 <u t1 then
+        // @loc fat32_core.hydro:451
+            if r_s1 <u 2048 then
+        // @loc fat32_core.hydro:452
             t0 := r_s0
             t0 += 2
             t1 = mem64[stack + frame.l3]
@@ -2146,22 +2276,14 @@ decode_utf16_to_utf8:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 192
-            mem64[stack + frame.e1] = t0
+        // @loc fat32_core.hydro:453
             t0 := r_s1
             t0 >>= 6
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 192
             t0 |= t1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s2 + r_s0] = t0
+        // @loc fat32_core.hydro:454
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -2169,24 +2291,23 @@ decode_utf16_to_utf8:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 128
-            mem64[stack + frame.e1] = t0
             t0 := r_s1
             t1 = 63
             t0 &= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 128
             t0 |= t1
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:455
             t0 := r_s0
             t0 += 2
             r_s0 := t0
             else
-            t0 := r_s1
-            movi @t1, 65536
-            if t0 <u t1 then
+        // @loc fat32_core.hydro:456
+            movi @t0, 65536
+            if r_s1 <u t0 then
+        // @loc fat32_core.hydro:457
             t0 := r_s0
             t0 += 3
             t1 = mem64[stack + frame.l3]
@@ -2198,22 +2319,14 @@ decode_utf16_to_utf8:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 224
-            mem64[stack + frame.e1] = t0
+        // @loc fat32_core.hydro:458
             t0 := r_s1
             t0 >>= 12
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 224
             t0 |= t1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s2 + r_s0] = t0
+        // @loc fat32_core.hydro:459
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -2221,18 +2334,16 @@ decode_utf16_to_utf8:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 128
-            mem64[stack + frame.e1] = t0
             t0 := r_s1
             t0 >>= 6
             t1 = 63
             t0 &= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 128
             t0 |= t1
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:460
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -2240,21 +2351,20 @@ decode_utf16_to_utf8:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 128
-            mem64[stack + frame.e1] = t0
             t0 := r_s1
             t1 = 63
             t0 &= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 128
             t0 |= t1
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:461
             t0 := r_s0
             t0 += 3
             r_s0 := t0
             else
+        // @loc fat32_core.hydro:463
             t0 := r_s0
             t0 += 4
             t1 = mem64[stack + frame.l3]
@@ -2266,22 +2376,14 @@ decode_utf16_to_utf8:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 240
-            mem64[stack + frame.e1] = t0
+        // @loc fat32_core.hydro:464
             t0 := r_s1
             t0 >>= 18
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 240
             t0 |= t1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s2 + r_s0] = t0
+        // @loc fat32_core.hydro:465
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -2289,18 +2391,16 @@ decode_utf16_to_utf8:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 128
-            mem64[stack + frame.e1] = t0
             t0 := r_s1
             t0 >>= 12
             t1 = 63
             t0 &= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 128
             t0 |= t1
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:466
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -2308,18 +2408,16 @@ decode_utf16_to_utf8:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 128
-            mem64[stack + frame.e1] = t0
             t0 := r_s1
             t0 >>= 6
             t1 = 63
             t0 &= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 128
             t0 |= t1
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:467
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -2327,25 +2425,24 @@ decode_utf16_to_utf8:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 128
-            mem64[stack + frame.e1] = t0
             t0 := r_s1
             t1 = 63
             t0 &= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 128
             t0 |= t1
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:468
             t0 := r_s0
             t0 += 4
             r_s0 := t0
             end
             end
             end
-            goto .L30
-            .L31:
+            goto .L24
+            .L25:
+        // @loc fat32_core.hydro:471
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -2356,52 +2453,68 @@ decode_utf16_to_utf8:
         ret
     end
 
+// @hydro-local encode_utf8_to_utf16 src const*u8 fat32_core.hydro 477 1 4 0 8 7
+// @hydro-local encode_utf8_to_utf16 src_len u64 fat32_core.hydro 478 0 0 0 8 3
+// @hydro-local encode_utf8_to_utf16 out_units *u16 fat32_core.hydro 479 0 0 8 8 3
+// @hydro-local encode_utf8_to_utf16 max_units u32 fat32_core.hydro 480 0 0 16 4 3
+// @hydro-local encode_utf8_to_utf16 i u64 fat32_core.hydro 482 1 0 0 8 6
+// @hydro-local encode_utf8_to_utf16 u_pos u32 fat32_core.hydro 483 1 2 0 4 6
+// @hydro-local encode_utf8_to_utf16 b0 u8 fat32_core.hydro 485 1 3 0 1 6
+// @hydro-local encode_utf8_to_utf16 cp u32 fat32_core.hydro 486 1 1 0 4 6
+// @hydro-local encode_utf8_to_utf16 b1 u8 fat32_core.hydro 492 0 0 24 1 2
+// @hydro-local encode_utf8_to_utf16 b1 u8 fat32_core.hydro 499 0 0 32 1 2
+// @hydro-local encode_utf8_to_utf16 b2 u8 fat32_core.hydro 500 0 0 40 1 2
+// @hydro-local encode_utf8_to_utf16 b1 u8 fat32_core.hydro 507 0 0 48 1 2
+// @hydro-local encode_utf8_to_utf16 b2 u8 fat32_core.hydro 508 0 0 56 1 2
+// @hydro-local encode_utf8_to_utf16 b3 u8 fat32_core.hydro 509 0 0 64 1 2
+// @hydro-local encode_utf8_to_utf16 sub u32 fat32_core.hydro 529 0 0 72 4 2
+// @loc fat32_core.hydro:476
 align 4
 encode_utf8_to_utf16:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, e0: u64, e1: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, e0: u64), align 16
             r_s4 := a0
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
-            mem64[stack + frame.l3] = a3
-            t0 = 0
-            r_s0 := t0
-            t0 = 0
-            r_s2 := t0
-            .L35:
-            t0 := r_s0
-            t1 = mem64[stack + frame.l1]
-            if t0 >=u t1 then
-                goto .L36
+            t0 := a3
+            t0:32 := t0:32
+            mem64[stack + frame.l3] = t0
+        // @loc fat32_core.hydro:482
+            r_s0 = 0
+        // @loc fat32_core.hydro:483
+            r_s2 = 0
+        // @loc fat32_core.hydro:484
+            .L32:
+            t0 = mem64[stack + frame.l1]
+            if r_s0 >=u t0 then
+                goto .L33
             end
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:485
+            t0 = mem8[r_s4 + r_s0]
             r_s3 := t0
-            t0 = 0
-            r_s1 := t0
-            t0 := r_s3
-            t1 = 128
-            if t0 <u t1 then
+        // @loc fat32_core.hydro:486
+            r_s1 = 0
+        // @loc fat32_core.hydro:487
+            if r_s3 <u 128 then
+        // @loc fat32_core.hydro:488
             t0 := r_s3
             t0:32 := t0:32
             r_s1 := t0
+        // @loc fat32_core.hydro:489
             t0 := r_s0
             t0 += 1
             r_s0 := t0
             else
+        // @loc fat32_core.hydro:490
             t0 := r_s3
             t1 = 224
             t0 &= t1
-            t1 = 192
-            if t0 == t1 then
+            if t0 == 192 then
+        // @loc fat32_core.hydro:491
             t0 := r_s0
             t0 += 1
             t1 = mem64[stack + frame.l1]
@@ -2413,19 +2526,16 @@ encode_utf8_to_utf16:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:492
             t0 := r_s0
             t0 += 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s4 + t0]
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:493
             t0 = mem64[stack + frame.l8]
             t1 = 192
             t0 &= t1
-            t1 = 128
-            if t0 ~= t1 then
+            if t0 ~= 128 then
             movi @t0, 18446744073709551615
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2433,6 +2543,7 @@ encode_utf8_to_utf16:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:494
             t0 := r_s3
             t1 = 31
             t0 &= t1
@@ -2448,9 +2559,8 @@ encode_utf8_to_utf16:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             r_s1 := t0
-            t0 := r_s1
-            t1 = 128
-            if t0 <u t1 then
+        // @loc fat32_core.hydro:495
+            if r_s1 <u 128 then
             movi @t0, 18446744073709551615
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2458,15 +2568,17 @@ encode_utf8_to_utf16:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:496
             t0 := r_s0
             t0 += 2
             r_s0 := t0
             else
+        // @loc fat32_core.hydro:497
             t0 := r_s3
             t1 = 240
             t0 &= t1
-            t1 = 224
-            if t0 == t1 then
+            if t0 == 224 then
+        // @loc fat32_core.hydro:498
             t0 := r_s0
             t0 += 2
             t1 = mem64[stack + frame.l1]
@@ -2478,52 +2590,38 @@ encode_utf8_to_utf16:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:499
             t0 := r_s0
             t0 += 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s4 + t0]
             mem64[stack + frame.l9] = t0
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:500
             t0 := r_s0
             t0 += 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s4 + t0]
             mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:501
             t0 = mem64[stack + frame.l9]
             t1 = 192
             t0 &= t1
-            t1 = 128
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L37
+            if t0 ~= 128 then
+                goto .L35
             end
             t0 = mem64[stack + frame.l10]
             t1 = 192
             t0 &= t1
-            t1 = 128
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 128 then
+                goto .L34
             end
-            .L37:
-            if t0 ~= 0 then
+            .L35:
             movi @t0, 18446744073709551615
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L34:
+        // @loc fat32_core.hydro:502
             t0 := r_s3
             t1 = 15
             t0 &= t1
@@ -2549,52 +2647,37 @@ encode_utf8_to_utf16:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             r_s1 := t0
-            t0 := r_s1
-            t1 = 2048
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:503
+            if r_s1 <u 2048 then
+                goto .L37
             end
-            if t0 ~= 0 then
-                goto .L38
+            t0 = 55296
+            if r_s1 <u t0 then
+                goto .L36
             end
-            t0 := r_s1
-            t1 = 55296
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = 57343
+            if r_s1 >u t0 then
+                goto .L36
             end
-            if t0 == 0 then
-                goto .L39
-            end
-            t0 := r_s1
-            t1 = 57343
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L39:
-            .L38:
-            if t0 ~= 0 then
+            .L37:
             movi @t0, 18446744073709551615
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L36:
+        // @loc fat32_core.hydro:504
             t0 := r_s0
             t0 += 3
             r_s0 := t0
             else
+        // @loc fat32_core.hydro:505
             t0 := r_s3
             t1 = 248
             t0 &= t1
-            t1 = 240
-            if t0 == t1 then
+            if t0 == 240 then
+        // @loc fat32_core.hydro:506
             t0 := r_s0
             t0 += 3
             t1 = mem64[stack + frame.l1]
@@ -2606,73 +2689,50 @@ encode_utf8_to_utf16:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:507
             t0 := r_s0
             t0 += 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s4 + t0]
             mem64[stack + frame.l11] = t0
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:508
             t0 := r_s0
             t0 += 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s4 + t0]
             mem64[stack + frame.l12] = t0
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:509
             t0 := r_s0
             t0 += 3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s4 + t0]
             mem64[stack + frame.l13] = t0
+        // @loc fat32_core.hydro:510
             t0 = mem64[stack + frame.l11]
             t1 = 192
             t0 &= t1
-            t1 = 128
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L41
+            if t0 ~= 128 then
+                goto .L39
             end
             t0 = mem64[stack + frame.l12]
             t1 = 192
             t0 &= t1
-            t1 = 128
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L41:
-            if t0 ~= 0 then
-                goto .L40
+            if t0 ~= 128 then
+                goto .L39
             end
             t0 = mem64[stack + frame.l13]
             t1 = 192
             t0 &= t1
-            t1 = 128
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 128 then
+                goto .L38
             end
-            .L40:
-            if t0 ~= 0 then
+            .L39:
+        // @loc fat32_core.hydro:511
             movi @t0, 18446744073709551615
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L38:
+        // @loc fat32_core.hydro:513
             t0 := r_s3
             t1 = 7
             t0 &= t1
@@ -2708,36 +2768,29 @@ encode_utf8_to_utf16:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             r_s1 := t0
-            t0 := r_s1
-            movi @t1, 65536
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:517
+            movi @t0, 65536
+            if r_s1 <u t0 then
+                goto .L41
             end
-            if t0 ~= 0 then
-                goto .L42
+            movi @t0, 1114111
+            if r_s1 <=u t0 then
+                goto .L40
             end
-            t0 := r_s1
-            movi @t1, 1114111
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L42:
-            if t0 ~= 0 then
+            .L41:
             movi @t0, 18446744073709551615
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L40:
+        // @loc fat32_core.hydro:518
             t0 := r_s0
             t0 += 4
             r_s0 := t0
             else
+        // @loc fat32_core.hydro:520
             movi @t0, 18446744073709551615
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -2748,9 +2801,10 @@ encode_utf8_to_utf16:
             end
             end
             end
-            t0 := r_s1
-            movi @t1, 65536
-            if t0 <u t1 then
+        // @loc fat32_core.hydro:523
+            movi @t0, 65536
+            if r_s1 <u t0 then
+        // @loc fat32_core.hydro:524
             t0 := r_s2
             t0 += 1
             t0:32 := t0:32
@@ -2763,22 +2817,18 @@ encode_utf8_to_utf16:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 = mem64[stack + frame.l2]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 <<= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:525
             t0 := r_s1
             t0 = zext16(t0)
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
+            t1 = mem64[stack + frame.l2]
+            mem16[t1 + r_s2 * 2] = t0
+        // @loc fat32_core.hydro:526
             t0 := r_s2
             t0 += 1
             t0:32 := t0:32
             r_s2 := t0
             else
+        // @loc fat32_core.hydro:528
             t0 := r_s2
             t0 += 2
             t0:32 := t0:32
@@ -2791,28 +2841,21 @@ encode_utf8_to_utf16:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:529
             t0 := r_s1
             movi @t1, 65536
             t0 -= t1
             t0:32 := t0:32
             mem64[stack + frame.l14] = t0
-            t0 = mem64[stack + frame.l2]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 <<= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 55296
-            mem64[stack + frame.e1] = t0
+        // @loc fat32_core.hydro:530
             t0 = mem64[stack + frame.l14]
             t0 >>= 10
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 55296
             t0 |= t1
             t0 = zext16(t0)
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
+            t1 = mem64[stack + frame.l2]
+            mem16[t1 + r_s2 * 2] = t0
+        // @loc fat32_core.hydro:531
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -2822,24 +2865,23 @@ encode_utf8_to_utf16:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 = 56320
-            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l14]
             t1 = 1023
             t0 &= t1
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 56320
             t0 |= t1
             t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:532
             t0 := r_s2
             t0 += 2
             t0:32 := t0:32
             r_s2 := t0
             end
-            goto .L35
-            .L36:
+            goto .L32
+            .L33:
+        // @loc fat32_core.hydro:535
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -2850,10 +2892,14 @@ encode_utf8_to_utf16:
         ret
     end
 
+// @hydro-local read_sector vol *Fat32Volume fat32_core.hydro 542 1 0 0 8 7
+// @hydro-local read_sector sector u64 fat32_core.hydro 542 1 1 0 8 7
+// @hydro-local read_sector dst *u8 fat32_core.hydro 542 1 2 0 8 7
+// @loc fat32_core.hydro:542
 align 4
 read_sector:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
@@ -2861,105 +2907,103 @@ read_sector:
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
+        // @loc fat32_core.hydro:543
+            t0 = mem64[r_s0 + 8]
+            if r_s1 >=u t0 then
+        // @loc fat32_core.hydro:544
             movi @t0, 18446744073709551598
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:546
+            t0 = mem64[r_s0]
             a0 := t0
-            t0 := r_s1
-            a1 := t0
-            t0 = 1
-            a2 := t0
-            t0 := r_s2
-            a3 := t0
+            a1 := r_s1
+            a2 = 1
+            a3 := r_s2
             invoke storage_io.read_blocks
         .ret:
         end
         ret
     end
 
+// @hydro-local write_sector vol *Fat32Volume fat32_core.hydro 549 1 0 0 8 7
+// @hydro-local write_sector sector u64 fat32_core.hydro 549 1 1 0 8 7
+// @hydro-local write_sector src const*u8 fat32_core.hydro 549 1 2 0 8 7
+// @loc fat32_core.hydro:549
 align 4
 write_sector:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(e0: u64), outargs 48, align 16
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
-            t0 := r_s0
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:550
+            t0 = mem32[r_s0 + 84]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:551
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
+        // @loc fat32_core.hydro:553
+            t0 = mem64[r_s0 + 8]
+            if r_s1 >=u t0 then
+        // @loc fat32_core.hydro:554
             movi @t0, 18446744073709551598
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:556
+            t0 = mem64[r_s0]
             a0 := t0
-            t0 := r_s1
-            a1 := t0
-            t0 = 1
-            a2 := t0
-            t0 := r_s2
-            a3 := t0
+            a1 := r_s1
+            a2 = 1
+            a3 := r_s2
             t0 = 0
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke storage_io.write_blocks
         .ret:
         end
         ret
     end
 
+// @hydro-local cluster_first_sector vol const*Fat32Volume fat32_core.hydro 559 1 0 0 8 7
+// @hydro-local cluster_first_sector cluster u32 fat32_core.hydro 559 1 1 0 4 7
+// @hydro-local cluster_first_sector rel u64 fat32_core.hydro 560 1 2 0 8 6
+// @loc fat32_core.hydro:559
 align 4
 cluster_first_sector:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
         frame save abi.s0, abi.s1, abi.s2, locals(e0: u64, e1: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
+        // @loc fat32_core.hydro:560
             t0 := r_s1
             t0 -= 2
             t0:32 := t0:32
             r_s2 := t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:561
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t0 += 36
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 36]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 *= t1
@@ -2972,16 +3016,21 @@ cluster_first_sector:
         ret
     end
 
+// @hydro-local cluster_valid vol const*Fat32Volume fat32_core.hydro 564 1 1 0 8 7
+// @hydro-local cluster_valid cluster u32 fat32_core.hydro 564 1 0 0 4 7
+// @loc fat32_core.hydro:564
 align 4
 cluster_valid:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
         frame save abi.s0, abi.s1, locals(e0: u64), align 16
             r_s1 := a0
             r_s0 := a1
+            r_s0:32 := r_s0:32
+        // @loc fat32_core.hydro:565
             t0 := r_s0
             t1 = 2
             if t0 >=u t1 then
@@ -2990,13 +3039,11 @@ cluster_valid:
                 t0 = 0
             end
             if t0 == 0 then
-                goto .L43
+                goto .L42
             end
             t0 := r_s0
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 64
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 64]
             t0 += 2
             t0:32 := t0:32
             t1 := t0
@@ -3006,51 +3053,63 @@ cluster_valid:
             else
                 t0 = 0
             end
-            .L43:
+            .L42:
             r0 := t0
         .ret:
         end
         ret
     end
 
+// @hydro-local read_fat_entry vol *Fat32Volume fat32_core.hydro 569 1 0 0 8 7
+// @hydro-local read_fat_entry cluster u32 fat32_core.hydro 569 1 1 0 4 7
+// @hydro-local read_fat_entry byte_off u64 fat32_core.hydro 573 1 2 0 8 6
+// @hydro-local read_fat_entry fat_sec_off u64 fat32_core.hydro 574 1 4 0 8 6
+// @hydro-local read_fat_entry in_sec_off u64 fat32_core.hydro 575 0 0 0 8 2
+// @hydro-local read_fat_entry fat_start u64 fat32_core.hydro 576 0 0 8 8 2
+// @hydro-local read_fat_entry st i32 fat32_core.hydro 577 1 3 0 4 6
+// @hydro-local read_fat_entry raw u32 fat32_core.hydro 581 0 0 16 4 2
+// @loc fat32_core.hydro:569
 align 4
 read_fat_entry:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l7: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
             r_s1 := a1
+            r_s1:32 := r_s1:32
+        // @loc fat32_core.hydro:570
             t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
-            invoke cluster_valid
-            t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+            mem64[stack + frame.e0] = t0
+            if r_s1 <u 2 then
+                goto .L44
             end
-            if t0 ~= 0 then
+            t0 = mem64[stack + frame.e0]
+            t0 = mem32[t0 + 64]
+            t0 += 2
+            t0:32 := t0:32
+            if r_s1 <u t0 then
+                goto .L43
+            end
+            .L44:
+        // @loc fat32_core.hydro:571
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L43:
+        // @loc fat32_core.hydro:573
             t0 := r_s1
-            t1 = 4
-            t0 *= t1
+            t0 <<= 2
             r_s2 := t0
+        // @loc fat32_core.hydro:574
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -3066,11 +3125,10 @@ read_fat_entry:
                 end
             end
             r_s4 := t0
+        // @loc fat32_core.hydro:575
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -3087,17 +3145,12 @@ read_fat_entry:
                 end
             end
             mem64[stack + frame.l4] = t0
-            t0 := r_s0
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:576
+            t0 = mem32[r_s0 + 44]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 52
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 52]
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t0 += 60
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 60]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 *= t1
@@ -3105,11 +3158,10 @@ read_fat_entry:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l5] = t0
-            t0 := r_s0
-            a0 := t0
+        // @loc fat32_core.hydro:577
+            a0 := r_s0
             t0 = mem64[stack + frame.l5]
-            t1 := r_s4
-            t0 += t1
+            t0 += r_s4
             a1 := t0
             t0 := r_s0
             t1 = 41072
@@ -3121,10 +3173,11 @@ read_fat_entry:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             r_s3 := t0
-            t0 := r_s3
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:578
+            if r_s3 ~= 0 then
+        // @loc fat32_core.hydro:579
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3132,6 +3185,7 @@ read_fat_entry:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:581
             t0 := r_s0
             t1 = 41072
             t0 += t1
@@ -3140,11 +3194,12 @@ read_fat_entry:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = mem64[stack + frame.l4]
-            a1 := t0
+            a1 = mem64[stack + frame.l4]
             invoke read_u32_le
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:582
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
@@ -3157,51 +3212,76 @@ read_fat_entry:
         ret
     end
 
+// @hydro-local write_fat_entry vol *Fat32Volume fat32_core.hydro 586 1 0 0 8 7
+// @hydro-local write_fat_entry cluster u32 fat32_core.hydro 586 0 0 0 4 3
+// @hydro-local write_fat_entry value_28 u32 fat32_core.hydro 586 0 0 8 4 3
+// @hydro-local write_fat_entry byte_off u64 fat32_core.hydro 593 0 0 16 8 2
+// @hydro-local write_fat_entry fat_sec_off u64 fat32_core.hydro 594 0 0 24 8 2
+// @hydro-local write_fat_entry in_sec_off u64 fat32_core.hydro 595 0 0 32 8 2
+// @hydro-local write_fat_entry start_fat u32 fat32_core.hydro 597 0 0 40 4 2
+// @hydro-local write_fat_entry end_fat u32 fat32_core.hydro 598 0 0 48 4 2
+// @hydro-local write_fat_entry f u32 fat32_core.hydro 604 1 1 0 4 6
+// @hydro-local write_fat_entry sec u64 fat32_core.hydro 606 1 2 0 8 6
+// @hydro-local write_fat_entry rd_st i32 fat32_core.hydro 607 1 3 0 4 6
+// @hydro-local write_fat_entry old_raw u32 fat32_core.hydro 611 0 0 56 4 2
+// @hydro-local write_fat_entry updated u32 fat32_core.hydro 612 0 0 64 4 2
+// @hydro-local write_fat_entry wr_st i32 fat32_core.hydro 614 1 4 0 4 6
+// @loc fat32_core.hydro:586
 align 4
 write_fat_entry:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l11: u64, l12: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
-            mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
-            t0 := r_s0
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
+        // @loc fat32_core.hydro:587
+            t0 = mem32[r_s0 + 84]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:588
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:590
             t0 := r_s0
-            a0 := t0
+            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l1]
-            a1 := t0
-            invoke cluster_valid
-            t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <u 2 then
+                goto .L46
             end
-            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l1]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 = mem32[t0 + 64]
+            t0 += 2
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            if t0 <u t1 then
+                goto .L45
+            end
+            .L46:
+        // @loc fat32_core.hydro:591
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L45:
+        // @loc fat32_core.hydro:593
             t0 = mem64[stack + frame.l1]
-            t1 = 4
-            t0 *= t1
+            t0 <<= 2
             mem64[stack + frame.l3] = t0
+        // @loc fat32_core.hydro:594
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -3217,11 +3297,10 @@ write_fat_entry:
                 end
             end
             mem64[stack + frame.l4] = t0
+        // @loc fat32_core.hydro:595
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -3238,45 +3317,38 @@ write_fat_entry:
                 end
             end
             mem64[stack + frame.l5] = t0
-            t0 := r_s0
-            t0 += 52
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:597
+            t0 = mem32[r_s0 + 52]
             mem64[stack + frame.l6] = t0
-            t0 := r_s0
-            t0 += 52
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:598
+            t0 = mem32[r_s0 + 52]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
-            t0 := r_s0
-            t0 += 56
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:599
+            t0 = mem32[r_s0 + 56]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:600
             t0 = 0
             mem64[stack + frame.l6] = t0
-            t0 := r_s0
-            t0 += 48
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:601
+            t0 = mem32[r_s0 + 48]
             mem64[stack + frame.l7] = t0
             end
-            t0 = mem64[stack + frame.l6]
-            r_s1 := t0
-            .L44:
-            t0 := r_s1
-            t1 = mem64[stack + frame.l7]
-            if t0 >=u t1 then
-                goto .L45
+        // @loc fat32_core.hydro:604
+            r_s1 = mem64[stack + frame.l6]
+        // @loc fat32_core.hydro:605
+            .L47:
+            t0 = mem64[stack + frame.l7]
+            if r_s1 >=u t0 then
+                goto .L48
             end
-            t0 := r_s0
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:606
+            t0 = mem32[r_s0 + 44]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
             mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t0 += 60
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 60]
             t1 := t0
             t0 = mem64[stack + frame.e1]
             t0 *= t1
@@ -3286,10 +3358,9 @@ write_fat_entry:
             t1 = mem64[stack + frame.l4]
             t0 += t1
             r_s2 := t0
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:607
+            a0 := r_s0
+            a1 := r_s2
             t0 := r_s0
             t1 = 41072
             t0 += t1
@@ -3300,14 +3371,16 @@ write_fat_entry:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             r_s3 := t0
-            t0 := r_s3
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:608
+            if r_s3 ~= 0 then
+        // @loc fat32_core.hydro:609
             t0 := r_s3
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:611
             t0 := r_s0
             t1 = 41072
             t0 += t1
@@ -3316,11 +3389,12 @@ write_fat_entry:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = mem64[stack + frame.l5]
-            a1 := t0
+            a1 = mem64[stack + frame.l5]
             invoke read_u32_le
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l11] = t0
+        // @loc fat32_core.hydro:612
             t0 = mem64[stack + frame.l11]
             movi @t1, 4026531840
             t0 &= t1
@@ -3332,6 +3406,7 @@ write_fat_entry:
             t0 = mem64[stack + frame.e0]
             t0 |= t1
             mem64[stack + frame.l12] = t0
+        // @loc fat32_core.hydro:613
             t0 := r_s0
             t1 = 41072
             t0 += t1
@@ -3340,15 +3415,12 @@ write_fat_entry:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = mem64[stack + frame.l5]
-            a1 := t0
-            t0 = mem64[stack + frame.l12]
-            a2 := t0
+            a1 = mem64[stack + frame.l5]
+            a2 = mem64[stack + frame.l12]
             invoke write_u32_le
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:614
+            a0 := r_s0
+            a1 := r_s2
             t0 := r_s0
             t1 = 41072
             t0 += t1
@@ -3359,20 +3431,23 @@ write_fat_entry:
             a2 := t0
             invoke write_sector
             t0 := r0
+            t0 = sext32(t0)
             r_s4 := t0
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:615
+            if r_s4 ~= 0 then
+        // @loc fat32_core.hydro:616
             t0 := r_s4
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:618
             t0 := r_s1
             t0 += 1
             t0:32 := t0:32
             r_s1 := t0
-            goto .L44
-            .L45:
+            goto .L47
+            .L48:
+        // @loc fat32_core.hydro:620
             t0 = 0
             r0 := t0
         .ret:
@@ -3380,26 +3455,35 @@ write_fat_entry:
         ret
     end
 
+// @hydro-local next_cluster vol *Fat32Volume fat32_core.hydro 625 1 1 0 8 7
+// @hydro-local next_cluster cluster u32 fat32_core.hydro 625 1 3 0 4 7
+// @hydro-local next_cluster st i32 fat32_core.hydro 626 1 2 0 4 6
+// @hydro-local next_cluster val u32 fat32_core.hydro 626 1 0 0 4 6
+// @loc fat32_core.hydro:625
 align 4
 next_cluster:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s1 := a0
             r_s3 := a1
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
+            r_s3:32 := r_s3:32
+        // @loc fat32_core.hydro:626
+            a0 := r_s1
+            a1 := r_s3
             invoke read_fat_entry
-            r_s2 := r0
-            r_s0 := r1
-            t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
+            t0 := r0
+            t0 = sext32(t0)
+            r_s2 := t0
+            t0 := r1
+            t0:32 := t0:32
+            r_s0 := t0
+        // @loc fat32_core.hydro:627
+            if r_s2 ~= 0 then
+        // @loc fat32_core.hydro:628
             t0 := r_s2
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3407,9 +3491,10 @@ next_cluster:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            movi @t1, 268435448
-            if t0 >=u t1 then
+        // @loc fat32_core.hydro:630
+            movi @t0, 268435448
+            if r_s0 >=u t0 then
+        // @loc fat32_core.hydro:631
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3417,61 +3502,33 @@ next_cluster:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:633
+            if r_s0 == 0 then
+                goto .L50
             end
-            if t0 ~= 0 then
-                goto .L48
+            if r_s0 == 1 then
+                goto .L50
             end
-            t0 := r_s0
-            t1 = 1
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            movi @t0, 268435447
+            if r_s0 == t0 then
+                goto .L50
             end
-            .L48:
-            if t0 ~= 0 then
-                goto .L47
-            end
-            t0 := r_s0
-            movi @t1, 268435447
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L47:
-            if t0 ~= 0 then
-                goto .L46
-            end
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 64
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 64]
             t0 += 2
             t0:32 := t0:32
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if r_s0 <u t0 then
+                goto .L49
             end
-            .L46:
-            if t0 ~= 0 then
+            .L50:
+        // @loc fat32_core.hydro:634
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L49:
+        // @loc fat32_core.hydro:636
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -3482,16 +3539,24 @@ next_cluster:
         ret
     end
 
+// @hydro-local zero_cluster vol *Fat32Volume fat32_core.hydro 640 1 1 0 8 7
+// @hydro-local zero_cluster cluster u32 fat32_core.hydro 640 1 4 0 4 7
+// @hydro-local zero_cluster base_sec u64 fat32_core.hydro 642 1 3 0 8 6
+// @hydro-local zero_cluster s u32 fat32_core.hydro 643 1 0 0 4 6
+// @hydro-local zero_cluster st i32 fat32_core.hydro 645 1 2 0 4 6
+// @loc fat32_core.hydro:640
 align 4
 zero_cluster:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(e0: u64), align 16
             r_s1 := a0
             r_s4 := a1
+            r_s4:32 := r_s4:32
+        // @loc fat32_core.hydro:641
             t0 := r_s1
             t1 = 45168
             t0 += t1
@@ -3500,33 +3565,26 @@ zero_cluster:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 := r_s1
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 32]
             a1 := t0
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:642
             t0 := r_s1
             a0 := t0
-            t0 := r_s4
-            a1 := t0
+            a1 := r_s4
             invoke cluster_first_sector
             t0 := r0
             r_s3 := t0
-            t0 = 0
-            r_s0 := t0
-            .L49:
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 36
-            t0 = mem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                goto .L50
+        // @loc fat32_core.hydro:643
+            r_s0 = 0
+        // @loc fat32_core.hydro:644
+            .L51:
+            t0 = mem32[r_s1 + 36]
+            if r_s0 >=u t0 then
+                goto .L52
             end
-            t0 := r_s1
-            a0 := t0
+        // @loc fat32_core.hydro:645
+            a0 := r_s1
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -3544,20 +3602,23 @@ zero_cluster:
             a2 := t0
             invoke write_sector
             t0 := r0
+            t0 = sext32(t0)
             r_s2 := t0
-            t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:646
+            if r_s2 ~= 0 then
+        // @loc fat32_core.hydro:647
             t0 := r_s2
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:649
             t0 := r_s0
             t0 += 1
             t0:32 := t0:32
             r_s0 := t0
-            goto .L49
-            .L50:
+            goto .L51
+            .L52:
+        // @loc fat32_core.hydro:651
             t0 = 0
             r0 := t0
         .ret:
@@ -3565,20 +3626,29 @@ zero_cluster:
         ret
     end
 
+// @hydro-local allocate_cluster vol *Fat32Volume fat32_core.hydro 655 1 0 0 8 7
+// @hydro-local allocate_cluster max_c u32 fat32_core.hydro 659 0 0 0 4 2
+// @hydro-local allocate_cluster start_c u32 fat32_core.hydro 660 0 0 8 4 2
+// @hydro-local allocate_cluster scanned u32 fat32_core.hydro 665 1 2 0 4 6
+// @hydro-local allocate_cluster c u32 fat32_core.hydro 666 1 1 0 4 6
+// @hydro-local allocate_cluster st i32 fat32_core.hydro 668 1 3 0 4 6
+// @hydro-local allocate_cluster val u32 fat32_core.hydro 668 0 0 16 4 2
+// @hydro-local allocate_cluster wr_st i32 fat32_core.hydro 673 1 4 0 4 6
+// @hydro-local allocate_cluster z_st i32 fat32_core.hydro 677 0 0 24 4 2
+// @loc fat32_core.hydro:655
 align 4
 allocate_cluster:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l6: u64, l8: u64, e0: u64), align 16
             r_s0 := a0
-            t0 := r_s0
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:656
+            t0 = mem32[r_s0 + 84]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:657
             movi @t0, 18446744073709551613
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3586,63 +3656,52 @@ allocate_cluster:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            t0 += 64
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:659
+            t0 = mem32[r_s0 + 64]
             t0 += 2
             t0:32 := t0:32
             mem64[stack + frame.l1] = t0
-            t0 := r_s0
-            t0 += 76
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:660
+            t0 = mem32[r_s0 + 76]
             mem64[stack + frame.l2] = t0
+        // @loc fat32_core.hydro:661
             t0 = mem64[stack + frame.l2]
-            t1 = 2
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L51
+            if t0 <u 2 then
+                goto .L54
             end
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.l1]
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L51:
-            if t0 ~= 0 then
-            t0 = 2
-            mem64[stack + frame.l2] = t0
-            end
-            t0 = 0
-            r_s2 := t0
-            t0 = mem64[stack + frame.l2]
-            r_s1 := t0
-            .L52:
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 64
-            t0 = mem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
+            if t0 <u t1 then
                 goto .L53
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
+            .L54:
+        // @loc fat32_core.hydro:662
+            t0 = 2
+            mem64[stack + frame.l2] = t0
+            .L53:
+        // @loc fat32_core.hydro:665
+            r_s2 = 0
+        // @loc fat32_core.hydro:666
+            r_s1 = mem64[stack + frame.l2]
+        // @loc fat32_core.hydro:667
+            .L55:
+            t0 = mem32[r_s0 + 64]
+            if r_s2 >=u t0 then
+                goto .L56
+            end
+        // @loc fat32_core.hydro:668
+            a0 := r_s0
+            a1 := r_s1
             invoke read_fat_entry
-            r_s3 := r0
-            mem64[stack + frame.l6] = r1
-            t0 := r_s3
-            t1 = 0
-            if t0 ~= t1 then
+            t0 := r0
+            t0 = sext32(t0)
+            r_s3 := t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:669
+            if r_s3 ~= 0 then
+        // @loc fat32_core.hydro:670
             t0 := r_s3
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3650,21 +3709,20 @@ allocate_cluster:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:672
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
-            movi @t0, 268435455
-            a2 := t0
+            if t0 == 0 then
+        // @loc fat32_core.hydro:673
+            a0 := r_s0
+            a1 := r_s1
+            movi @a2, 268435455
             invoke write_fat_entry
             t0 := r0
+            t0 = sext32(t0)
             r_s4 := t0
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:674
+            if r_s4 ~= 0 then
+        // @loc fat32_core.hydro:675
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3672,16 +3730,17 @@ allocate_cluster:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
+        // @loc fat32_core.hydro:677
+            a0 := r_s0
+            a1 := r_s1
             invoke zero_cluster
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:678
             t0 = mem64[stack + frame.l8]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:679
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3689,42 +3748,29 @@ allocate_cluster:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            t0 += 72
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 >u t1 then
-            t0 := r_s0
-            t0 += 72
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 72
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:681
+            t0 = mem32[r_s0 + 72]
+            if t0 >u 0 then
+        // @loc fat32_core.hydro:682
+            t0 = mem32[r_s0 + 72]
             t0 -= 1
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 72] = t0
             end
-            t0 := r_s0
-            t0 += 76
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:684
             t0 := r_s1
             t0 += 1
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 76
-            t0 = mem32[t0]
+            mem32[r_s0 + 76] = t0
+        // @loc fat32_core.hydro:685
+            t0 = mem32[r_s0 + 76]
             t1 = mem64[stack + frame.l1]
             if t0 >=u t1 then
-            t0 := r_s0
-            t0 += 76
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:686
             t0 = 2
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 76] = t0
             end
+        // @loc fat32_core.hydro:688
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -3732,22 +3778,25 @@ allocate_cluster:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:690
             t0 := r_s1
             t0 += 1
             t0:32 := t0:32
             r_s1 := t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.l1]
-            if t0 >=u t1 then
-            t0 = 2
-            r_s1 := t0
+        // @loc fat32_core.hydro:691
+            t0 = mem64[stack + frame.l1]
+            if r_s1 >=u t0 then
+        // @loc fat32_core.hydro:692
+            r_s1 = 2
             end
+        // @loc fat32_core.hydro:694
             t0 := r_s2
             t0 += 1
             t0:32 := t0:32
             r_s2 := t0
-            goto .L52
-            .L53:
+            goto .L55
+            .L56:
+        // @loc fat32_core.hydro:696
             movi @t0, 18446744073709551611
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -3758,231 +3807,245 @@ allocate_cluster:
         ret
     end
 
+// @hydro-local free_cluster_chain vol *Fat32Volume fat32_core.hydro 700 1 0 0 8 7
+// @hydro-local free_cluster_chain start_cluster u32 fat32_core.hydro 700 0 0 0 4 3
+// @hydro-local free_cluster_chain tortoise u32 fat32_core.hydro 709 1 3 0 4 6
+// @hydro-local free_cluster_chain hare u32 fat32_core.hydro 710 1 4 0 4 6
+// @hydro-local free_cluster_chain steps u32 fat32_core.hydro 711 1 2 0 4 6
+// @hydro-local free_cluster_chain st1 i32 fat32_core.hydro 713 0 0 8 4 2
+// @hydro-local free_cluster_chain n1 u32 fat32_core.hydro 713 0 0 16 4 2
+// @hydro-local free_cluster_chain st2 i32 fat32_core.hydro 720 0 0 24 4 2
+// @hydro-local free_cluster_chain n2 u32 fat32_core.hydro 720 0 0 32 4 2
+// @hydro-local free_cluster_chain st_t i32 fat32_core.hydro 728 0 0 40 4 2
+// @hydro-local free_cluster_chain nt u32 fat32_core.hydro 728 0 0 48 4 2
+// @hydro-local free_cluster_chain cur u32 fat32_core.hydro 743 1 1 0 4 6
+// @hydro-local free_cluster_chain freed u32 fat32_core.hydro 744 0 0 56 4 2
+// @hydro-local free_cluster_chain st i32 fat32_core.hydro 746 0 0 64 4 2
+// @hydro-local free_cluster_chain nxt u32 fat32_core.hydro 746 0 0 72 4 2
+// @hydro-local free_cluster_chain wr_st i32 fat32_core.hydro 750 0 0 80 4 2
+// @loc fat32_core.hydro:700
 align 4
 free_cluster_chain:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l12: u64, l13: u64, l14: u64, l15: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l12: u64, l13: u64, l14: u64, l15: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
-            mem64[stack + frame.l1] = a1
-            t0 = mem64[stack + frame.l1]
-            t1 = 0
-            if t0 == t1 then
-            t0 = 0
-            r0 := t0
-            goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            invoke cluster_valid
-            t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-            movi @t0, 18446744073709551603
-            r0 := t0
-            goto .ret
-            end
-            t0 = mem64[stack + frame.l1]
-            r_s3 := t0
-            t0 = mem64[stack + frame.l1]
-            r_s4 := t0
-            t0 = 0
-            r_s2 := t0
-            .L54:
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 64
-            t0 = mem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >u t1 then
-                goto .L55
-            end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
-            invoke next_cluster
-            mem64[stack + frame.l5] = r0
-            mem64[stack + frame.l6] = r1
-            t0 = mem64[stack + frame.l5]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = mem64[stack + frame.l5]
-            r0 := t0
-            goto .ret
-            end
-            t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 == t1 then
-            goto .L55
-            end
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l6]
-            a1 := t0
-            invoke next_cluster
-            mem64[stack + frame.l7] = r0
-            mem64[stack + frame.l8] = r1
-            t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = mem64[stack + frame.l7]
-            r0 := t0
-            goto .ret
-            end
-            t0 = mem64[stack + frame.l8]
-            t1 = 0
-            if t0 == t1 then
-            goto .L55
-            end
-            t0 = mem64[stack + frame.l8]
-            r_s4 := t0
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            invoke next_cluster
-            mem64[stack + frame.l9] = r0
-            mem64[stack + frame.l10] = r1
-            t0 = mem64[stack + frame.l9]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = mem64[stack + frame.l9]
-            r0 := t0
-            goto .ret
-            end
-            t0 = mem64[stack + frame.l10]
-            r_s3 := t0
-            t0 := r_s3
-            t1 := r_s4
-            if t0 == t1 then
-            movi @t0, 18446744073709551603
-            r0 := t0
-            goto .ret
-            end
-            t0 := r_s2
-            t0 += 1
+            t0 := a1
             t0:32 := t0:32
-            r_s2 := t0
-            goto .L54
-            .L55:
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 64
-            t0 = mem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >u t1 then
-            movi @t0, 18446744073709551603
+            mem64[stack + frame.l1] = t0
+        // @loc fat32_core.hydro:701
+            t0 = mem64[stack + frame.l1]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:702
+            t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:704
+            t0 := r_s0
+            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l1]
-            r_s1 := t0
-            t0 = 0
-            mem64[stack + frame.l12] = t0
-            .L56:
-            t0 := r_s1
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
+            if t0 <u 2 then
                 goto .L58
             end
-            t0 = mem64[stack + frame.l12]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 64
-            t0 = mem32[t0]
-            t1 := t0
+            t0 = mem64[stack + frame.l1]
+            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.e0]
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L58:
-            if t0 == 0 then
+            t0 = mem32[t0 + 64]
+            t0 += 2
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            if t0 <u t1 then
                 goto .L57
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
+            .L58:
+        // @loc fat32_core.hydro:705
+            movi @t0, 18446744073709551603
+            r0 := t0
+            goto .ret
+            .L57:
+        // @loc fat32_core.hydro:709
+            r_s3 = mem64[stack + frame.l1]
+        // @loc fat32_core.hydro:710
+            r_s4 = mem64[stack + frame.l1]
+        // @loc fat32_core.hydro:711
+            r_s2 = 0
+        // @loc fat32_core.hydro:712
+            .L59:
+            t0 = mem32[r_s0 + 64]
+            if r_s2 >u t0 then
+                goto .L60
+            end
+        // @loc fat32_core.hydro:713
+            a0 := r_s0
+            a1 := r_s4
             invoke next_cluster
-            mem64[stack + frame.l13] = r0
-            mem64[stack + frame.l14] = r1
-            t0 = mem64[stack + frame.l13]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = mem64[stack + frame.l13]
-            r0 := t0
-            goto .ret
-            end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
-            t0 = 0
-            a2 := t0
-            invoke write_fat_entry
             t0 := r0
-            mem64[stack + frame.l15] = t0
-            t0 = mem64[stack + frame.l15]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = mem64[stack + frame.l15]
+            t0 = sext32(t0)
+            mem64[stack + frame.l5] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:714
+            t0 = mem64[stack + frame.l5]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:715
+            t0 = mem64[stack + frame.l5]
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 72
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 72
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:717
+            t0 = mem64[stack + frame.l6]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:718
+            goto .L60
+            end
+        // @loc fat32_core.hydro:720
+            a0 := r_s0
+            a1 = mem64[stack + frame.l6]
+            invoke next_cluster
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l7] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:721
+            t0 = mem64[stack + frame.l7]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:722
+            t0 = mem64[stack + frame.l7]
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:724
+            t0 = mem64[stack + frame.l8]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:725
+            goto .L60
+            end
+        // @loc fat32_core.hydro:727
+            r_s4 = mem64[stack + frame.l8]
+        // @loc fat32_core.hydro:728
+            a0 := r_s0
+            a1 := r_s3
+            invoke next_cluster
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l9] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:729
+            t0 = mem64[stack + frame.l9]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:730
+            t0 = mem64[stack + frame.l9]
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:732
+            r_s3 = mem64[stack + frame.l10]
+        // @loc fat32_core.hydro:733
+            if r_s3 == r_s4 then
+        // @loc fat32_core.hydro:734
+            movi @t0, 18446744073709551603
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:736
+            t0 := r_s2
             t0 += 1
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
+            r_s2 := t0
+            goto .L59
+            .L60:
+        // @loc fat32_core.hydro:738
+            t0 = mem32[r_s0 + 64]
+            if r_s2 >u t0 then
+        // @loc fat32_core.hydro:739
+            movi @t0, 18446744073709551603
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:743
+            r_s1 = mem64[stack + frame.l1]
+        // @loc fat32_core.hydro:744
+            t0 = 0
+            mem64[stack + frame.l12] = t0
+        // @loc fat32_core.hydro:745
+            .L61:
+            if r_s1 == 0 then
+                goto .L62
+            end
+            t0 = mem64[stack + frame.l12]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 76
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 64]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-            t0 := r_s0
-            t0 += 76
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            if t0 >u t1 then
+                goto .L62
             end
-            t0 = mem64[stack + frame.l14]
-            r_s1 := t0
+        // @loc fat32_core.hydro:746
+            a0 := r_s0
+            a1 := r_s1
+            invoke next_cluster
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l13] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l14] = t0
+        // @loc fat32_core.hydro:747
+            t0 = mem64[stack + frame.l13]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:748
+            t0 = mem64[stack + frame.l13]
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:750
+            a0 := r_s0
+            a1 := r_s1
+            a2 = 0
+            invoke write_fat_entry
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l15] = t0
+        // @loc fat32_core.hydro:751
+            t0 = mem64[stack + frame.l15]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:752
+            t0 = mem64[stack + frame.l15]
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:754
+            t0 = mem32[r_s0 + 72]
+            t0 += 1
+            t0:32 := t0:32
+            mem32[r_s0 + 72] = t0
+        // @loc fat32_core.hydro:755
+            t0 = mem32[r_s0 + 76]
+            if r_s1 <u t0 then
+        // @loc fat32_core.hydro:756
+            t0 := r_s1
+            mem32[r_s0 + 76] = t0
+            end
+        // @loc fat32_core.hydro:758
+            r_s1 = mem64[stack + frame.l14]
+        // @loc fat32_core.hydro:759
             t0 = mem64[stack + frame.l12]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l12] = t0
-            goto .L56
-            .L57:
+            goto .L61
+            .L62:
+        // @loc fat32_core.hydro:761
             t0 = 0
             r0 := t0
         .ret:
@@ -3990,58 +4053,80 @@ free_cluster_chain:
         ret
     end
 
+// @hydro-local walk_cluster_chain vol *Fat32Volume fat32_core.hydro 766 1 0 0 8 7
+// @hydro-local walk_cluster_chain start_cluster u32 fat32_core.hydro 766 0 0 0 4 3
+// @hydro-local walk_cluster_chain target_index u32 fat32_core.hydro 766 0 0 8 4 3
+// @hydro-local walk_cluster_chain cur u32 fat32_core.hydro 770 1 1 0 4 6
+// @hydro-local walk_cluster_chain hare u32 fat32_core.hydro 771 1 3 0 4 6
+// @hydro-local walk_cluster_chain hare_done bool fat32_core.hydro 772 1 4 0 1 6
+// @hydro-local walk_cluster_chain idx u32 fat32_core.hydro 773 1 2 0 4 6
+// @hydro-local walk_cluster_chain st i32 fat32_core.hydro 778 0 0 16 4 2
+// @hydro-local walk_cluster_chain nxt u32 fat32_core.hydro 778 0 0 24 4 2
+// @hydro-local walk_cluster_chain sh1 i32 fat32_core.hydro 788 0 0 32 4 2
+// @hydro-local walk_cluster_chain hn1 u32 fat32_core.hydro 788 0 0 40 4 2
+// @hydro-local walk_cluster_chain sh2 i32 fat32_core.hydro 795 0 0 48 4 2
+// @hydro-local walk_cluster_chain hn2 u32 fat32_core.hydro 795 0 0 56 4 2
+// @loc fat32_core.hydro:766
 align 4
 walk_cluster_chain:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
-            mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
+        // @loc fat32_core.hydro:767
             t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            invoke cluster_valid
-            t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-            movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
-            t0 = 0
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
+            t0 = mem64[stack + frame.l1]
+            if t0 <u 2 then
+                goto .L64
             end
             t0 = mem64[stack + frame.l1]
-            r_s1 := t0
-            t0 = mem64[stack + frame.l1]
-            r_s3 := t0
-            t0 = 0
-            r_s4 := t0
-            t0 = 0
-            r_s2 := t0
-            .L59:
-            t0 := r_s2
-            t1 = mem64[stack + frame.l2]
-            if t0 >=u t1 then
-                goto .L60
-            end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 64
-            t0 = mem32[t0]
-            t1 := t0
+            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
+            t0 = mem32[t0 + 64]
+            t0 += 2
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            if t0 <u t1 then
+                goto .L63
+            end
+            .L64:
+        // @loc fat32_core.hydro:768
+            movi @t0, 18446744073709551603
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            .L63:
+        // @loc fat32_core.hydro:770
+            r_s1 = mem64[stack + frame.l1]
+        // @loc fat32_core.hydro:771
+            r_s3 = mem64[stack + frame.l1]
+        // @loc fat32_core.hydro:772
+            r_s4 = 0
+        // @loc fat32_core.hydro:773
+            r_s2 = 0
+        // @loc fat32_core.hydro:774
+            .L65:
+            t0 = mem64[stack + frame.l2]
+            if r_s2 >=u t0 then
+                goto .L66
+            end
+        // @loc fat32_core.hydro:775
+            t0 = mem32[r_s0 + 64]
+            if r_s2 >=u t0 then
+        // @loc fat32_core.hydro:776
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4049,16 +4134,20 @@ walk_cluster_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            a1 := t0
+        // @loc fat32_core.hydro:778
+            a0 := r_s0
+            a1 := r_s1
             invoke next_cluster
-            mem64[stack + frame.l7] = r0
-            mem64[stack + frame.l8] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l7] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:779
             t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:780
             t0 = mem64[stack + frame.l7]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4066,9 +4155,10 @@ walk_cluster_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:782
             t0 = mem64[stack + frame.l8]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:783
             movi @t0, 18446744073709551607
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -4076,25 +4166,26 @@ walk_cluster_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 = mem64[stack + frame.l8]
-            r_s1 := t0
-            t0 := r_s4
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:785
+            r_s1 = mem64[stack + frame.l8]
+        // @loc fat32_core.hydro:787
+            if r_s4 ~= 0 then
+                goto .L67
             end
+        // @loc fat32_core.hydro:788
+            a0 := r_s0
+            a1 := r_s3
+            invoke next_cluster
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l9] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:789
+            t0 = mem64[stack + frame.l9]
             if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            invoke next_cluster
-            mem64[stack + frame.l9] = r0
-            mem64[stack + frame.l10] = r1
-            t0 = mem64[stack + frame.l9]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:790
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4102,22 +4193,26 @@ walk_cluster_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:792
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 == t1 then
-            t0 = 1
-            r_s4 := t0
+            if t0 == 0 then
+        // @loc fat32_core.hydro:793
+            r_s4 = 1
             else
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l10]
-            a1 := t0
+        // @loc fat32_core.hydro:795
+            a0 := r_s0
+            a1 = mem64[stack + frame.l10]
             invoke next_cluster
-            mem64[stack + frame.l11] = r0
-            mem64[stack + frame.l12] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l11] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l12] = t0
+        // @loc fat32_core.hydro:796
             t0 = mem64[stack + frame.l11]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:797
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4125,17 +4220,17 @@ walk_cluster_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:799
             t0 = mem64[stack + frame.l12]
-            t1 = 0
-            if t0 == t1 then
-            t0 = 1
-            r_s4 := t0
+            if t0 == 0 then
+        // @loc fat32_core.hydro:800
+            r_s4 = 1
             else
-            t0 = mem64[stack + frame.l12]
-            r_s3 := t0
-            t0 := r_s3
-            t1 := r_s1
-            if t0 == t1 then
+        // @loc fat32_core.hydro:802
+            r_s3 = mem64[stack + frame.l12]
+        // @loc fat32_core.hydro:803
+            if r_s3 == r_s1 then
+        // @loc fat32_core.hydro:804
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4145,13 +4240,15 @@ walk_cluster_chain:
             end
             end
             end
-            end
+            .L67:
+        // @loc fat32_core.hydro:810
             t0 := r_s2
             t0 += 1
             t0:32 := t0:32
             r_s2 := t0
-            goto .L59
-            .L60:
+            goto .L65
+            .L66:
+        // @loc fat32_core.hydro:812
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -4162,19 +4259,35 @@ walk_cluster_chain:
         ret
     end
 
+// @hydro-local fat32_validate_chain vol *Fat32Volume fat32_core.hydro 817 1 0 0 8 7
+// @hydro-local fat32_validate_chain start_cluster u32 fat32_core.hydro 817 0 0 0 4 3
+// @hydro-local fat32_validate_chain tortoise u32 fat32_core.hydro 824 1 2 0 4 6
+// @hydro-local fat32_validate_chain hare u32 fat32_core.hydro 825 1 3 0 4 6
+// @hydro-local fat32_validate_chain hare_done bool fat32_core.hydro 826 1 4 0 1 6
+// @hydro-local fat32_validate_chain count u32 fat32_core.hydro 827 1 1 0 4 6
+// @hydro-local fat32_validate_chain st i32 fat32_core.hydro 829 0 0 8 4 2
+// @hydro-local fat32_validate_chain nxt u32 fat32_core.hydro 829 0 0 16 4 2
+// @hydro-local fat32_validate_chain sh1 i32 fat32_core.hydro 840 0 0 24 4 2
+// @hydro-local fat32_validate_chain hn1 u32 fat32_core.hydro 840 0 0 32 4 2
+// @hydro-local fat32_validate_chain sh2 i32 fat32_core.hydro 847 0 0 40 4 2
+// @hydro-local fat32_validate_chain hn2 u32 fat32_core.hydro 847 0 0 48 4 2
+// @loc fat32_core.hydro:817
 align 4
 fat32_validate_chain:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, e0: u64, e1: u64), align 16
             r_s0 := a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
+        // @loc fat32_core.hydro:818
             t0 = mem64[stack + frame.l1]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:819
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4182,54 +4295,61 @@ fat32_validate_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:821
             t0 := r_s0
-            a0 := t0
+            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l1]
-            a1 := t0
-            invoke cluster_valid
-            t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <u 2 then
+                goto .L69
             end
-            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l1]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 = mem32[t0 + 64]
+            t0 += 2
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            if t0 <u t1 then
+                goto .L68
+            end
+            .L69:
+        // @loc fat32_core.hydro:822
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
+            .L68:
+        // @loc fat32_core.hydro:824
+            r_s2 = mem64[stack + frame.l1]
+        // @loc fat32_core.hydro:825
+            r_s3 = mem64[stack + frame.l1]
+        // @loc fat32_core.hydro:826
+            r_s4 = 0
+        // @loc fat32_core.hydro:827
+            r_s1 = 1
+        // @loc fat32_core.hydro:828
+            .L70:
+            t0 = mem32[r_s0 + 64]
+            if r_s1 >u t0 then
+                goto .L71
             end
-            t0 = mem64[stack + frame.l1]
-            r_s2 := t0
-            t0 = mem64[stack + frame.l1]
-            r_s3 := t0
-            t0 = 0
-            r_s4 := t0
-            t0 = 1
-            r_s1 := t0
-            .L61:
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 64
-            t0 = mem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >u t1 then
-                goto .L62
-            end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:829
+            a0 := r_s0
+            a1 := r_s2
             invoke next_cluster
-            mem64[stack + frame.l6] = r0
-            mem64[stack + frame.l7] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l6] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:830
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:831
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4237,9 +4357,10 @@ fat32_validate_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:833
             t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:834
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -4247,29 +4368,31 @@ fat32_validate_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 = mem64[stack + frame.l7]
-            r_s2 := t0
+        // @loc fat32_core.hydro:836
+            r_s2 = mem64[stack + frame.l7]
+        // @loc fat32_core.hydro:837
             t0 := r_s1
             t0 += 1
             t0:32 := t0:32
             r_s1 := t0
-            t0 := r_s4
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:839
+            if r_s4 ~= 0 then
+                goto .L72
             end
+        // @loc fat32_core.hydro:840
+            a0 := r_s0
+            a1 := r_s3
+            invoke next_cluster
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l8] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:841
+            t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            invoke next_cluster
-            mem64[stack + frame.l8] = r0
-            mem64[stack + frame.l9] = r1
-            t0 = mem64[stack + frame.l8]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:842
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4277,22 +4400,26 @@ fat32_validate_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:844
             t0 = mem64[stack + frame.l9]
-            t1 = 0
-            if t0 == t1 then
-            t0 = 1
-            r_s4 := t0
+            if t0 == 0 then
+        // @loc fat32_core.hydro:845
+            r_s4 = 1
             else
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
+        // @loc fat32_core.hydro:847
+            a0 := r_s0
+            a1 = mem64[stack + frame.l9]
             invoke next_cluster
-            mem64[stack + frame.l10] = r0
-            mem64[stack + frame.l11] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l10] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l11] = t0
+        // @loc fat32_core.hydro:848
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:849
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4300,17 +4427,17 @@ fat32_validate_chain:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:851
             t0 = mem64[stack + frame.l11]
-            t1 = 0
-            if t0 == t1 then
-            t0 = 1
-            r_s4 := t0
+            if t0 == 0 then
+        // @loc fat32_core.hydro:852
+            r_s4 = 1
             else
-            t0 = mem64[stack + frame.l11]
-            r_s3 := t0
-            t0 := r_s3
-            t1 := r_s2
-            if t0 == t1 then
+        // @loc fat32_core.hydro:854
+            r_s3 = mem64[stack + frame.l11]
+        // @loc fat32_core.hydro:855
+            if r_s3 == r_s2 then
+        // @loc fat32_core.hydro:856
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4320,9 +4447,10 @@ fat32_validate_chain:
             end
             end
             end
-            end
-            goto .L61
-            .L62:
+            .L72:
+            goto .L70
+            .L71:
+        // @loc fat32_core.hydro:862
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4333,24 +4461,28 @@ fat32_validate_chain:
         ret
     end
 
+// @hydro-local find_object_by_id vol *Fat32Volume fat32_core.hydro 869 1 1 0 8 7
+// @hydro-local find_object_by_id object_id u64 fat32_core.hydro 869 1 2 0 8 7
+// @hydro-local find_object_by_id i u64 fat32_core.hydro 870 1 0 0 8 6
+// @loc fat32_core.hydro:869
 align 4
 find_object_by_id:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
         frame save abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
             r_s1 := a0
             r_s2 := a1
-            t0 = 0
-            r_s0 := t0
-            .L63:
-            t0 := r_s0
-            t1 = 512
-            if t0 >=u t1 then
-                goto .L64
+        // @loc fat32_core.hydro:870
+            r_s0 = 0
+        // @loc fat32_core.hydro:871
+            .L73:
+            if r_s0 >=u 512 then
+                goto .L74
             end
+        // @loc fat32_core.hydro:872
             t0 := r_s1
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -4359,16 +4491,9 @@ find_object_by_id:
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            t0 += 55
-            t0 = mem8[t0]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
+            t0 = mem8[t0 + 55]
             if t0 == 0 then
-                goto .L65
+                goto .L75
             end
             t0 := r_s1
             t0 += 112
@@ -4379,14 +4504,10 @@ find_object_by_id:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem64[t0]
-            t1 := r_s2
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= r_s2 then
+                goto .L75
             end
-            .L65:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:873
             t0 := r_s1
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -4397,12 +4518,14 @@ find_object_by_id:
             t0 += t1
             r0 := t0
             goto .ret
-            end
+            .L75:
+        // @loc fat32_core.hydro:875
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L63
-            .L64:
+            goto .L73
+            .L74:
+        // @loc fat32_core.hydro:877
             t0 = 0
             r0 := t0
         .ret:
@@ -4410,10 +4533,15 @@ find_object_by_id:
         ret
     end
 
+// @hydro-local find_object_by_location vol *Fat32Volume fat32_core.hydro 880 1 1 0 8 7
+// @hydro-local find_object_by_location parent_id u64 fat32_core.hydro 880 1 2 0 8 7
+// @hydro-local find_object_by_location dir_entry_byte_offset u64 fat32_core.hydro 880 1 3 0 8 7
+// @hydro-local find_object_by_location i u64 fat32_core.hydro 881 1 0 0 8 6
+// @loc fat32_core.hydro:880
 align 4
 find_object_by_location:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
@@ -4421,14 +4549,14 @@ find_object_by_location:
             r_s1 := a0
             r_s2 := a1
             r_s3 := a2
-            t0 = 0
-            r_s0 := t0
-            .L66:
-            t0 := r_s0
-            t1 = 512
-            if t0 >=u t1 then
-                goto .L67
+        // @loc fat32_core.hydro:881
+            r_s0 = 0
+        // @loc fat32_core.hydro:882
+            .L76:
+            if r_s0 >=u 512 then
+                goto .L77
             end
+        // @loc fat32_core.hydro:883
             t0 := r_s1
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -4437,16 +4565,9 @@ find_object_by_location:
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            t0 += 55
-            t0 = mem8[t0]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
+            t0 = mem8[t0 + 55]
             if t0 == 0 then
-                goto .L70
+                goto .L78
             end
             t0 := r_s1
             t0 += 112
@@ -4457,15 +4578,8 @@ find_object_by_location:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             t0 = mem64[t0]
-            t1 = 1
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L70:
-            if t0 == 0 then
-                goto .L69
+            if t0 == 1 then
+                goto .L78
             end
             t0 := r_s1
             t0 += 112
@@ -4475,17 +4589,9 @@ find_object_by_location:
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            t0 += 8
-            t0 = mem64[t0]
-            t1 := r_s2
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L69:
-            if t0 == 0 then
-                goto .L68
+            t0 = mem64[t0 + 8]
+            if t0 ~= r_s2 then
+                goto .L78
             end
             t0 := r_s1
             t0 += 112
@@ -4495,16 +4601,11 @@ find_object_by_location:
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            t0 += 16
-            t0 = mem64[t0]
-            t1 := r_s3
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = mem64[t0 + 16]
+            if t0 ~= r_s3 then
+                goto .L78
             end
-            .L68:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:887
             t0 := r_s1
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -4515,12 +4616,14 @@ find_object_by_location:
             t0 += t1
             r0 := t0
             goto .ret
-            end
+            .L78:
+        // @loc fat32_core.hydro:889
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L66
-            .L67:
+            goto .L76
+            .L77:
+        // @loc fat32_core.hydro:891
             t0 = 0
             r0 := t0
         .ret:
@@ -4528,10 +4631,17 @@ find_object_by_location:
         ret
     end
 
+// @hydro-local intern_object vol *Fat32Volume fat32_core.hydro 895 1 2 0 8 7
+// @hydro-local intern_object parent_id u64 fat32_core.hydro 896 0 0 0 8 3
+// @hydro-local intern_object entry const*DirScanEntry fat32_core.hydro 897 1 1 0 8 7
+// @hydro-local intern_object existing *Fat32Object fat32_core.hydro 899 1 4 0 8 6
+// @hydro-local intern_object i u64 fat32_core.hydro 912 1 3 0 8 6
+// @hydro-local intern_object obj *Fat32Object fat32_core.hydro 915 1 0 0 8 6
+// @loc fat32_core.hydro:894
 align 4
 intern_object:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -4539,68 +4649,36 @@ intern_object:
             r_s2 := a0
             mem64[stack + frame.l1] = a1
             r_s1 := a2
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s1
-            t0 += 8
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:899
+            a0 := r_s2
+            a1 = mem64[stack + frame.l1]
+            t0 = mem64[r_s1 + 8]
             a2 := t0
             invoke find_object_by_location
             t0 := r0
             r_s4 := t0
+        // @loc fat32_core.hydro:900
             t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s4
-            t0 += 24
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 16
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s4
-            t0 += 40
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 4
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s4
-            t0 += 44
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 24
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s4
-            t0 += 48
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 28
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s4
-            t0 += 52
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 32
-            t0 = mem16[t0]
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            t0 := r_s4
-            t0 += 54
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 34
-            t0 = mem8[t0]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:901
+            t0 = mem64[r_s1 + 16]
+            mem64[r_s4 + 24] = t0
+        // @loc fat32_core.hydro:902
+            t0 = mem32[r_s1 + 4]
+            mem32[r_s4 + 40] = t0
+        // @loc fat32_core.hydro:903
+            t0 = mem32[r_s1 + 24]
+            mem32[r_s4 + 44] = t0
+        // @loc fat32_core.hydro:904
+            t0 = mem32[r_s1 + 28]
+            mem32[r_s4 + 48] = t0
+        // @loc fat32_core.hydro:905
+            t0 = mem16[r_s1 + 32]
+            mem16[r_s4 + 52] = t0
+        // @loc fat32_core.hydro:906
+            t0 = mem8[r_s1 + 34]
+            mem8[r_s4 + 54] = t0
+        // @loc fat32_core.hydro:907
             t0 := r_s4
             t0 += 56
             mem64[stack + frame.e0] = t0
@@ -4615,9 +4693,9 @@ intern_object:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = 11
-            a2 := t0
+            a2 = 11
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:908
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -4625,14 +4703,14 @@ intern_object:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 = 1
-            r_s3 := t0
-            .L71:
-            t0 := r_s3
-            t1 = 512
-            if t0 >=u t1 then
-                goto .L72
+        // @loc fat32_core.hydro:912
+            r_s3 = 1
+        // @loc fat32_core.hydro:913
+            .L79:
+            if r_s3 >=u 512 then
+                goto .L80
             end
+        // @loc fat32_core.hydro:914
             t0 := r_s2
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -4641,10 +4719,9 @@ intern_object:
             t0 *= t1
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            t0 += 55
-            t0 = mem8[t0]
-            t1 = 0
-            if t0 == t1 then
+            t0 = mem8[t0 + 55]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:915
             t0 := r_s2
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -4654,101 +4731,50 @@ intern_object:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             r_s0 := t0
+        // @loc fat32_core.hydro:916
             t0 := r_s0
             a0 := t0
             t0 = 72
             a1 := t0
             invoke crypto.zero_bytes
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 24
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s2
-            t0 += 24
-            mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:917
+            t0 = mem64[r_s2 + 24]
+            mem64[r_s0] = t0
+        // @loc fat32_core.hydro:918
+            t0 = mem64[r_s2 + 24]
             t0 += 1
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+            mem64[r_s2 + 24] = t0
+        // @loc fat32_core.hydro:919
             t0 = mem64[stack + frame.l1]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 16
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 8
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 24
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 16
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 40
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 4
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 44
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 24
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 48
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 28
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 52
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 32
-            t0 = mem16[t0]
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            t0 := r_s0
-            t0 += 54
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 34
-            t0 = mem8[t0]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 8] = t0
+        // @loc fat32_core.hydro:920
+            t0 = mem64[r_s1 + 8]
+            mem64[r_s0 + 16] = t0
+        // @loc fat32_core.hydro:921
+            t0 = mem64[r_s1 + 16]
+            mem64[r_s0 + 24] = t0
+        // @loc fat32_core.hydro:922
+            t0 = mem32[r_s1 + 4]
+            mem32[r_s0 + 40] = t0
+        // @loc fat32_core.hydro:923
+            t0 = mem32[r_s1 + 24]
+            mem32[r_s0 + 44] = t0
+        // @loc fat32_core.hydro:924
+            t0 = mem32[r_s1 + 28]
+            mem32[r_s0 + 48] = t0
+        // @loc fat32_core.hydro:925
+            t0 = mem16[r_s1 + 32]
+            mem16[r_s0 + 52] = t0
+        // @loc fat32_core.hydro:926
+            t0 = mem8[r_s1 + 34]
+            mem8[r_s0 + 54] = t0
+        // @loc fat32_core.hydro:927
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 55
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 32] = t0
+        // @loc fat32_core.hydro:928
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s0 + 55] = t0
+        // @loc fat32_core.hydro:929
             t0 := r_s0
             t0 += 56
             mem64[stack + frame.e0] = t0
@@ -4763,9 +4789,9 @@ intern_object:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = 11
-            a2 := t0
+            a2 = 11
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:930
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -4773,11 +4799,13 @@ intern_object:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:932
             t0 := r_s3
             t0 += 1
             r_s3 := t0
-            goto .L71
-            .L72:
+            goto .L79
+            .L80:
+        // @loc fat32_core.hydro:934
             movi @t0, 18446744073709551612
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -4788,31 +4816,48 @@ intern_object:
         ret
     end
 
+// @hydro-local read_dir_entry_at vol *Fat32Volume fat32_core.hydro 941 1 0 0 8 7
+// @hydro-local read_dir_entry_at dir_first_cluster u32 fat32_core.hydro 941 0 0 0 4 3
+// @hydro-local read_dir_entry_at byte_offset u64 fat32_core.hydro 941 1 1 0 8 7
+// @hydro-local read_dir_entry_at out_entry *u8 fat32_core.hydro 941 0 0 8 8 3
+// @hydro-local read_dir_entry_at cluster_idx u32 fat32_core.hydro 945 0 0 16 4 2
+// @hydro-local read_dir_entry_at in_cluster_off u64 fat32_core.hydro 946 1 2 0 8 6
+// @hydro-local read_dir_entry_at sec_in_cluster u64 fat32_core.hydro 947 0 0 24 8 2
+// @hydro-local read_dir_entry_at in_sec_off u64 fat32_core.hydro 948 0 0 32 8 2
+// @hydro-local read_dir_entry_at wst i32 fat32_core.hydro 950 1 3 0 4 6
+// @hydro-local read_dir_entry_at clus u32 fat32_core.hydro 950 0 0 40 4 2
+// @hydro-local read_dir_entry_at sec u64 fat32_core.hydro 954 0 0 48 8 2
+// @hydro-local read_dir_entry_at rst i32 fat32_core.hydro 955 1 4 0 4 6
+// @hydro-local read_dir_entry_at src const*u8 fat32_core.hydro 959 0 0 56 8 2
+// @loc fat32_core.hydro:941
 align 4
 read_dir_entry_at:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, l6: u64, l7: u64, l9: u64, l10: u64, l12: u64, e0: u64), align 16
             r_s0 := a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             r_s1 := a2
             mem64[stack + frame.l3] = a3
+        // @loc fat32_core.hydro:942
             t0 := r_s1
             t0 += 32
             movi @t1, 2097152
             if t0 >u t1 then
+        // @loc fat32_core.hydro:943
             movi @t0, 18446744073709551598
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:945
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -4829,11 +4874,10 @@ read_dir_entry_at:
             end
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
+        // @loc fat32_core.hydro:946
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -4850,11 +4894,10 @@ read_dir_entry_at:
                 end
             end
             r_s2 := t0
+        // @loc fat32_core.hydro:947
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -4870,11 +4913,10 @@ read_dir_entry_at:
                 end
             end
             mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:948
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -4891,35 +4933,36 @@ read_dir_entry_at:
                 end
             end
             mem64[stack + frame.l7] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 = mem64[stack + frame.l4]
-            a2 := t0
+        // @loc fat32_core.hydro:950
+            a0 := r_s0
+            a1 = mem64[stack + frame.l1]
+            a2 = mem64[stack + frame.l4]
             invoke walk_cluster_chain
-            r_s3 := r0
-            mem64[stack + frame.l9] = r1
-            t0 := r_s3
-            t1 = 0
-            if t0 ~= t1 then
+            t0 := r0
+            t0 = sext32(t0)
+            r_s3 := t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:951
+            if r_s3 ~= 0 then
+        // @loc fat32_core.hydro:952
             t0 := r_s3
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:954
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
+            a1 = mem64[stack + frame.l9]
             invoke cluster_first_sector
             t0 := r0
             t1 = mem64[stack + frame.l6]
             t0 += t1
             mem64[stack + frame.l10] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l10]
-            a1 := t0
+        // @loc fat32_core.hydro:955
+            a0 := r_s0
+            a1 = mem64[stack + frame.l10]
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -4930,14 +4973,16 @@ read_dir_entry_at:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             r_s4 := t0
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:956
+            if r_s4 ~= 0 then
+        // @loc fat32_core.hydro:957
             t0 := r_s4
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:959
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -4951,13 +4996,12 @@ read_dir_entry_at:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l12] = t0
-            t0 = mem64[stack + frame.l3]
-            a0 := t0
-            t0 = mem64[stack + frame.l12]
-            a1 := t0
-            t0 = 32
-            a2 := t0
+        // @loc fat32_core.hydro:960
+            a0 = mem64[stack + frame.l3]
+            a1 = mem64[stack + frame.l12]
+            a2 = 32
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:961
             t0 = 0
             r0 := t0
         .ret:
@@ -4965,40 +5009,56 @@ read_dir_entry_at:
         ret
     end
 
+// @hydro-local write_dir_entry_at vol *Fat32Volume fat32_core.hydro 964 1 0 0 8 7
+// @hydro-local write_dir_entry_at dir_first_cluster u32 fat32_core.hydro 964 0 0 0 4 3
+// @hydro-local write_dir_entry_at byte_offset u64 fat32_core.hydro 964 1 1 0 8 7
+// @hydro-local write_dir_entry_at entry_data const*u8 fat32_core.hydro 964 0 0 8 8 3
+// @hydro-local write_dir_entry_at cluster_idx u32 fat32_core.hydro 971 0 0 16 4 2
+// @hydro-local write_dir_entry_at in_cluster_off u64 fat32_core.hydro 972 1 2 0 8 6
+// @hydro-local write_dir_entry_at sec_in_cluster u64 fat32_core.hydro 973 0 0 24 8 2
+// @hydro-local write_dir_entry_at in_sec_off u64 fat32_core.hydro 974 0 0 32 8 2
+// @hydro-local write_dir_entry_at wst i32 fat32_core.hydro 976 1 3 0 4 6
+// @hydro-local write_dir_entry_at clus u32 fat32_core.hydro 976 0 0 40 4 2
+// @hydro-local write_dir_entry_at sec u64 fat32_core.hydro 980 1 4 0 8 6
+// @hydro-local write_dir_entry_at rst i32 fat32_core.hydro 981 0 0 48 4 2
+// @hydro-local write_dir_entry_at dst *u8 fat32_core.hydro 985 0 0 56 8 2
+// @loc fat32_core.hydro:964
 align 4
 write_dir_entry_at:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, l6: u64, l7: u64, l9: u64, l11: u64, l12: u64, e0: u64), align 16
             r_s0 := a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             r_s1 := a2
             mem64[stack + frame.l3] = a3
-            t0 := r_s0
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:965
+            t0 = mem32[r_s0 + 84]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:966
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:968
             t0 := r_s1
             t0 += 32
             movi @t1, 2097152
             if t0 >u t1 then
+        // @loc fat32_core.hydro:969
             movi @t0, 18446744073709551598
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:971
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -5015,11 +5075,10 @@ write_dir_entry_at:
             end
             t0:32 := t0:32
             mem64[stack + frame.l4] = t0
+        // @loc fat32_core.hydro:972
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -5036,11 +5095,10 @@ write_dir_entry_at:
                 end
             end
             r_s2 := t0
+        // @loc fat32_core.hydro:973
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -5056,11 +5114,10 @@ write_dir_entry_at:
                 end
             end
             mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:974
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -5077,35 +5134,36 @@ write_dir_entry_at:
                 end
             end
             mem64[stack + frame.l7] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 = mem64[stack + frame.l4]
-            a2 := t0
+        // @loc fat32_core.hydro:976
+            a0 := r_s0
+            a1 = mem64[stack + frame.l1]
+            a2 = mem64[stack + frame.l4]
             invoke walk_cluster_chain
-            r_s3 := r0
-            mem64[stack + frame.l9] = r1
-            t0 := r_s3
-            t1 = 0
-            if t0 ~= t1 then
+            t0 := r0
+            t0 = sext32(t0)
+            r_s3 := t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:977
+            if r_s3 ~= 0 then
+        // @loc fat32_core.hydro:978
             t0 := r_s3
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:980
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
+            a1 = mem64[stack + frame.l9]
             invoke cluster_first_sector
             t0 := r0
             t1 = mem64[stack + frame.l6]
             t0 += t1
             r_s4 := t0
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+        // @loc fat32_core.hydro:981
+            a0 := r_s0
+            a1 := r_s4
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -5116,14 +5174,17 @@ write_dir_entry_at:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
+        // @loc fat32_core.hydro:982
             t0 = mem64[stack + frame.l11]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:983
             t0 = mem64[stack + frame.l11]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:985
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -5137,17 +5198,14 @@ write_dir_entry_at:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l12] = t0
-            t0 = mem64[stack + frame.l12]
-            a0 := t0
-            t0 = mem64[stack + frame.l3]
-            a1 := t0
-            t0 = 32
-            a2 := t0
+        // @loc fat32_core.hydro:986
+            a0 = mem64[stack + frame.l12]
+            a1 = mem64[stack + frame.l3]
+            a2 = 32
             invoke crypto.copy_bytes
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+        // @loc fat32_core.hydro:987
+            a0 := r_s0
+            a1 := r_s4
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -5162,49 +5220,51 @@ write_dir_entry_at:
         ret
     end
 
+// @hydro-local sync_object_dir_entry vol *Fat32Volume fat32_core.hydro 991 1 1 0 8 7
+// @hydro-local sync_object_dir_entry obj const*Fat32Object fat32_core.hydro 991 1 0 0 8 7
+// @hydro-local sync_object_dir_entry parent *Fat32Object fat32_core.hydro 995 1 2 0 8 6
+// @hydro-local sync_object_dir_entry raw [32]u8 fat32_core.hydro 999 0 0 0 32 2
+// @hydro-local sync_object_dir_entry rst i32 fat32_core.hydro 1000 1 3 0 4 6
+// @loc fat32_core.hydro:991
 align 4
 sync_object_dir_entry:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l3: u8[32], e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, locals(l3: u8[32], e0: u64, e1: u64), align 16
             r_s1 := a0
             r_s0 := a1
-            t0 := r_s0
-            t0 = mem64[t0]
-            t1 = 1
-            if t0 == t1 then
+        // @loc fat32_core.hydro:992
+            t0 = mem64[r_s0]
+            if t0 == 1 then
+        // @loc fat32_core.hydro:993
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:995
+            a0 := r_s1
+            t0 = mem64[r_s0 + 8]
             a1 := t0
             invoke find_object_by_id
             t0 := r0
             r_s2 := t0
+        // @loc fat32_core.hydro:996
             t0 := r_s2
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:997
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:999
+        // @loc fat32_core.hydro:1000
+            a0 := r_s1
+            t0 = mem32[r_s2 + 44]
             a1 := t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             a2 := t0
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
@@ -5214,69 +5274,63 @@ sync_object_dir_entry:
             a3 := t0
             invoke read_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             r_s3 := t0
-            t0 := r_s3
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:1001
+            if r_s3 ~= 0 then
+        // @loc fat32_core.hydro:1002
             t0 := r_s3
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1004
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a0 := t0
+            mem64[stack + frame.e0] = t0
             t0 = 20
-            a1 := t0
-            t0 := r_s0
-            t0 += 44
-            t0 = mem32[t0]
+            mem64[stack + frame.e1] = t0
+            t0 = mem32[r_s0 + 44]
             t0 >>= 16
             t1 = 4095
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
             invoke write_u16_le
+        // @loc fat32_core.hydro:1005
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 26
-            a1 := t0
-            t0 := r_s0
-            t0 += 44
-            t0 = mem32[t0]
+            a1 = 26
+            t0 = mem32[r_s0 + 44]
             t1 = 65535
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
             invoke write_u16_le
+        // @loc fat32_core.hydro:1006
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 28
-            a1 := t0
-            t0 := r_s0
-            t0 += 48
-            t0 = mem32[t0]
+            a1 = 28
+            t0 = mem32[r_s0 + 48]
             a2 := t0
             invoke write_u32_le
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:1007
+            a0 := r_s1
+            t0 = mem32[r_s2 + 44]
             a1 := t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             a2 := t0
             addr_stack @t0, frame.l3
             mem64[stack + frame.e0] = t0
@@ -5290,10 +5344,14 @@ sync_object_dir_entry:
         ret
     end
 
+// @hydro-local extract_lfn_slot entry const*u8 fat32_core.hydro 1014 1 0 0 8 7
+// @hydro-local extract_lfn_slot dest_units *u16 fat32_core.hydro 1014 1 1 0 8 7
+// @hydro-local extract_lfn_slot base_idx u32 fat32_core.hydro 1014 1 2 0 4 7
+// @loc fat32_core.hydro:1014
 align 4
 extract_lfn_slot:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
@@ -5301,6 +5359,8 @@ extract_lfn_slot:
             r_s0 := a0
             r_s1 := a1
             r_s2 := a2
+            r_s2:32 := r_s2:32
+        // @loc fat32_core.hydro:1015
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5309,14 +5369,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 1
-            a1 := t0
+            a0 := r_s0
+            a1 = 1
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1016
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5326,14 +5386,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 3
-            a1 := t0
+            a0 := r_s0
+            a1 = 3
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1017
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5343,14 +5403,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 5
-            a1 := t0
+            a0 := r_s0
+            a1 = 5
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1018
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5360,14 +5420,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 7
-            a1 := t0
+            a0 := r_s0
+            a1 = 7
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1019
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5377,14 +5437,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 9
-            a1 := t0
+            a0 := r_s0
+            a1 = 9
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1020
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5394,14 +5454,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 14
-            a1 := t0
+            a0 := r_s0
+            a1 = 14
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1021
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5411,14 +5471,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 16
-            a1 := t0
+            a0 := r_s0
+            a1 = 16
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1022
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5428,14 +5488,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 18
-            a1 := t0
+            a0 := r_s0
+            a1 = 18
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1023
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5445,14 +5505,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 20
-            a1 := t0
+            a0 := r_s0
+            a1 = 20
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1024
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5462,14 +5522,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 22
-            a1 := t0
+            a0 := r_s0
+            a1 = 22
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1025
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5479,14 +5539,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 24
-            a1 := t0
+            a0 := r_s0
+            a1 = 24
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1026
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5496,14 +5556,14 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 28
-            a1 := t0
+            a0 := r_s0
+            a1 = 28
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1027
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -5513,12 +5573,11 @@ extract_lfn_slot:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 30
-            a1 := t0
+            a0 := r_s0
+            a1 = 30
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
         .ret:
@@ -5526,79 +5585,72 @@ extract_lfn_slot:
         ret
     end
 
+// @hydro-local write_lfn_slot entry *u8 fat32_core.hydro 1031 1 3 0 8 7
+// @hydro-local write_lfn_slot ord u8 fat32_core.hydro 1032 0 0 0 1 3
+// @hydro-local write_lfn_slot chksum u8 fat32_core.hydro 1033 0 0 8 1 3
+// @hydro-local write_lfn_slot units const*u16 fat32_core.hydro 1034 0 0 16 8 3
+// @hydro-local write_lfn_slot total_units u32 fat32_core.hydro 1035 1 4 0 4 7
+// @hydro-local write_lfn_slot base_idx u32 fat32_core.hydro 1036 0 0 24 4 3
+// @hydro-local write_lfn_slot offsets [13]u64 fat32_core.hydro 1046 0 0 32 104 2
+// @hydro-local write_lfn_slot k u32 fat32_core.hydro 1061 1 0 0 4 6
+// @hydro-local write_lfn_slot idx u32 fat32_core.hydro 1063 1 1 0 4 6
+// @hydro-local write_lfn_slot val u16 fat32_core.hydro 1064 1 2 0 2 6
+// @loc fat32_core.hydro:1030
 align 4
 write_lfn_slot:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l5: u64, l6: u8[104], e0: u64), align 16
+            t0:32 := t0:32
+            r_s4 := t0
+            t0 := t1
+            t0:32 := t0:32
+            mem64[stack + frame.l5] = t0
             r_s3 := a0
-            mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
+            t0 := a1
+            t0 = zext8(t0)
+            mem64[stack + frame.l1] = t0
+            t0 := a2
+            t0 = zext8(t0)
+            mem64[stack + frame.l2] = t0
             mem64[stack + frame.l3] = a3
-            r_s4 := a4
-            mem64[stack + frame.l5] = a5
-            t0 := r_s3
-            a0 := t0
-            t0 = 32
-            a1 := t0
+        // @loc fat32_core.hydro:1038
+            a0 := r_s3
+            a1 = 32
             invoke crypto.zero_bytes
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1039
             t0 = mem64[stack + frame.l1]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
-            t0 = 11
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            mem8[r_s3] = t0
+        // @loc fat32_core.hydro:1040
             t0 = 15
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
-            t0 = 12
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            mem8[r_s3 + 11] = t0
+        // @loc fat32_core.hydro:1041
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
-            t0 = 13
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            mem8[r_s3 + 12] = t0
+        // @loc fat32_core.hydro:1042
             t0 = mem64[stack + frame.l2]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
-            t0 = 26
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            mem8[r_s3 + 13] = t0
+        // @loc fat32_core.hydro:1043
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
-            t0 = 27
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            mem8[r_s3 + 26] = t0
+        // @loc fat32_core.hydro:1044
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s3 + 27] = t0
+        // @loc fat32_core.hydro:1046
+        // @loc fat32_core.hydro:1047
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -5609,6 +5661,7 @@ write_lfn_slot:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1048
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -5619,6 +5672,7 @@ write_lfn_slot:
             t0 = 3
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1049
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -5629,6 +5683,7 @@ write_lfn_slot:
             t0 = 5
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1050
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 3
@@ -5639,6 +5694,7 @@ write_lfn_slot:
             t0 = 7
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1051
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -5649,6 +5705,7 @@ write_lfn_slot:
             t0 = 9
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1052
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 5
@@ -5659,6 +5716,7 @@ write_lfn_slot:
             t0 = 14
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1053
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 6
@@ -5669,6 +5727,7 @@ write_lfn_slot:
             t0 = 16
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1054
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 7
@@ -5679,6 +5738,7 @@ write_lfn_slot:
             t0 = 18
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1055
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 8
@@ -5689,6 +5749,7 @@ write_lfn_slot:
             t0 = 20
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1056
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 9
@@ -5699,6 +5760,7 @@ write_lfn_slot:
             t0 = 22
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1057
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 10
@@ -5709,6 +5771,7 @@ write_lfn_slot:
             t0 = 24
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1058
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 11
@@ -5719,6 +5782,7 @@ write_lfn_slot:
             t0 = 28
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1059
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 12
@@ -5729,81 +5793,80 @@ write_lfn_slot:
             t0 = 30
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            t0 = 0
-            r_s0 := t0
-            .L73:
-            t0 := r_s0
-            t1 = 13
-            if t0 >=u t1 then
-                goto .L74
+        // @loc fat32_core.hydro:1061
+            r_s0 = 0
+        // @loc fat32_core.hydro:1062
+            .L81:
+            if r_s0 >=u 13 then
+                goto .L82
             end
+        // @loc fat32_core.hydro:1063
             t0 = mem64[stack + frame.l5]
-            t1 := r_s0
-            t0 += t1
+            t0 += r_s0
             t0:32 := t0:32
             r_s1 := t0
-            t0 = 65535
-            r_s2 := t0
-            t0 := r_s1
-            t1 := r_s4
-            if t0 <u t1 then
-            t0 = mem64[stack + frame.l3]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 <<= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem16[t0]
+        // @loc fat32_core.hydro:1064
+            r_s2 = 65535
+        // @loc fat32_core.hydro:1065
+            if r_s1 <u r_s4 then
+        // @loc fat32_core.hydro:1066
+            t1 = mem64[stack + frame.l3]
+            t0 = mem16[t1 + r_s1 * 2]
             r_s2 := t0
             else
-            t0 := r_s1
-            t1 := r_s4
-            if t0 == t1 then
-            t0 = 0
-            r_s2 := t0
+        // @loc fat32_core.hydro:1067
+            if r_s1 == r_s4 then
+        // @loc fat32_core.hydro:1068
+            r_s2 = 0
             end
             end
-            t0 := r_s3
-            a0 := t0
-            addr_stack @t0, frame.l6
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 <<= 3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:1070
+            a0 := r_s3
+            addr_stack @t1, frame.l6
+            t0 = mem64[t1 + r_s0 * 8]
             a1 := t0
-            t0 := r_s2
-            a2 := t0
+            a2 := r_s2
             invoke write_u16_le
+        // @loc fat32_core.hydro:1071
             t0 := r_s0
             t0 += 1
             t0:32 := t0:32
             r_s0 := t0
-            goto .L73
-            .L74:
+            goto .L81
+            .L82:
         .ret:
         end
         ret
     end
 
+// @hydro-local decode_short_name entry const*u8 fat32_core.hydro 1075 0 0 0 8 3
+// @hydro-local decode_short_name out_buf *u8 fat32_core.hydro 1075 0 0 8 8 3
+// @hydro-local decode_short_name nt_res u8 fat32_core.hydro 1076 0 0 16 1 2
+// @hydro-local decode_short_name lower_base bool fat32_core.hydro 1077 0 0 24 1 2
+// @hydro-local decode_short_name lower_ext bool fat32_core.hydro 1078 0 0 32 1 2
+// @hydro-local decode_short_name base_len u64 fat32_core.hydro 1080 1 3 0 8 6
+// @hydro-local decode_short_name ext_len u64 fat32_core.hydro 1084 1 2 0 8 6
+// @hydro-local decode_short_name pos u64 fat32_core.hydro 1089 1 0 0 8 6
+// @hydro-local decode_short_name i u64 fat32_core.hydro 1090 1 4 0 8 6
+// @hydro-local decode_short_name ch u8 fat32_core.hydro 1092 1 1 0 1 6
+// @hydro-local decode_short_name j u64 fat32_core.hydro 1107 0 0 40 8 2
+// @hydro-local decode_short_name ch u8 fat32_core.hydro 1109 0 0 48 1 2
+// @loc fat32_core.hydro:1075
 align 4
 decode_short_name:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l4: u64, l10: u64, l11: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l4: u64, l10: u64, l11: u64), align 16
             mem64[stack + frame.l0] = a0
             mem64[stack + frame.l1] = a1
+        // @loc fat32_core.hydro:1076
             t0 = mem64[stack + frame.l0]
-            mem64[stack + frame.e0] = t0
-            t0 = 12
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[t0 + 12]
             mem64[stack + frame.l2] = t0
+        // @loc fat32_core.hydro:1077
             t0 = mem64[stack + frame.l2]
             t1 = 8
             t0 &= t1
@@ -5814,6 +5877,7 @@ decode_short_name:
                 t0 = 0
             end
             mem64[stack + frame.l3] = t0
+        // @loc fat32_core.hydro:1078
             t0 = mem64[stack + frame.l2]
             t1 = 16
             t0 &= t1
@@ -5824,345 +5888,237 @@ decode_short_name:
                 t0 = 0
             end
             mem64[stack + frame.l4] = t0
-            t0 = 8
-            r_s3 := t0
-            .L75:
-            t0 := r_s3
-            t1 = 0
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L77
-            end
-            t0 = mem64[stack + frame.l0]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            t0 -= 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L77:
-            if t0 == 0 then
-                goto .L76
-            end
-            t0 := r_s3
-            t0 -= 1
-            r_s3 := t0
-            goto .L75
-            .L76:
-            t0 = 3
-            r_s2 := t0
-            .L78:
-            t0 := r_s2
-            t1 = 0
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L80
-            end
-            t0 = mem64[stack + frame.l0]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 7
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L80:
-            if t0 == 0 then
-                goto .L79
-            end
-            t0 := r_s2
-            t0 -= 1
-            r_s2 := t0
-            goto .L78
-            .L79:
-            t0 = 0
-            r_s0 := t0
-            t0 = 0
-            r_s4 := t0
-            .L81:
-            t0 := r_s4
-            t1 := r_s3
-            if t0 >=u t1 then
-                goto .L82
-            end
-            t0 = mem64[stack + frame.l0]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            r_s1 := t0
-            t0 := r_s4
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L83
-            end
-            t0 := r_s1
-            t1 = 5
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
+        // @loc fat32_core.hydro:1080
+            r_s3 = 8
+        // @loc fat32_core.hydro:1081
             .L83:
-            if t0 ~= 0 then
-            t0 = 229
-            r_s1 := t0
+            if r_s3 <=u 0 then
+                goto .L84
             end
-            t0 = mem64[stack + frame.l3]
-            if t0 ~= 0 then
-            t0 := r_s1
-            a0 := t0
-            invoke ascii_lower
-            t0 := r0
-            r_s1 := t0
+            t0 := r_s3
+            t0 -= 1
+            t1 = mem64[stack + frame.l0]
+            t0 = mem8[t1 + t0]
+            if t0 ~= 32 then
+                goto .L84
             end
-            t0 = mem64[stack + frame.l1]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s0
-            t0 += 1
-            r_s0 := t0
-            t0 := r_s4
-            t0 += 1
-            r_s4 := t0
-            goto .L81
-            .L82:
-            t0 := r_s2
-            t1 = 0
-            if t0 >u t1 then
-            t0 = mem64[stack + frame.l1]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 46
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s0
-            t0 += 1
-            r_s0 := t0
-            t0 = 0
-            mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:1082
+            t0 := r_s3
+            t0 -= 1
+            r_s3 := t0
+            goto .L83
             .L84:
-            t0 = mem64[stack + frame.l10]
-            t1 := r_s2
-            if t0 >=u t1 then
-                goto .L85
-            end
-            t0 = mem64[stack + frame.l0]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l10]
-            t0 += 8
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            mem64[stack + frame.l11] = t0
-            t0 = mem64[stack + frame.l4]
-            if t0 ~= 0 then
-            t0 = mem64[stack + frame.l11]
-            a0 := t0
-            invoke ascii_lower
-            t0 := r0
-            mem64[stack + frame.l11] = t0
-            end
-            t0 = mem64[stack + frame.l1]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s0
-            t0 += 1
-            r_s0 := t0
-            t0 = mem64[stack + frame.l10]
-            t0 += 1
-            mem64[stack + frame.l10] = t0
-            goto .L84
+        // @loc fat32_core.hydro:1084
+            r_s2 = 3
+        // @loc fat32_core.hydro:1085
             .L85:
-            end
-            t0 := r_s0
-            r0 := t0
-        .ret:
-        end
-        ret
-    end
-
-align 4
-is_dot_or_dotdot_sfn:
-    do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
-        let r0 @ abi.ret0, r1 @ abi.ret1
-        let t0 @ abi.t0, t1 @ abi.t1
-        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-        frame save abi.s0, abi.s1, abi.s2, locals(e0: u64), align 16
-            r_s2 := a0
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 46
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
+            if r_s2 <=u 0 then
                 goto .L86
             end
             t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 += 7
+            t1 = mem64[stack + frame.l0]
+            t0 = mem8[t1 + t0]
+            if t0 ~= 32 then
+                goto .L86
             end
+        // @loc fat32_core.hydro:1086
+            t0 := r_s2
+            t0 -= 1
+            r_s2 := t0
+            goto .L85
             .L86:
-            if t0 ~= 0 then
-            t0 = 2
-            r_s0 := t0
+        // @loc fat32_core.hydro:1089
+            r_s0 = 0
+        // @loc fat32_core.hydro:1090
+            r_s4 = 0
+        // @loc fat32_core.hydro:1091
             .L87:
-            t0 := r_s0
-            t1 = 11
-            if t0 >=u t1 then
+            if r_s4 >=u r_s3 then
                 goto .L88
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 ~= t1 then
-            t0 = 0
-            r0 := t0
-            goto .ret
+        // @loc fat32_core.hydro:1092
+            t1 = mem64[stack + frame.l0]
+            t0 = mem8[t1 + r_s4]
+            r_s1 := t0
+        // @loc fat32_core.hydro:1093
+            if r_s4 ~= 0 then
+                goto .L89
             end
+            if r_s1 ~= 5 then
+                goto .L89
+            end
+        // @loc fat32_core.hydro:1094
+            r_s1 = 229
+            .L89:
+        // @loc fat32_core.hydro:1096
+            t0 = mem64[stack + frame.l3]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1097
+            a0 := r_s1
+            invoke ascii_lower
+            t0 := r0
+            t0 = zext8(t0)
+            r_s1 := t0
+            end
+        // @loc fat32_core.hydro:1099
+            t0 := r_s1
+            t1 = mem64[stack + frame.l1]
+            mem8[t1 + r_s0] = t0
+        // @loc fat32_core.hydro:1100
             t0 := r_s0
             t0 += 1
             r_s0 := t0
+        // @loc fat32_core.hydro:1101
+            t0 := r_s4
+            t0 += 1
+            r_s4 := t0
             goto .L87
             .L88:
-            t0 = 1
-            r0 := t0
-            goto .ret
-            end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1104
+            if r_s2 >u 0 then
+        // @loc fat32_core.hydro:1105
+            t0 = 46
+            t1 = mem64[stack + frame.l1]
+            mem8[t1 + r_s0] = t0
+        // @loc fat32_core.hydro:1106
+            t0 := r_s0
+            t0 += 1
+            r_s0 := t0
+        // @loc fat32_core.hydro:1107
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 46
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L90
-            end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 46
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
+            mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:1108
             .L90:
-            if t0 == 0 then
-                goto .L89
+            t0 = mem64[stack + frame.l10]
+            if t0 >=u r_s2 then
+                goto .L91
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 = 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L89:
+        // @loc fat32_core.hydro:1109
+            t0 = mem64[stack + frame.l10]
+            t0 += 8
+            t1 = mem64[stack + frame.l0]
+            t0 = mem8[t1 + t0]
+            mem64[stack + frame.l11] = t0
+        // @loc fat32_core.hydro:1110
+            t0 = mem64[stack + frame.l4]
             if t0 ~= 0 then
-            t0 = 3
-            r_s1 := t0
+        // @loc fat32_core.hydro:1111
+            a0 = mem64[stack + frame.l11]
+            invoke ascii_lower
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l11] = t0
+            end
+        // @loc fat32_core.hydro:1113
+            t0 = mem64[stack + frame.l11]
+            t1 = mem64[stack + frame.l1]
+            mem8[t1 + r_s0] = t0
+        // @loc fat32_core.hydro:1114
+            t0 := r_s0
+            t0 += 1
+            r_s0 := t0
+        // @loc fat32_core.hydro:1115
+            t0 = mem64[stack + frame.l10]
+            t0 += 1
+            mem64[stack + frame.l10] = t0
+            goto .L90
             .L91:
-            t0 := r_s1
-            t1 = 11
-            if t0 >=u t1 then
+            end
+        // @loc fat32_core.hydro:1118
+            t0 := r_s0
+            r0 := t0
+        .ret:
+        end
+        ret
+    end
+
+// @hydro-local is_dot_or_dotdot_sfn entry const*u8 fat32_core.hydro 1121 1 2 0 8 7
+// @hydro-local is_dot_or_dotdot_sfn i u64 fat32_core.hydro 1123 1 0 0 8 6
+// @hydro-local is_dot_or_dotdot_sfn i u64 fat32_core.hydro 1131 1 1 0 8 6
+// @loc fat32_core.hydro:1121
+align 4
+is_dot_or_dotdot_sfn:
+    do
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
+        let r0 @ abi.ret0, r1 @ abi.ret1
+        let t0 @ abi.t0, t1 @ abi.t1
+        let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
+        frame save abi.s0, abi.s1, abi.s2, align 16
+            r_s2 := a0
+        // @loc fat32_core.hydro:1122
+            t0 = mem8[r_s2]
+            if t0 ~= 46 then
                 goto .L92
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 ~= t1 then
+            t0 = mem8[r_s2 + 1]
+            if t0 ~= 32 then
+                goto .L92
+            end
+        // @loc fat32_core.hydro:1123
+            r_s0 = 2
+        // @loc fat32_core.hydro:1124
+            .L93:
+            if r_s0 >=u 11 then
+                goto .L94
+            end
+        // @loc fat32_core.hydro:1125
+            t0 = mem8[r_s2 + r_s0]
+            if t0 ~= 32 then
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1126
+            t0 := r_s0
+            t0 += 1
+            r_s0 := t0
+            goto .L93
+            .L94:
+        // @loc fat32_core.hydro:1128
+            t0 = 1
+            r0 := t0
+            goto .ret
+            .L92:
+        // @loc fat32_core.hydro:1130
+            t0 = mem8[r_s2]
+            if t0 ~= 46 then
+                goto .L95
+            end
+            t0 = mem8[r_s2 + 1]
+            if t0 ~= 46 then
+                goto .L95
+            end
+            t0 = mem8[r_s2 + 2]
+            if t0 ~= 32 then
+                goto .L95
+            end
+        // @loc fat32_core.hydro:1131
+            r_s1 = 3
+        // @loc fat32_core.hydro:1132
+            .L96:
+            if r_s1 >=u 11 then
+                goto .L97
+            end
+        // @loc fat32_core.hydro:1133
+            t0 = mem8[r_s2 + r_s1]
+            if t0 ~= 32 then
+            t0 = 0
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:1134
             t0 := r_s1
             t0 += 1
             r_s1 := t0
-            goto .L91
-            .L92:
+            goto .L96
+            .L97:
+        // @loc fat32_core.hydro:1136
             t0 = 1
             r0 := t0
             goto .ret
-            end
+            .L95:
+        // @loc fat32_core.hydro:1138
             t0 = 0
             r0 := t0
         .ret:
@@ -6170,144 +6126,103 @@ is_dot_or_dotdot_sfn:
         ret
     end
 
+// @hydro-local sanitize_volume_label raw const*u8 fat32_core.hydro 1141 1 4 0 8 7
+// @hydro-local sanitize_volume_label out_label *u8 fat32_core.hydro 1141 0 0 0 8 3
+// @hydro-local sanitize_volume_label len u32 fat32_core.hydro 1142 1 1 0 4 6
+// @hydro-local sanitize_volume_label out_pos u32 fat32_core.hydro 1146 1 0 0 4 6
+// @hydro-local sanitize_volume_label i u32 fat32_core.hydro 1147 1 2 0 4 6
+// @hydro-local sanitize_volume_label ch u8 fat32_core.hydro 1149 1 3 0 1 6
+// @loc fat32_core.hydro:1141
 align 4
 sanitize_volume_label:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, e0: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64), align 16
             r_s4 := a0
             mem64[stack + frame.l1] = a1
-            t0 = 11
-            r_s1 := t0
-            .L93:
-            t0 := r_s1
-            t1 = 0
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L95
-            end
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 -= 1
-            t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L95:
-            if t0 == 0 then
-                goto .L94
-            end
-            t0 := r_s1
-            t0 -= 1
-            t0:32 := t0:32
-            r_s1 := t0
-            goto .L93
-            .L94:
-            t0 = 0
-            r_s0 := t0
-            t0 = 0
-            r_s2 := t0
-            .L96:
-            t0 := r_s2
-            t1 := r_s1
-            if t0 >=u t1 then
-                goto .L97
-            end
-            t0 := r_s4
-            mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            r_s3 := t0
-            t0 := r_s3
-            t1 = 32
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L98
-            end
-            t0 := r_s3
-            t1 = 127
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
+        // @loc fat32_core.hydro:1142
+            r_s1 = 11
+        // @loc fat32_core.hydro:1143
             .L98:
-            if t0 ~= 0 then
-            t0 = mem64[stack + frame.l1]
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s0
-            t0 += 1
-            t0:32 := t0:32
-            r_s0 := t0
+            if r_s1 <=u 0 then
+                goto .L99
             end
-            t0 := r_s2
-            t0 += 1
+            t0 := r_s1
+            t0 -= 1
             t0:32 := t0:32
-            r_s2 := t0
-            goto .L96
-            .L97:
+            t0:32 := t0:32
+            t0 = mem8[r_s4 + t0]
+            if t0 ~= 32 then
+                goto .L99
+            end
+        // @loc fat32_core.hydro:1144
+            t0 := r_s1
+            t0 -= 1
+            t0:32 := t0:32
+            r_s1 := t0
+            goto .L98
             .L99:
-            t0 := r_s0
-            t1 = 0
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
+        // @loc fat32_core.hydro:1146
+            r_s0 = 0
+        // @loc fat32_core.hydro:1147
+            r_s2 = 0
+        // @loc fat32_core.hydro:1148
+            .L100:
+            if r_s2 >=u r_s1 then
                 goto .L101
             end
-            t0 = mem64[stack + frame.l1]
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1149
+            t0 = mem8[r_s4 + r_s2]
+            r_s3 := t0
+        // @loc fat32_core.hydro:1150
+            if r_s3 <u 32 then
+                goto .L102
+            end
+            if r_s3 >=u 127 then
+                goto .L102
+            end
+        // @loc fat32_core.hydro:1151
+            t0 := r_s3
+            t1 = mem64[stack + frame.l1]
+            mem8[t1 + r_s0] = t0
+        // @loc fat32_core.hydro:1152
+            t0 := r_s0
+            t0 += 1
+            t0:32 := t0:32
+            r_s0 := t0
+            .L102:
+        // @loc fat32_core.hydro:1154
+            t0 := r_s2
+            t0 += 1
+            t0:32 := t0:32
+            r_s2 := t0
+            goto .L100
+            .L101:
+        // @loc fat32_core.hydro:1156
+            .L103:
+            if r_s0 <=u 0 then
+                goto .L104
+            end
             t0 := r_s0
             t0 -= 1
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0:32 := t0:32
+            t1 = mem64[stack + frame.l1]
+            t0 = mem8[t1 + t0]
+            if t0 ~= 32 then
+                goto .L104
             end
-            .L101:
-            if t0 == 0 then
-                goto .L100
-            end
+        // @loc fat32_core.hydro:1157
             t0 := r_s0
             t0 -= 1
             t0:32 := t0:32
             r_s0 := t0
-            goto .L99
-            .L100:
+            goto .L103
+            .L104:
+        // @loc fat32_core.hydro:1159
             t0 := r_s0
             r0 := t0
         .ret:
@@ -6315,24 +6230,85 @@ sanitize_volume_label:
         ret
     end
 
+// @hydro-local scan_directory_next vol *Fat32Volume fat32_core.hydro 1168 1 1 0 8 7
+// @hydro-local scan_directory_next dir_first_cluster u32 fat32_core.hydro 1169 0 0 0 4 3
+// @hydro-local scan_directory_next start_offset u64 fat32_core.hydro 1170 0 0 8 8 3
+// @hydro-local scan_directory_next out_entry *DirScanEntry fat32_core.hydro 1171 1 2 0 8 7
+// @hydro-local scan_directory_next out_next_offset *u64 fat32_core.hydro 1172 0 0 16 8 3
+// @hydro-local scan_directory_next vol_info protocol.VolumeInfo fat32_core.hydro 1181 0 0 24 112 2
+// @hydro-local scan_directory_next lfn_active bool fat32_core.hydro 1185 1 3 0 1 6
+// @hydro-local scan_directory_next lfn_expected_seq u32 fat32_core.hydro 1186 0 0 136 4 2
+// @hydro-local scan_directory_next lfn_total_slots u32 fat32_core.hydro 1187 0 0 144 4 2
+// @hydro-local scan_directory_next lfn_chksum u8 fat32_core.hydro 1188 0 0 152 1 2
+// @hydro-local scan_directory_next lfn_start_off u64 fat32_core.hydro 1189 0 0 160 8 2
+// @hydro-local scan_directory_next cluster_idx u32 fat32_core.hydro 1191 0 0 168 4 2
+// @hydro-local scan_directory_next byte_off u64 fat32_core.hydro 1192 1 4 0 8 6
+// @hydro-local scan_directory_next wst i32 fat32_core.hydro 1193 0 0 176 4 2
+// @hydro-local scan_directory_next cur_clus u32 fat32_core.hydro 1193 0 0 184 4 2
+// @hydro-local scan_directory_next hare_clus u32 fat32_core.hydro 1201 0 0 192 4 2
+// @hydro-local scan_directory_next hare_done bool fat32_core.hydro 1202 0 0 200 1 2
+// @hydro-local scan_directory_next clus_steps u32 fat32_core.hydro 1203 0 0 208 4 2
+// @hydro-local scan_directory_next in_clus_off u64 fat32_core.hydro 1206 0 0 216 8 2
+// @hydro-local scan_directory_next sec_in_clus u64 fat32_core.hydro 1207 0 0 224 8 2
+// @hydro-local scan_directory_next sec u64 fat32_core.hydro 1208 0 0 232 8 2
+// @hydro-local scan_directory_next rst i32 fat32_core.hydro 1209 0 0 240 4 2
+// @hydro-local scan_directory_next in_sec_off u64 fat32_core.hydro 1214 0 0 248 8 2
+// @hydro-local scan_directory_next ent const*u8 fat32_core.hydro 1216 1 0 0 8 6
+// @hydro-local scan_directory_next b0 u8 fat32_core.hydro 1217 0 0 256 1 2
+// @hydro-local scan_directory_next attr u8 fat32_core.hydro 1218 0 0 264 1 2
+// @hydro-local scan_directory_next ord u8 fat32_core.hydro 1229 0 0 272 1 2
+// @hydro-local scan_directory_next ldir_type u8 fat32_core.hydro 1230 0 0 280 1 2
+// @hydro-local scan_directory_next ldir_chksum u8 fat32_core.hydro 1231 0 0 288 1 2
+// @hydro-local scan_directory_next ldir_clus_lo u16 fat32_core.hydro 1232 0 0 296 2 2
+// @hydro-local scan_directory_next seq u32 fat32_core.hydro 1236 0 0 304 4 2
+// @hydro-local scan_directory_next decoded_len u64 fat32_core.hydro 1262 0 0 312 8 2
+// @hydro-local scan_directory_next name_ok bool fat32_core.hydro 1263 0 0 320 1 2
+// @hydro-local scan_directory_next used_lfn bool fat32_core.hydro 1264 0 0 328 1 2
+// @hydro-local scan_directory_next total_u16 u32 fat32_core.hydro 1267 0 0 336 4 2
+// @hydro-local scan_directory_next dst_st i32 fat32_core.hydro 1271 0 0 344 4 2
+// @hydro-local scan_directory_next utf8_len u64 fat32_core.hydro 1271 0 0 352 8 2
+// @hydro-local scan_directory_next entry_lfn_start u64 fat32_core.hydro 1287 0 0 360 8 2
+// @hydro-local scan_directory_next entry_lfn_count u32 fat32_core.hydro 1288 0 0 368 4 2
+// @hydro-local scan_directory_next clus_hi u32 fat32_core.hydro 1296 0 0 376 4 2
+// @hydro-local scan_directory_next clus_lo u32 fat32_core.hydro 1297 0 0 384 4 2
+// @hydro-local scan_directory_next first_c u32 fat32_core.hydro 1298 0 0 392 4 2
+// @hydro-local scan_directory_next file_sz u32 fat32_core.hydro 1299 0 0 400 4 2
+// @hydro-local scan_directory_next nst i32 fat32_core.hydro 1331 0 0 408 4 2
+// @hydro-local scan_directory_next nxt_c u32 fat32_core.hydro 1331 0 0 416 4 2
+// @hydro-local scan_directory_next sh1 i32 fat32_core.hydro 1342 0 0 424 4 2
+// @hydro-local scan_directory_next hn1 u32 fat32_core.hydro 1342 0 0 432 4 2
+// @hydro-local scan_directory_next sh2 i32 fat32_core.hydro 1347 0 0 440 4 2
+// @hydro-local scan_directory_next hn2 u32 fat32_core.hydro 1347 0 0 448 4 2
+// @loc fat32_core.hydro:1167
 align 4
 scan_directory_next:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u8[112], l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l4: u64, l5: u8[112], l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u64, l44: u64, l45: u64, l46: u64, l47: u64, l48: u64, e0: u64, e1: u64), align 16
+            mem64[stack + frame.l4] = t0
             r_s1 := a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             mem64[stack + frame.l2] = a2
             r_s2 := a3
-            mem64[stack + frame.l4] = a4
+        // @loc fat32_core.hydro:1174
             t0 := r_s2
             a0 := t0
             t0 = 56
             a1 := t0
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:1175
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6343,44 +6319,56 @@ scan_directory_next:
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1177
             t0 := r_s1
-            a0 := t0
+            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l1]
-            a1 := t0
-            invoke cluster_valid
-            t0 := r0
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <u 2 then
+                goto .L106
             end
-            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l1]
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.e0]
+            t0 = mem32[t0 + 64]
+            t0 += 2
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            if t0 <u t1 then
+                goto .L105
+            end
+            .L106:
+        // @loc fat32_core.hydro:1178
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L105:
+        // @loc fat32_core.hydro:1181
+        // @loc fat32_core.hydro:1182
             t0 := r_s1
             a0 := t0
-            movi @t0, 786584
-            a1 := t0
+            movi @a1, 786584
             addr_stack @t0, frame.l5
             a2 := t0
             invoke fat32_build_volume_info
-            t0 = 0
-            r_s3 := t0
+        // @loc fat32_core.hydro:1185
+            r_s3 = 0
+        // @loc fat32_core.hydro:1186
             t0 = 0
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1187
             t0 = 0
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:1188
             t0 = 0
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:1189
             t0 = 0
             mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:1191
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -6397,49 +6385,56 @@ scan_directory_next:
             end
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
-            t0 = mem64[stack + frame.l2]
-            r_s4 := t0
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 = mem64[stack + frame.l11]
-            a2 := t0
+        // @loc fat32_core.hydro:1192
+            r_s4 = mem64[stack + frame.l2]
+        // @loc fat32_core.hydro:1193
+            a0 := r_s1
+            a1 = mem64[stack + frame.l1]
+            a2 = mem64[stack + frame.l11]
             invoke walk_cluster_chain
-            mem64[stack + frame.l13] = r0
-            mem64[stack + frame.l14] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l13] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l14] = t0
+        // @loc fat32_core.hydro:1194
             t0 = mem64[stack + frame.l13]
             movi @t1, 18446744073709551607
             if t0 == t1 then
+        // @loc fat32_core.hydro:1195
             t0 = 0
             r0 := t0
             goto .ret
             else
+        // @loc fat32_core.hydro:1196
             t0 = mem64[stack + frame.l13]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1197
             t0 = mem64[stack + frame.l13]
             r0 := t0
             goto .ret
             end
             end
+        // @loc fat32_core.hydro:1201
             t0 = mem64[stack + frame.l14]
             mem64[stack + frame.l15] = t0
+        // @loc fat32_core.hydro:1202
             t0 = 0
             mem64[stack + frame.l16] = t0
+        // @loc fat32_core.hydro:1203
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.l17] = t0
-            .L102:
-            t0 := r_s4
-            movi @t1, 2097152
-            if t0 >=u t1 then
-                goto .L103
+        // @loc fat32_core.hydro:1205
+            .L107:
+            movi @t0, 2097152
+            if r_s4 >=u t0 then
+                goto .L108
             end
+        // @loc fat32_core.hydro:1206
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -6456,11 +6451,10 @@ scan_directory_next:
                 end
             end
             mem64[stack + frame.l18] = t0
+        // @loc fat32_core.hydro:1207
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -6476,19 +6470,18 @@ scan_directory_next:
                 end
             end
             mem64[stack + frame.l19] = t0
+        // @loc fat32_core.hydro:1208
             t0 := r_s1
             a0 := t0
-            t0 = mem64[stack + frame.l14]
-            a1 := t0
+            a1 = mem64[stack + frame.l14]
             invoke cluster_first_sector
             t0 := r0
             t1 = mem64[stack + frame.l19]
             t0 += t1
             mem64[stack + frame.l20] = t0
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l20]
-            a1 := t0
+        // @loc fat32_core.hydro:1209
+            a0 := r_s1
+            a1 = mem64[stack + frame.l20]
             t0 := r_s1
             t1 = 36976
             t0 += t1
@@ -6499,19 +6492,20 @@ scan_directory_next:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
+        // @loc fat32_core.hydro:1210
             t0 = mem64[stack + frame.l21]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1211
             t0 = mem64[stack + frame.l21]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1214
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -6528,33 +6522,21 @@ scan_directory_next:
                 end
             end
             mem64[stack + frame.l22] = t0
-            .L104:
+        // @loc fat32_core.hydro:1215
+            .L109:
             t0 = mem64[stack + frame.l22]
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 >=u t1 then
+                goto .L110
             end
-            if t0 == 0 then
-                goto .L106
+            movi @t0, 2097152
+            if r_s4 >=u t0 then
+                goto .L110
             end
-            t0 := r_s4
-            movi @t1, 2097152
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L106:
-            if t0 == 0 then
-                goto .L105
-            end
+        // @loc fat32_core.hydro:1216
             t0 := r_s1
             t1 = 36976
             t0 += t1
@@ -6568,23 +6550,16 @@ scan_directory_next:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             r_s0 := t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:1217
+            t0 = mem8[r_s0]
             mem64[stack + frame.l24] = t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 = 11
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:1218
+            t0 = mem8[r_s0 + 11]
             mem64[stack + frame.l25] = t0
+        // @loc fat32_core.hydro:1220
             t0 = mem64[stack + frame.l24]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1222
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -6595,113 +6570,79 @@ scan_directory_next:
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1223
             t0 = 0
             r0 := t0
             goto .ret
             else
+        // @loc fat32_core.hydro:1224
             t0 = mem64[stack + frame.l24]
-            t1 = 229
-            if t0 == t1 then
-            t0 = 0
-            r_s3 := t0
+            if t0 == 229 then
+        // @loc fat32_core.hydro:1226
+            r_s3 = 0
             else
+        // @loc fat32_core.hydro:1227
             t0 = mem64[stack + frame.l25]
             t1 = 63
             t0 &= t1
-            t1 = 15
-            if t0 == t1 then
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            if t0 == 15 then
+        // @loc fat32_core.hydro:1229
+            t0 = mem8[r_s0]
             mem64[stack + frame.l26] = t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 = 12
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:1230
+            t0 = mem8[r_s0 + 12]
             mem64[stack + frame.l27] = t0
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 = 13
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:1231
+            t0 = mem8[r_s0 + 13]
             mem64[stack + frame.l28] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 26
-            a1 := t0
+        // @loc fat32_core.hydro:1232
+            a0 := r_s0
+            a1 = 26
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             mem64[stack + frame.l29] = t0
+        // @loc fat32_core.hydro:1233
             t0 = mem64[stack + frame.l27]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-                goto .L107
+                goto .L112
             end
             t0 = mem64[stack + frame.l29]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 0 then
+                goto .L111
             end
-            .L107:
-            if t0 ~= 0 then
-            t0 = 0
-            r_s3 := t0
-            else
+            .L112:
+        // @loc fat32_core.hydro:1234
+            r_s3 = 0
+            goto .L113
+            .L111:
+        // @loc fat32_core.hydro:1235
             t0 = mem64[stack + frame.l26]
             t1 = 64
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1236
             t0 = mem64[stack + frame.l26]
             t1 = 31
             t0 &= t1
             t0:32 := t0:32
             mem64[stack + frame.l30] = t0
+        // @loc fat32_core.hydro:1237
             t0 = mem64[stack + frame.l30]
-            t1 = 1
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L109
+            if t0 <u 1 then
+                goto .L114
             end
             t0 = mem64[stack + frame.l30]
-            t1 = 20
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L109:
-            if t0 == 0 then
-                goto .L108
+            if t0 >u 20 then
+                goto .L114
             end
             t0 = mem64[stack + frame.l26]
             t1 = 32
             t0 &= t1
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L108:
             if t0 ~= 0 then
+                goto .L114
+            end
+        // @loc fat32_core.hydro:1238
             t0 := r_s1
             t1 = 49264
             t0 += t1
@@ -6712,24 +6653,27 @@ scan_directory_next:
             t0 += t1
             a0 := t0
             t0 = 260
-            t1 = 2
-            t0 *= t1
+            t0 <<= 1
             a1 := t0
             invoke crypto.zero_bytes
-            t0 = 1
-            r_s3 := t0
+        // @loc fat32_core.hydro:1239
+            r_s3 = 1
+        // @loc fat32_core.hydro:1240
             t0 = mem64[stack + frame.l30]
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:1241
             t0 = mem64[stack + frame.l30]
             t0 -= 1
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1242
             t0 = mem64[stack + frame.l28]
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:1243
             t0 := r_s4
             mem64[stack + frame.l10] = t0
-            t0 := r_s0
-            a0 := t0
+        // @loc fat32_core.hydro:1244
+            a0 := r_s0
             t0 := r_s1
             t1 = 49264
             t0 += t1
@@ -6747,49 +6691,33 @@ scan_directory_next:
             t0:32 := t0:32
             a2 := t0
             invoke extract_lfn_slot
+            goto .L115
+            .L114:
+        // @loc fat32_core.hydro:1246
+            r_s3 = 0
+            .L115:
             else
-            t0 = 0
-            r_s3 := t0
-            end
-            else
-            t0 := r_s3
-            if t0 == 0 then
-                goto .L112
+        // @loc fat32_core.hydro:1248
+            if r_s3 == 0 then
+                goto .L116
             end
             t0 = mem64[stack + frame.l7]
-            t1 = 1
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L112:
-            if t0 == 0 then
-                goto .L111
+            if t0 <u 1 then
+                goto .L116
             end
             t0 = mem64[stack + frame.l26]
             t0:32 := t0:32
             t1 = mem64[stack + frame.l7]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L111:
-            if t0 == 0 then
-                goto .L110
+            if t0 ~= t1 then
+                goto .L116
             end
             t0 = mem64[stack + frame.l28]
             t1 = mem64[stack + frame.l9]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= t1 then
+                goto .L116
             end
-            .L110:
-            if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
+        // @loc fat32_core.hydro:1249
+            a0 := r_s0
             t0 := r_s1
             t1 = 49264
             t0 += t1
@@ -6807,77 +6735,74 @@ scan_directory_next:
             t0:32 := t0:32
             a2 := t0
             invoke extract_lfn_slot
+        // @loc fat32_core.hydro:1250
             t0 = mem64[stack + frame.l7]
             t0 -= 1
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
+            goto .L117
+            .L116:
+        // @loc fat32_core.hydro:1252
+            r_s3 = 0
+            .L117:
+            end
+            .L113:
             else
-            t0 = 0
-            r_s3 := t0
-            end
-            end
-            end
-            else
+        // @loc fat32_core.hydro:1254
             t0 = mem64[stack + frame.l25]
             t1 = 8
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = 0
-            r_s3 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1256
+            r_s3 = 0
             else
-            t0 := r_s0
-            a0 := t0
+        // @loc fat32_core.hydro:1257
+            a0 := r_s0
             invoke is_dot_or_dotdot_sfn
             t0 := r0
             if t0 ~= 0 then
-            t0 = 0
-            r_s3 := t0
+        // @loc fat32_core.hydro:1259
+            r_s3 = 0
             else
+        // @loc fat32_core.hydro:1262
             t0 = 0
             mem64[stack + frame.l31] = t0
+        // @loc fat32_core.hydro:1263
             t0 = 0
             mem64[stack + frame.l32] = t0
+        // @loc fat32_core.hydro:1264
             t0 = 0
             mem64[stack + frame.l33] = t0
-            t0 := r_s3
-            if t0 == 0 then
-                goto .L114
+        // @loc fat32_core.hydro:1266
+            if r_s3 == 0 then
+                goto .L118
             end
             t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= 0 then
+                goto .L118
             end
-            .L114:
-            if t0 == 0 then
-                goto .L113
-            end
-            t0 := r_s0
-            a0 := t0
+            a0 := r_s0
             invoke sfn_checksum
             t0 := r0
+            t0 = zext8(t0)
             t1 = mem64[stack + frame.l9]
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 ~= t1 then
+                goto .L118
             end
-            .L113:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1267
             t0 = mem64[stack + frame.l8]
             t1 = 13
             t0 *= t1
             t0:32 := t0:32
             mem64[stack + frame.l34] = t0
+        // @loc fat32_core.hydro:1268
             t0 = mem64[stack + frame.l34]
-            t1 = 255
-            if t0 >u t1 then
+            if t0 >u 255 then
+        // @loc fat32_core.hydro:1269
             t0 = 255
             mem64[stack + frame.l34] = t0
             end
+        // @loc fat32_core.hydro:1271
             t0 := r_s1
             t1 = 49264
             t0 += t1
@@ -6887,8 +6812,7 @@ scan_directory_next:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = mem64[stack + frame.l34]
-            a1 := t0
+            a1 = mem64[stack + frame.l34]
             t0 := r_s1
             t1 = 49784
             t0 += t1
@@ -6897,30 +6821,22 @@ scan_directory_next:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a2 := t0
-            t0 = 765
-            a3 := t0
+            a3 = 765
             invoke decode_utf16_to_utf8
-            mem64[stack + frame.l35] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l35] = t0
             mem64[stack + frame.l36] = r1
+        // @loc fat32_core.hydro:1272
             t0 = mem64[stack + frame.l35]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L115
+            if t0 ~= 0 then
+                goto .L119
             end
             t0 = mem64[stack + frame.l36]
-            t1 = 0
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u 0 then
+                goto .L119
             end
-            .L115:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1273
             t0 := r_s1
             t1 = 49784
             t0 += t1
@@ -6929,25 +6845,28 @@ scan_directory_next:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = mem64[stack + frame.l36]
-            a1 := t0
+            a1 = mem64[stack + frame.l36]
             addr_stack @t0, frame.l5
             a2 := t0
             invoke shim_sdk.validate_component_name
             t0 := r0
-            t1 = 0
-            if t0 == t1 then
+            t0 = sext32(t0)
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1274
             t0 = mem64[stack + frame.l36]
             mem64[stack + frame.l31] = t0
+        // @loc fat32_core.hydro:1275
             t0 = 1
             mem64[stack + frame.l32] = t0
+        // @loc fat32_core.hydro:1276
             t0 = 1
             mem64[stack + frame.l33] = t0
             end
-            end
-            else
-            t0 := r_s0
-            a0 := t0
+            .L119:
+            goto .L120
+            .L118:
+        // @loc fat32_core.hydro:1281
+            a0 := r_s0
             t0 := r_s1
             t1 = 49784
             t0 += t1
@@ -6959,15 +6878,10 @@ scan_directory_next:
             invoke decode_short_name
             t0 := r0
             mem64[stack + frame.l31] = t0
+        // @loc fat32_core.hydro:1282
             t0 = mem64[stack + frame.l31]
-            t1 = 0
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L116
+            if t0 <=u 0 then
+                goto .L121
             end
             t0 := r_s1
             t1 = 49784
@@ -6977,143 +6891,115 @@ scan_directory_next:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = mem64[stack + frame.l31]
-            a1 := t0
+            a1 = mem64[stack + frame.l31]
             addr_stack @t0, frame.l5
             a2 := t0
             invoke shim_sdk.validate_component_name
             t0 := r0
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L116:
+            t0 = sext32(t0)
             if t0 ~= 0 then
+                goto .L121
+            end
+        // @loc fat32_core.hydro:1283
             t0 = 1
             mem64[stack + frame.l32] = t0
-            end
-            end
+            .L121:
+            .L120:
+        // @loc fat32_core.hydro:1287
             t0 := r_s4
             mem64[stack + frame.l37] = t0
+        // @loc fat32_core.hydro:1288
             t0 = 0
             mem64[stack + frame.l38] = t0
+        // @loc fat32_core.hydro:1289
             t0 = mem64[stack + frame.l33]
             if t0 ~= 0 then
+        // @loc fat32_core.hydro:1290
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.l37] = t0
+        // @loc fat32_core.hydro:1291
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.l38] = t0
             end
-            t0 = 0
-            r_s3 := t0
+        // @loc fat32_core.hydro:1293
+            r_s3 = 0
+        // @loc fat32_core.hydro:1295
             t0 = mem64[stack + frame.l32]
             if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
-            t0 = 20
-            a1 := t0
+        // @loc fat32_core.hydro:1296
+            a0 := r_s0
+            a1 = 20
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t0:32 := t0:32
             t1 = 4095
             t0 &= t1
             mem64[stack + frame.l39] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 26
-            a1 := t0
+        // @loc fat32_core.hydro:1297
+            a0 := r_s0
+            a1 = 26
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t0:32 := t0:32
             mem64[stack + frame.l40] = t0
+        // @loc fat32_core.hydro:1298
             t0 = mem64[stack + frame.l39]
             t0 <<= 16
             t0:32 := t0:32
             t1 = mem64[stack + frame.l40]
             t0 |= t1
             mem64[stack + frame.l41] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = 28
-            a1 := t0
+        // @loc fat32_core.hydro:1299
+            a0 := r_s0
+            a1 = 28
             invoke read_u32_le
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l42] = t0
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1301
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+            mem32[r_s2] = t0
+        // @loc fat32_core.hydro:1302
             t0 := r_s4
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s2
-            t0 += 16
-            mem64[stack + frame.e0] = t0
+            mem64[r_s2 + 8] = t0
+        // @loc fat32_core.hydro:1303
             t0 = mem64[stack + frame.l37]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s2
-            t0 += 4
-            mem64[stack + frame.e0] = t0
+            mem64[r_s2 + 16] = t0
+        // @loc fat32_core.hydro:1304
             t0 = mem64[stack + frame.l38]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 24
-            mem64[stack + frame.e0] = t0
+            mem32[r_s2 + 4] = t0
+        // @loc fat32_core.hydro:1305
             t0 = mem64[stack + frame.l41]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 28
-            mem64[stack + frame.e0] = t0
+            mem32[r_s2 + 24] = t0
+        // @loc fat32_core.hydro:1306
             t0 = mem64[stack + frame.l42]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s2
-            t0 += 34
-            mem64[stack + frame.e0] = t0
+            mem32[r_s2 + 28] = t0
+        // @loc fat32_core.hydro:1307
             t0 = mem64[stack + frame.l25]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s2
-            t0 += 36
-            mem64[stack + frame.e0] = t0
+            mem8[r_s2 + 34] = t0
+        // @loc fat32_core.hydro:1308
             t0 = mem64[stack + frame.l31]
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s2 + 36] = t0
+        // @loc fat32_core.hydro:1309
             t0 = mem64[stack + frame.l25]
             t1 = 16
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1310
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            t0 := r_s2
-            t0 += 28
-            mem64[stack + frame.e0] = t0
+            mem16[r_s2 + 32] = t0
+        // @loc fat32_core.hydro:1311
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s2 + 28] = t0
             else
-            t0 := r_s2
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1313
             t0 = 2
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
+            mem16[r_s2 + 32] = t0
             end
+        // @loc fat32_core.hydro:1315
             t0 := r_s2
             t0 += 40
             mem64[stack + frame.e0] = t0
@@ -7121,11 +7007,10 @@ scan_directory_next:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = 11
-            a2 := t0
+            a1 := r_s0
+            a2 = 11
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:1316
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7137,6 +7022,7 @@ scan_directory_next:
             t0 += 32
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1317
             t0 = 0
             r0 := t0
             goto .ret
@@ -7146,19 +7032,20 @@ scan_directory_next:
             end
             end
             end
+        // @loc fat32_core.hydro:1321
             t0 = mem64[stack + frame.l22]
             t0 += 32
             mem64[stack + frame.l22] = t0
+        // @loc fat32_core.hydro:1322
             t0 := r_s4
             t0 += 32
             r_s4 := t0
-            goto .L104
-            .L105:
+            goto .L109
+            .L110:
+        // @loc fat32_core.hydro:1326
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -7174,41 +7061,46 @@ scan_directory_next:
                     msub @t0, @r0, @t1, @t0
                 end
             end
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1327
             t0 = mem64[stack + frame.l17]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l17] = t0
+        // @loc fat32_core.hydro:1328
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 64
-            t0 = mem32[t0]
+            t0 = mem32[r_s1 + 64]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
+        // @loc fat32_core.hydro:1329
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l14]
-            a1 := t0
+        // @loc fat32_core.hydro:1331
+            a0 := r_s1
+            a1 = mem64[stack + frame.l14]
             invoke next_cluster
-            mem64[stack + frame.l43] = r0
-            mem64[stack + frame.l44] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l43] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l44] = t0
+        // @loc fat32_core.hydro:1332
             t0 = mem64[stack + frame.l43]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1333
             t0 = mem64[stack + frame.l43]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1335
             t0 = mem64[stack + frame.l44]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1336
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7219,74 +7111,86 @@ scan_directory_next:
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1337
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1339
             t0 = mem64[stack + frame.l44]
             mem64[stack + frame.l14] = t0
+        // @loc fat32_core.hydro:1341
             t0 = mem64[stack + frame.l16]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l15]
-            a1 := t0
+                goto .L122
+            end
+        // @loc fat32_core.hydro:1342
+            a0 := r_s1
+            a1 = mem64[stack + frame.l15]
             invoke next_cluster
-            mem64[stack + frame.l45] = r0
-            mem64[stack + frame.l46] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l45] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l46] = t0
+        // @loc fat32_core.hydro:1343
             t0 = mem64[stack + frame.l45]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l45]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1344
             t0 = mem64[stack + frame.l46]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1345
             t0 = 1
             mem64[stack + frame.l16] = t0
             else
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l46]
-            a1 := t0
+        // @loc fat32_core.hydro:1347
+            a0 := r_s1
+            a1 = mem64[stack + frame.l46]
             invoke next_cluster
-            mem64[stack + frame.l47] = r0
-            mem64[stack + frame.l48] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l47] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l48] = t0
+        // @loc fat32_core.hydro:1348
             t0 = mem64[stack + frame.l47]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l47]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1349
             t0 = mem64[stack + frame.l48]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1350
             t0 = 1
             mem64[stack + frame.l16] = t0
             else
+        // @loc fat32_core.hydro:1352
             t0 = mem64[stack + frame.l48]
             mem64[stack + frame.l15] = t0
+        // @loc fat32_core.hydro:1353
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.l14]
             if t0 == t1 then
+        // @loc fat32_core.hydro:1354
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
             end
             end
+            .L122:
             end
-            end
-            goto .L102
-            .L103:
+            goto .L107
+            .L108:
+        // @loc fat32_core.hydro:1362
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7297,6 +7201,7 @@ scan_directory_next:
             t0 := r_s4
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1363
             t0 = 0
             r0 := t0
         .ret:
@@ -7304,57 +7209,80 @@ scan_directory_next:
         ret
     end
 
+// @hydro-local lookup_dir_entry vol *Fat32Volume fat32_core.hydro 1368 1 3 0 8 7
+// @hydro-local lookup_dir_entry dir_first_cluster u32 fat32_core.hydro 1369 1 4 0 4 7
+// @hydro-local lookup_dir_entry name const*u8 fat32_core.hydro 1370 0 0 0 8 3
+// @hydro-local lookup_dir_entry name_len u64 fat32_core.hydro 1371 0 0 8 8 3
+// @hydro-local lookup_dir_entry out_entry *DirScanEntry fat32_core.hydro 1372 1 0 0 8 7
+// @hydro-local lookup_dir_entry cursor u64 fat32_core.hydro 1374 1 1 0 8 6
+// @hydro-local lookup_dir_entry next_off u64 fat32_core.hydro 1376 0 0 16 8 2
+// @hydro-local lookup_dir_entry st i32 fat32_core.hydro 1377 1 2 0 4 6
+// @loc fat32_core.hydro:1367
 align 4
 lookup_dir_entry:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l6: u64, e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l6: u64, e0: u64), outargs 48, align 16
+            r_s0 := t0
             r_s3 := a0
             r_s4 := a1
+            r_s4:32 := r_s4:32
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
-            r_s0 := a4
-            t0 = 0
-            r_s1 := t0
-            .L117:
-            t0 := r_s1
-            movi @t1, 2097152
-            if t0 >=u t1 then
-                goto .L118
+        // @loc fat32_core.hydro:1374
+            r_s1 = 0
+        // @loc fat32_core.hydro:1375
+            .L123:
+            movi @t0, 2097152
+            if r_s1 >=u t0 then
+                goto .L124
             end
+        // @loc fat32_core.hydro:1376
             t0 = 0
             mem64[stack + frame.l6] = t0
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
-            t0 := r_s1
-            a2 := t0
-            t0 := r_s0
-            a3 := t0
+        // @loc fat32_core.hydro:1377
+            a0 := r_s3
+            a1 := r_s4
+            a2 := r_s1
+            a3 := r_s0
             addr_stack @t0, frame.l6
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke scan_directory_next
             t0 := r0
+            t0 = sext32(t0)
             r_s2 := t0
-            t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:1378
+            if r_s2 ~= 0 then
+        // @loc fat32_core.hydro:1379
             t0 := r_s2
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:1381
+            t0 = mem32[r_s0]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1382
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1384
             t0 := r_s3
             t1 = 49784
             t0 += t1
@@ -7363,25 +7291,23 @@ lookup_dir_entry:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 := r_s0
-            t0 += 36
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 36]
             a1 := t0
-            t0 = mem64[stack + frame.l2]
-            a2 := t0
-            t0 = mem64[stack + frame.l3]
-            a3 := t0
+            a2 = mem64[stack + frame.l2]
+            a3 = mem64[stack + frame.l3]
             invoke names_equal_ci
             t0 := r0
             if t0 ~= 0 then
+        // @loc fat32_core.hydro:1385
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 = mem64[stack + frame.l6]
-            r_s1 := t0
-            goto .L117
-            .L118:
+        // @loc fat32_core.hydro:1387
+            r_s1 = mem64[stack + frame.l6]
+            goto .L123
+            .L124:
+        // @loc fat32_core.hydro:1389
             movi @t0, 18446744073709551607
             r0 := t0
         .ret:
@@ -7389,43 +7315,62 @@ lookup_dir_entry:
         ret
     end
 
+// @hydro-local short_name_exists_in_dir vol *Fat32Volume fat32_core.hydro 1393 0 0 0 8 3
+// @hydro-local short_name_exists_in_dir dir_first_cluster u32 fat32_core.hydro 1393 0 0 8 4 3
+// @hydro-local short_name_exists_in_dir sfn const*u8 fat32_core.hydro 1393 1 2 0 8 7
+// @hydro-local short_name_exists_in_dir cursor u64 fat32_core.hydro 1394 1 3 0 8 6
+// @hydro-local short_name_exists_in_dir scan DirScanEntry fat32_core.hydro 1395 0 0 16 56 2
+// @hydro-local short_name_exists_in_dir next_off u64 fat32_core.hydro 1397 0 0 72 8 2
+// @hydro-local short_name_exists_in_dir st i32 fat32_core.hydro 1398 1 4 0 4 6
+// @hydro-local short_name_exists_in_dir same bool fat32_core.hydro 1405 1 1 0 1 6
+// @hydro-local short_name_exists_in_dir i u64 fat32_core.hydro 1406 1 0 0 8 6
+// @loc fat32_core.hydro:1393
 align 4
 short_name_exists_in_dir:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l4: u8[56], l5: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l4: u8[56], l5: u64, e0: u64), outargs 48, align 16
             mem64[stack + frame.l0] = a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             r_s2 := a2
-            t0 = 0
-            r_s3 := t0
-            .L119:
-            t0 := r_s3
-            movi @t1, 2097152
-            if t0 >=u t1 then
-                goto .L120
+        // @loc fat32_core.hydro:1394
+            r_s3 = 0
+        // @loc fat32_core.hydro:1395
+        // @loc fat32_core.hydro:1396
+            .L125:
+            movi @t0, 2097152
+            if r_s3 >=u t0 then
+                goto .L126
             end
+        // @loc fat32_core.hydro:1397
             t0 = 0
             mem64[stack + frame.l5] = t0
-            t0 = mem64[stack + frame.l0]
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s3
-            a2 := t0
+        // @loc fat32_core.hydro:1398
+            a0 = mem64[stack + frame.l0]
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s3
             addr_stack @t0, frame.l4
             a3 := t0
             addr_stack @t0, frame.l5
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke scan_directory_next
             t0 := r0
+            t0 = sext32(t0)
             r_s4 := t0
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:1399
+            if r_s4 ~= 0 then
+        // @loc fat32_core.hydro:1400
             t0 := r_s4
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7433,10 +7378,11 @@ short_name_exists_in_dir:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:1402
             addr_stack @t0, frame.l4
             t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1403
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7444,16 +7390,16 @@ short_name_exists_in_dir:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 = 1
-            r_s1 := t0
-            t0 = 0
-            r_s0 := t0
-            .L121:
-            t0 := r_s0
-            t1 = 11
-            if t0 >=u t1 then
-                goto .L122
+        // @loc fat32_core.hydro:1405
+            r_s1 = 1
+        // @loc fat32_core.hydro:1406
+            r_s0 = 0
+        // @loc fat32_core.hydro:1407
+            .L127:
+            if r_s0 >=u 11 then
+                goto .L128
             end
+        // @loc fat32_core.hydro:1408
             addr_stack @t0, frame.l4
             t0 += 40
             mem64[stack + frame.e0] = t0
@@ -7462,26 +7408,24 @@ short_name_exists_in_dir:
             t0 += t1
             t0 = mem8[t0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s2 + r_s0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
-            t0 = 0
-            r_s1 := t0
-            goto .L122
+        // @loc fat32_core.hydro:1409
+            r_s1 = 0
+        // @loc fat32_core.hydro:1410
+            goto .L128
             end
+        // @loc fat32_core.hydro:1412
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L121
-            .L122:
-            t0 := r_s1
-            if t0 ~= 0 then
+            goto .L127
+            .L128:
+        // @loc fat32_core.hydro:1414
+            if r_s1 ~= 0 then
+        // @loc fat32_core.hydro:1415
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -7489,10 +7433,11 @@ short_name_exists_in_dir:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 = mem64[stack + frame.l5]
-            r_s3 := t0
-            goto .L119
-            .L120:
+        // @loc fat32_core.hydro:1417
+            r_s3 = mem64[stack + frame.l5]
+            goto .L125
+            .L126:
+        // @loc fat32_core.hydro:1419
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -7503,107 +7448,149 @@ short_name_exists_in_dir:
         ret
     end
 
+// @hydro-local fat32_mount_bpb vol *Fat32Volume fat32_core.hydro 1427 1 0 0 8 7
+// @hydro-local fat32_mount_bpb backend const*storage_io.StorageBackend fat32_core.hydro 1428 0 0 0 8 3
+// @hydro-local fat32_mount_bpb hw_block_bytes u32 fat32_core.hydro 1429 0 0 8 4 3
+// @hydro-local fat32_mount_bpb partition_bytes u64 fat32_core.hydro 1430 0 0 16 8 3
+// @hydro-local fat32_mount_bpb read_only u32 fat32_core.hydro 1431 0 0 24 4 3
+// @hydro-local fat32_mount_bpb rd_st i32 fat32_core.hydro 1448 0 0 32 4 2
+// @hydro-local fat32_mount_bpb bpb const*u8 fat32_core.hydro 1453 0 0 40 8 2
+// @hydro-local fat32_mount_bpb bps u32 fat32_core.hydro 1461 0 0 48 4 2
+// @hydro-local fat32_mount_bpb spc u32 fat32_core.hydro 1470 0 0 56 4 2
+// @hydro-local fat32_mount_bpb cluster_bytes u32 fat32_core.hydro 1474 0 0 64 4 2
+// @hydro-local fat32_mount_bpb reserved_sectors u32 fat32_core.hydro 1480 0 0 72 4 2
+// @hydro-local fat32_mount_bpb num_fats u32 fat32_core.hydro 1484 0 0 80 4 2
+// @hydro-local fat32_mount_bpb root_entry_count u16 fat32_core.hydro 1490 0 0 88 2 2
+// @hydro-local fat32_mount_bpb total_sectors_16 u16 fat32_core.hydro 1491 0 0 96 2 2
+// @hydro-local fat32_mount_bpb fat_size_16 u16 fat32_core.hydro 1492 0 0 104 2 2
+// @hydro-local fat32_mount_bpb total_sectors_32 u32 fat32_core.hydro 1498 0 0 112 4 2
+// @hydro-local fat32_mount_bpb mul_ok bool fat32_core.hydro 1502 0 0 120 1 2
+// @hydro-local fat32_mount_bpb total_vol_bytes u64 fat32_core.hydro 1502 0 0 128 8 2
+// @hydro-local fat32_mount_bpb fat_size_32 u32 fat32_core.hydro 1508 0 0 136 4 2
+// @hydro-local fat32_mount_bpb fat_mul_ok bool fat32_core.hydro 1514 0 0 144 1 2
+// @hydro-local fat32_mount_bpb total_fat_sectors u64 fat32_core.hydro 1514 0 0 152 8 2
+// @hydro-local fat32_mount_bpb add_ok bool fat32_core.hydro 1518 0 0 160 1 2
+// @hydro-local fat32_mount_bpb first_data_sector u64 fat32_core.hydro 1518 0 0 168 8 2
+// @hydro-local fat32_mount_bpb data_sectors u64 fat32_core.hydro 1524 0 0 176 8 2
+// @hydro-local fat32_mount_bpb count_u64 u64 fat32_core.hydro 1525 0 0 184 8 2
+// @hydro-local fat32_mount_bpb count_of_clusters u32 fat32_core.hydro 1529 0 0 192 4 2
+// @hydro-local fat32_mount_bpb fat_b_ok bool fat32_core.hydro 1532 0 0 200 1 2
+// @hydro-local fat32_mount_bpb fat_bytes u64 fat32_core.hydro 1532 0 0 208 8 2
+// @hydro-local fat32_mount_bpb fat_entries u64 fat32_core.hydro 1536 0 0 216 8 2
+// @hydro-local fat32_mount_bpb ext_flags u16 fat32_core.hydro 1542 0 0 224 2 2
+// @hydro-local fat32_mount_bpb mirror_fats u32 fat32_core.hydro 1543 0 0 232 4 2
+// @hydro-local fat32_mount_bpb active_fat u32 fat32_core.hydro 1544 0 0 240 4 2
+// @hydro-local fat32_mount_bpb raw_root_cluster u32 fat32_core.hydro 1554 0 0 248 4 2
+// @hydro-local fat32_mount_bpb root_cluster u32 fat32_core.hydro 1555 0 0 256 4 2
+// @hydro-local fat32_mount_bpb bpb_label const*u8 fat32_core.hydro 1578 0 0 264 8 2
+// @hydro-local fat32_mount_bpb rch_st i32 fat32_core.hydro 1591 0 0 272 4 2
+// @hydro-local fat32_mount_bpb root_sec u64 fat32_core.hydro 1597 0 0 280 8 2
+// @hydro-local fat32_mount_bpb off u64 fat32_core.hydro 1599 0 0 288 8 2
+// @hydro-local fat32_mount_bpb ent const*u8 fat32_core.hydro 1601 0 0 296 8 2
+// @hydro-local fat32_mount_bpb free_count u32 fat32_core.hydro 1614 1 3 0 4 6
+// @hydro-local fat32_mount_bpb max_c u32 fat32_core.hydro 1615 0 0 304 4 2
+// @hydro-local fat32_mount_bpb fat_base u64 fat32_core.hydro 1616 0 0 312 8 2
+// @hydro-local fat32_mount_bpb entries_per_sec u32 fat32_core.hydro 1617 0 0 320 4 2
+// @hydro-local fat32_mount_bpb cur_c u32 fat32_core.hydro 1618 1 2 0 4 6
+// @hydro-local fat32_mount_bpb sec_idx u32 fat32_core.hydro 1619 0 0 328 4 2
+// @hydro-local fat32_mount_bpb fst i32 fat32_core.hydro 1621 0 0 336 4 2
+// @hydro-local fat32_mount_bpb start_e u32 fat32_core.hydro 1625 0 0 344 4 2
+// @hydro-local fat32_mount_bpb e u32 fat32_core.hydro 1629 1 1 0 4 6
+// @hydro-local fat32_mount_bpb raw u32 fat32_core.hydro 1631 1 4 0 4 6
+// @loc fat32_core.hydro:1426
 align 4
 fat32_mount_bpb:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u64, l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l40: u64, l41: u64, l42: u64, l44: u64, l45: u64, l46: u64, e0: u64, e1: u64), align 16
+            t0:32 := t0:32
+            mem64[stack + frame.l4] = t0
             r_s0 := a0
             mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
             mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
+        // @loc fat32_core.hydro:1433
             t0 := r_s0
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L123
+            if t0 == 0 then
+                goto .L130
             end
             t0 = mem64[stack + frame.l1]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L123:
             if t0 ~= 0 then
+                goto .L129
+            end
+            .L130:
+        // @loc fat32_core.hydro:1434
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
-            end
+            .L129:
+        // @loc fat32_core.hydro:1436
             t0 = mem64[stack + frame.l2]
-            a0 := t0
-            invoke is_power_of_two_u32
-            t0 := r0
             if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L125
+                goto .L132
             end
             t0 = mem64[stack + frame.l2]
-            t1 = 512
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L125:
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l2]
+            t0 -= 1
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 &= t1
             if t0 ~= 0 then
-                goto .L124
+                goto .L132
+            end
+            t0 = mem64[stack + frame.l2]
+            if t0 <u 512 then
+                goto .L132
             end
             t0 = mem64[stack + frame.l2]
             t1 = 4096
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u t1 then
+                goto .L131
             end
-            .L124:
-            if t0 ~= 0 then
+            .L132:
+        // @loc fat32_core.hydro:1437
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
-            end
+            .L131:
+        // @loc fat32_core.hydro:1439
             t0 = mem64[stack + frame.l3]
-            t1 = 512
-            if t0 <u t1 then
+            if t0 <u 512 then
+        // @loc fat32_core.hydro:1440
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1443
             t0 := r_s0
             a0 := t0
             t0 = 51840
             a1 := t0
             invoke crypto.zero_bytes
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1444
             t0 = mem64[stack + frame.l1]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 84
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0] = t0
+        // @loc fat32_core.hydro:1445
             t0 = mem64[stack + frame.l4]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 = mem64[stack + frame.l1]
-            a0 := t0
-            t0 = 0
-            a1 := t0
-            t0 = 1
-            a2 := t0
+            mem32[r_s0 + 84] = t0
+        // @loc fat32_core.hydro:1448
+            a0 = mem64[stack + frame.l1]
+            a1 = 0
+            a2 = 1
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -7614,14 +7601,17 @@ fat32_mount_bpb:
             a3 := t0
             invoke storage_io.read_blocks
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
+        // @loc fat32_core.hydro:1449
             t0 = mem64[stack + frame.l5]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1450
             t0 = mem64[stack + frame.l5]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1453
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -7630,270 +7620,205 @@ fat32_mount_bpb:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:1456
             t0 = mem64[stack + frame.l6]
-            mem64[stack + frame.e0] = t0
-            t0 = 510
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 85
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L126
+            t0 = mem8[t0 + 510]
+            if t0 ~= 85 then
+                goto .L134
             end
             t0 = mem64[stack + frame.l6]
-            mem64[stack + frame.e0] = t0
-            t0 = 511
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 170
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = mem8[t0 + 511]
+            if t0 == 170 then
+                goto .L133
             end
-            .L126:
-            if t0 ~= 0 then
+            .L134:
+        // @loc fat32_core.hydro:1457
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 11
-            a1 := t0
+            .L133:
+        // @loc fat32_core.hydro:1461
+            a0 = mem64[stack + frame.l6]
+            a1 = 11
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1462
             t0 = mem64[stack + frame.l7]
-            t1 = 512
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L129
+            if t0 == 512 then
+                goto .L135
             end
             t0 = mem64[stack + frame.l7]
-            t1 = 1024
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L129:
-            if t0 == 0 then
-                goto .L128
+            if t0 == 1024 then
+                goto .L135
             end
             t0 = mem64[stack + frame.l7]
-            t1 = 2048
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L128:
-            if t0 == 0 then
-                goto .L127
+            if t0 == 2048 then
+                goto .L135
             end
             t0 = mem64[stack + frame.l7]
             t1 = 4096
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == t1 then
+                goto .L135
             end
-            .L127:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1463
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L135:
+        // @loc fat32_core.hydro:1465
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.l2]
             if t0 <u t1 then
+        // @loc fat32_core.hydro:1466
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1470
             t0 = mem64[stack + frame.l6]
-            mem64[stack + frame.e0] = t0
-            t0 = 13
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[t0 + 13]
             t0:32 := t0:32
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:1471
             t0 = mem64[stack + frame.l8]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L131
-            end
-            t0 = mem64[stack + frame.l8]
-            t1 = 128
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L131:
-            if t0 ~= 0 then
-                goto .L130
-            end
-            t0 = mem64[stack + frame.l8]
-            a0 := t0
-            invoke is_power_of_two_u32
-            t0 := r0
             if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
+                goto .L137
             end
-            .L130:
-            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l8]
+            if t0 >u 128 then
+                goto .L137
+            end
+            t0 = mem64[stack + frame.l8]
+            if t0 == 0 then
+                goto .L138
+            end
+            t0 = mem64[stack + frame.l8]
+            mem64[stack + frame.e0] = t0
+            t0 = mem64[stack + frame.l8]
+            t0 -= 1
+            t0:32 := t0:32
+            t1 := t0
+            t0 = mem64[stack + frame.e0]
+            t0 &= t1
+            if t0 == 0 then
+                goto .L136
+            end
+            .L138:
+            .L137:
+        // @loc fat32_core.hydro:1472
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L136:
+        // @loc fat32_core.hydro:1474
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.l8]
             t0 *= t1
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:1475
             t0 = mem64[stack + frame.l9]
             movi @t1, 65536
             if t0 >u t1 then
+        // @loc fat32_core.hydro:1476
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 14
-            a1 := t0
+        // @loc fat32_core.hydro:1480
+            a0 = mem64[stack + frame.l6]
+            a1 = 14
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             t0:32 := t0:32
             mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:1481
             t0 = mem64[stack + frame.l10]
-            t1 = 1
-            if t0 <u t1 then
+            if t0 <u 1 then
+        // @loc fat32_core.hydro:1482
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1484
             t0 = mem64[stack + frame.l6]
-            mem64[stack + frame.e0] = t0
-            t0 = 16
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[t0 + 16]
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
+        // @loc fat32_core.hydro:1485
             t0 = mem64[stack + frame.l11]
-            t1 = 1
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L132
+            if t0 == 1 then
+                goto .L139
             end
             t0 = mem64[stack + frame.l11]
-            t1 = 2
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 2 then
+                goto .L139
             end
-            .L132:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1486
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 17
-            a1 := t0
+            .L139:
+        // @loc fat32_core.hydro:1490
+            a0 = mem64[stack + frame.l6]
+            a1 = 17
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             mem64[stack + frame.l12] = t0
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 19
-            a1 := t0
+        // @loc fat32_core.hydro:1491
+            a0 = mem64[stack + frame.l6]
+            a1 = 19
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             mem64[stack + frame.l13] = t0
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 22
-            a1 := t0
+        // @loc fat32_core.hydro:1492
+            a0 = mem64[stack + frame.l6]
+            a1 = 22
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             mem64[stack + frame.l14] = t0
+        // @loc fat32_core.hydro:1493
             t0 = mem64[stack + frame.l12]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-                goto .L134
+                goto .L141
             end
             t0 = mem64[stack + frame.l13]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L134:
             if t0 ~= 0 then
-                goto .L133
+                goto .L141
             end
             t0 = mem64[stack + frame.l14]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 0 then
+                goto .L140
             end
-            .L133:
-            if t0 ~= 0 then
+            .L141:
+        // @loc fat32_core.hydro:1494
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 32
-            a1 := t0
+            .L140:
+        // @loc fat32_core.hydro:1498
+            a0 = mem64[stack + frame.l6]
+            a1 = 32
             invoke read_u32_le
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l15] = t0
+        // @loc fat32_core.hydro:1499
             t0 = mem64[stack + frame.l15]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1500
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1502
             t0 = mem64[stack + frame.l15]
             a0 := t0
             t0 = mem64[stack + frame.l7]
@@ -7901,42 +7826,38 @@ fat32_mount_bpb:
             invoke checked_mul_u64
             mem64[stack + frame.l16] = r0
             mem64[stack + frame.l17] = r1
+        // @loc fat32_core.hydro:1503
             t0 = mem64[stack + frame.l16]
             if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L135
+                goto .L143
             end
             t0 = mem64[stack + frame.l17]
             t1 = mem64[stack + frame.l3]
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u t1 then
+                goto .L142
             end
-            .L135:
-            if t0 ~= 0 then
+            .L143:
+        // @loc fat32_core.hydro:1504
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 36
-            a1 := t0
+            .L142:
+        // @loc fat32_core.hydro:1508
+            a0 = mem64[stack + frame.l6]
+            a1 = 36
             invoke read_u32_le
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l18] = t0
+        // @loc fat32_core.hydro:1509
             t0 = mem64[stack + frame.l18]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1510
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1514
             t0 = mem64[stack + frame.l11]
             a0 := t0
             t0 = mem64[stack + frame.l18]
@@ -7944,53 +7865,48 @@ fat32_mount_bpb:
             invoke checked_mul_u64
             mem64[stack + frame.l19] = r0
             mem64[stack + frame.l20] = r1
+        // @loc fat32_core.hydro:1515
             t0 = mem64[stack + frame.l19]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L144
+            end
+        // @loc fat32_core.hydro:1516
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L144:
+        // @loc fat32_core.hydro:1518
             t0 = mem64[stack + frame.l10]
             a0 := t0
-            t0 = mem64[stack + frame.l20]
-            a1 := t0
+            a1 = mem64[stack + frame.l20]
             invoke checked_add_u64
             mem64[stack + frame.l21] = r0
             mem64[stack + frame.l22] = r1
+        // @loc fat32_core.hydro:1519
             t0 = mem64[stack + frame.l21]
             if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L136
+                goto .L146
             end
             t0 = mem64[stack + frame.l22]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l15]
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <u t1 then
+                goto .L145
             end
-            .L136:
-            if t0 ~= 0 then
+            .L146:
+        // @loc fat32_core.hydro:1520
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L145:
+        // @loc fat32_core.hydro:1524
             t0 = mem64[stack + frame.l15]
             t1 = mem64[stack + frame.l22]
             t0 -= t1
             mem64[stack + frame.l23] = t0
+        // @loc fat32_core.hydro:1525
             t0 = mem64[stack + frame.l23]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l8]
@@ -8009,35 +7925,30 @@ fat32_mount_bpb:
                 end
             end
             mem64[stack + frame.l24] = t0
+        // @loc fat32_core.hydro:1526
             t0 = mem64[stack + frame.l24]
-            t1 = 1
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L137
+            if t0 <u 1 then
+                goto .L148
             end
             t0 = mem64[stack + frame.l24]
             mem64[stack + frame.e0] = t0
             movi @t0, 268435445
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u t1 then
+                goto .L147
             end
-            .L137:
-            if t0 ~= 0 then
+            .L148:
+        // @loc fat32_core.hydro:1527
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L147:
+        // @loc fat32_core.hydro:1529
             t0 = mem64[stack + frame.l24]
             t0:32 := t0:32
             mem64[stack + frame.l25] = t0
+        // @loc fat32_core.hydro:1532
             t0 = mem64[stack + frame.l18]
             a0 := t0
             t0 = mem64[stack + frame.l7]
@@ -8045,32 +7956,21 @@ fat32_mount_bpb:
             invoke checked_mul_u64
             mem64[stack + frame.l26] = r0
             mem64[stack + frame.l27] = r1
+        // @loc fat32_core.hydro:1533
             t0 = mem64[stack + frame.l26]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L149
+            end
+        // @loc fat32_core.hydro:1534
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L149:
+        // @loc fat32_core.hydro:1536
             t0 = mem64[stack + frame.l27]
-            t1 = 4
-            if t1 == 0 then
-                t0 = 0
-            else
-                if_arch x86
-                    mov rax, @t0
-                    xor edx, edx
-                    div @t1
-                    mov @t0, rax
-                elseif_arch aarch64
-                    udiv @t0, @t0, @t1
-                end
-            end
+            t0 >>= 2
             mem64[stack + frame.l28] = t0
+        // @loc fat32_core.hydro:1537
             t0 = mem64[stack + frame.l28]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l25]
@@ -8078,61 +7978,64 @@ fat32_mount_bpb:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
+        // @loc fat32_core.hydro:1538
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 40
-            a1 := t0
+        // @loc fat32_core.hydro:1542
+            a0 = mem64[stack + frame.l6]
+            a1 = 40
             invoke read_u16_le
             t0 := r0
+            t0 = zext16(t0)
             mem64[stack + frame.l29] = t0
+        // @loc fat32_core.hydro:1543
             t0 = 1
             mem64[stack + frame.l30] = t0
+        // @loc fat32_core.hydro:1544
             t0 = 0
             mem64[stack + frame.l31] = t0
+        // @loc fat32_core.hydro:1545
             t0 = mem64[stack + frame.l29]
             t1 = 128
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1546
             t0 = 0
             mem64[stack + frame.l30] = t0
+        // @loc fat32_core.hydro:1547
             t0 = mem64[stack + frame.l29]
             t1 = 15
             t0 &= t1
             t0:32 := t0:32
             mem64[stack + frame.l31] = t0
+        // @loc fat32_core.hydro:1548
             t0 = mem64[stack + frame.l31]
             t1 = mem64[stack + frame.l11]
             if t0 >=u t1 then
+        // @loc fat32_core.hydro:1549
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
             end
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 44
-            a1 := t0
+        // @loc fat32_core.hydro:1554
+            a0 = mem64[stack + frame.l6]
+            a1 = 44
             invoke read_u32_le
             t0 := r0
+            t0:32 := t0:32
             mem64[stack + frame.l32] = t0
+        // @loc fat32_core.hydro:1555
             t0 = mem64[stack + frame.l32]
             movi @t1, 268435455
             t0 &= t1
             mem64[stack + frame.l33] = t0
+        // @loc fat32_core.hydro:1556
             t0 = mem64[stack + frame.l33]
-            t1 = 2
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L138
+            if t0 <u 2 then
+                goto .L151
             end
             t0 = mem64[stack + frame.l33]
             mem64[stack + frame.e0] = t0
@@ -8141,131 +8044,82 @@ fat32_mount_bpb:
             t0:32 := t0:32
             t1 := t0
             t0 = mem64[stack + frame.e0]
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <u t1 then
+                goto .L150
             end
-            .L138:
-            if t0 ~= 0 then
+            .L151:
+        // @loc fat32_core.hydro:1557
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            .L150:
+        // @loc fat32_core.hydro:1561
             t0 = mem64[stack + frame.l7]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 36
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 32] = t0
+        // @loc fat32_core.hydro:1562
             t0 = mem64[stack + frame.l8]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 40
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 36] = t0
+        // @loc fat32_core.hydro:1563
             t0 = mem64[stack + frame.l9]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 44
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 40] = t0
+        // @loc fat32_core.hydro:1564
             t0 = mem64[stack + frame.l10]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 48
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 44] = t0
+        // @loc fat32_core.hydro:1565
             t0 = mem64[stack + frame.l11]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 52
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 48] = t0
+        // @loc fat32_core.hydro:1566
             t0 = mem64[stack + frame.l31]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 56
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 52] = t0
+        // @loc fat32_core.hydro:1567
             t0 = mem64[stack + frame.l30]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 60
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 56] = t0
+        // @loc fat32_core.hydro:1568
             t0 = mem64[stack + frame.l18]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 8
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 60] = t0
+        // @loc fat32_core.hydro:1569
             t0 = mem64[stack + frame.l15]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 16
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 8] = t0
+        // @loc fat32_core.hydro:1570
             t0 = mem64[stack + frame.l22]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 64
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 16] = t0
+        // @loc fat32_core.hydro:1571
             t0 = mem64[stack + frame.l25]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 68
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 64] = t0
+        // @loc fat32_core.hydro:1572
             t0 = mem64[stack + frame.l33]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 80
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l6]
-            a0 := t0
-            t0 = 67
-            a1 := t0
+            mem32[r_s0 + 68] = t0
+        // @loc fat32_core.hydro:1573
+            a0 = mem64[stack + frame.l6]
+            a1 = 67
             invoke read_u32_le
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 76
-            mem64[stack + frame.e0] = t0
+            t0:32 := t0:32
+            mem32[r_s0 + 80] = t0
+        // @loc fat32_core.hydro:1574
             t0 = 2
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 24
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 76] = t0
+        // @loc fat32_core.hydro:1575
             t0 = 2
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
+            mem64[r_s0 + 24] = t0
+        // @loc fat32_core.hydro:1578
             t0 = mem64[stack + frame.l6]
             t0 += 71
             mem64[stack + frame.l34] = t0
-            t0 := r_s0
-            t0 += 92
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l34]
-            a0 := t0
+        // @loc fat32_core.hydro:1579
+            a0 = mem64[stack + frame.l34]
             t0 := r_s0
             t0 += 96
-            mem64[stack + frame.e1] = t0
+            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e1]
+            t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
             invoke sanitize_volume_label
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0:32 := t0:32
+            mem32[r_s0 + 92] = t0
+        // @loc fat32_core.hydro:1582
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -8278,6 +8132,7 @@ fat32_mount_bpb:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1583
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -8291,6 +8146,7 @@ fat32_mount_bpb:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1584
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -8304,6 +8160,7 @@ fat32_mount_bpb:
             t0 = mem64[stack + frame.l33]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:1585
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -8317,6 +8174,7 @@ fat32_mount_bpb:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:1586
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -8330,6 +8188,7 @@ fat32_mount_bpb:
             t0 = 16
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:1587
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -8343,6 +8202,7 @@ fat32_mount_bpb:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1588
             t0 := r_s0
             t0 += 112
             mem64[stack + frame.e0] = t0
@@ -8356,30 +8216,31 @@ fat32_mount_bpb:
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l33]
-            a1 := t0
+        // @loc fat32_core.hydro:1591
+            a0 := r_s0
+            a1 = mem64[stack + frame.l33]
             invoke fat32_validate_chain
-            mem64[stack + frame.l35] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l35] = t0
+        // @loc fat32_core.hydro:1592
             t0 = mem64[stack + frame.l35]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1593
             t0 = mem64[stack + frame.l35]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1597
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l33]
-            a1 := t0
+            a1 = mem64[stack + frame.l33]
             invoke cluster_first_sector
             t0 := r0
             mem64[stack + frame.l36] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l36]
-            a1 := t0
+        // @loc fat32_core.hydro:1598
+            a0 := r_s0
+            a1 = mem64[stack + frame.l36]
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -8390,19 +8251,22 @@ fat32_mount_bpb:
             a2 := t0
             invoke read_sector
             t0 := r0
-            t1 = 0
-            if t0 == t1 then
+            t0 = sext32(t0)
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1599
             t0 = 0
             mem64[stack + frame.l37] = t0
-            .L139:
+        // @loc fat32_core.hydro:1600
+            .L152:
             t0 = mem64[stack + frame.l37]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l7]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
-                goto .L140
+                goto .L153
             end
+        // @loc fat32_core.hydro:1601
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -8416,75 +8280,55 @@ fat32_mount_bpb:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l38] = t0
+        // @loc fat32_core.hydro:1602
             t0 = mem64[stack + frame.l38]
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
             t0 = mem8[t0]
-            t1 = 0
-            if t0 == t1 then
-            goto .L140
-            end
-            t0 = mem64[stack + frame.l38]
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 229
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 == 0 then
-                goto .L141
+        // @loc fat32_core.hydro:1603
+            goto .L153
             end
+        // @loc fat32_core.hydro:1605
             t0 = mem64[stack + frame.l38]
-            mem64[stack + frame.e0] = t0
-            t0 = 11
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
             t0 = mem8[t0]
-            t1 = 8
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 229 then
+                goto .L154
             end
-            .L141:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 92
-            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l38]
-            a0 := t0
+            t0 = mem8[t0 + 11]
+            if t0 ~= 8 then
+                goto .L154
+            end
+        // @loc fat32_core.hydro:1606
+            a0 = mem64[stack + frame.l38]
             t0 := r_s0
             t0 += 96
-            mem64[stack + frame.e1] = t0
+            mem64[stack + frame.e0] = t0
             t0 = 0
-            t1 = mem64[stack + frame.e1]
+            t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
             invoke sanitize_volume_label
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            goto .L140
-            end
+            t0:32 := t0:32
+            mem32[r_s0 + 92] = t0
+        // @loc fat32_core.hydro:1607
+            goto .L153
+            .L154:
+        // @loc fat32_core.hydro:1609
             t0 = mem64[stack + frame.l37]
             t0 += 32
             mem64[stack + frame.l37] = t0
-            goto .L139
-            .L140:
+            goto .L152
+            .L153:
             end
-            t0 = 0
-            r_s3 := t0
+        // @loc fat32_core.hydro:1614
+            r_s3 = 0
+        // @loc fat32_core.hydro:1615
             t0 = mem64[stack + frame.l25]
             t0 += 2
             t0:32 := t0:32
             mem64[stack + frame.l40] = t0
+        // @loc fat32_core.hydro:1616
             t0 = mem64[stack + frame.l10]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l31]
@@ -8497,34 +8341,23 @@ fat32_mount_bpb:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l41] = t0
+        // @loc fat32_core.hydro:1617
             t0 = mem64[stack + frame.l7]
-            t1 = 4
-            if t1 == 0 then
-                t0 = 0
-            else
-                if_arch x86
-                    mov rax, @t0
-                    xor edx, edx
-                    div @t1
-                    mov @t0, rax
-                elseif_arch aarch64
-                    udiv @t0, @t0, @t1
-                end
-            end
-            t0:32 := t0:32
+            t0 >>= 2
             mem64[stack + frame.l42] = t0
-            t0 = 2
-            r_s2 := t0
+        // @loc fat32_core.hydro:1618
+            r_s2 = 2
+        // @loc fat32_core.hydro:1619
             t0 = 0
             mem64[stack + frame.l44] = t0
-            .L142:
-            t0 := r_s2
-            t1 = mem64[stack + frame.l40]
-            if t0 >=u t1 then
-                goto .L143
+        // @loc fat32_core.hydro:1620
+            .L155:
+            t0 = mem64[stack + frame.l40]
+            if r_s2 >=u t0 then
+                goto .L156
             end
-            t0 := r_s0
-            a0 := t0
+        // @loc fat32_core.hydro:1621
+            a0 := r_s0
             t0 = mem64[stack + frame.l41]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l44]
@@ -8542,46 +8375,39 @@ fat32_mount_bpb:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
+        // @loc fat32_core.hydro:1622
             t0 = mem64[stack + frame.l45]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1623
             t0 = mem64[stack + frame.l45]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1625
             t0 = 0
             mem64[stack + frame.l46] = t0
+        // @loc fat32_core.hydro:1626
             t0 = mem64[stack + frame.l44]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1627
             t0 = 2
             mem64[stack + frame.l46] = t0
             end
-            t0 = mem64[stack + frame.l46]
-            r_s1 := t0
-            .L144:
-            t0 := r_s1
-            t1 = mem64[stack + frame.l42]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:1629
+            r_s1 = mem64[stack + frame.l46]
+        // @loc fat32_core.hydro:1630
+            .L157:
+            t0 = mem64[stack + frame.l42]
+            if r_s1 >=u t0 then
+                goto .L158
             end
-            if t0 == 0 then
-                goto .L146
+            t0 = mem64[stack + frame.l40]
+            if r_s2 >=u t0 then
+                goto .L158
             end
-            t0 := r_s2
-            t1 = mem64[stack + frame.l40]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L146:
-            if t0 == 0 then
-                goto .L145
-            end
+        // @loc fat32_core.hydro:1631
             t0 := r_s0
             t1 = 41072
             t0 += t1
@@ -8591,50 +8417,49 @@ fat32_mount_bpb:
             t0 += t1
             a0 := t0
             t0 := r_s1
-            t1 = 4
-            t0 *= t1
+            t0 <<= 2
             a1 := t0
             invoke read_u32_le
             t0 := r0
+            t0:32 := t0:32
             r_s4 := t0
+        // @loc fat32_core.hydro:1632
             t0 := r_s4
             movi @t1, 268435455
             t0 &= t1
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1633
             t0 := r_s3
             t0 += 1
             t0:32 := t0:32
             r_s3 := t0
             end
+        // @loc fat32_core.hydro:1635
             t0 := r_s1
             t0 += 1
             t0:32 := t0:32
             r_s1 := t0
+        // @loc fat32_core.hydro:1636
             t0 := r_s2
             t0 += 1
             t0:32 := t0:32
             r_s2 := t0
-            goto .L144
-            .L145:
+            goto .L157
+            .L158:
+        // @loc fat32_core.hydro:1638
             t0 = mem64[stack + frame.l44]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l44] = t0
-            goto .L142
-            .L143:
-            t0 := r_s0
-            t0 += 72
-            mem64[stack + frame.e0] = t0
+            goto .L155
+            .L156:
+        // @loc fat32_core.hydro:1640
             t0 := r_s3
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s0
-            t0 += 88
-            mem64[stack + frame.e0] = t0
+            mem32[r_s0 + 72] = t0
+        // @loc fat32_core.hydro:1641
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s0 + 88] = t0
+        // @loc fat32_core.hydro:1642
             t0 = 0
             r0 := t0
         .ret:
@@ -8642,177 +8467,143 @@ fat32_mount_bpb:
         ret
     end
 
+// @hydro-local fat32_get_object_info vol *Fat32Volume fat32_core.hydro 1650 1 3 0 8 7
+// @hydro-local fat32_get_object_info object_id u64 fat32_core.hydro 1651 0 0 0 8 3
+// @hydro-local fat32_get_object_info session_rights u32 fat32_core.hydro 1652 0 0 8 4 3
+// @hydro-local fat32_get_object_info out_info *protocol.ObjectInfo fat32_core.hydro 1653 1 0 0 8 7
+// @hydro-local fat32_get_object_info obj *Fat32Object fat32_core.hydro 1656 1 1 0 8 6
+// @hydro-local fat32_get_object_info flags u16 fat32_core.hydro 1672 1 2 0 2 6
+// @hydro-local fat32_get_object_info vst i32 fat32_core.hydro 1682 1 4 0 4 6
+// @hydro-local fat32_get_object_info clus_cnt u32 fat32_core.hydro 1682 0 0 16 4 2
+// @loc fat32_core.hydro:1649
 align 4
 fat32_get_object_info:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l7: u64, e0: u64, e1: u64), align 16
             r_s3 := a0
             mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
             r_s0 := a3
-            t0 := r_s3
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:1655
+            t0 = mem32[r_s3 + 88]
+            if t0 == 0 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s3
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+        // @loc fat32_core.hydro:1656
+            a0 := r_s3
+            a1 = mem64[stack + frame.l1]
             invoke find_object_by_id
             t0 := r0
             r_s1 := t0
+        // @loc fat32_core.hydro:1657
             t0 := r_s1
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1658
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1661
             t0 := r_s0
             a0 := t0
             t0 = 176
             a1 := t0
             invoke crypto.zero_bytes
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 8
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 16
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 48
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 32
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 32
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 40
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1662
+            t0 = mem64[r_s1]
+            mem64[r_s0] = t0
+        // @loc fat32_core.hydro:1663
+            t0 = mem64[r_s1 + 8]
+            mem64[r_s0 + 8] = t0
+        // @loc fat32_core.hydro:1664
+            t0 = mem32[r_s1 + 48]
+            mem64[r_s0 + 16] = t0
+        // @loc fat32_core.hydro:1665
+            t0 = mem64[r_s1 + 32]
+            mem64[r_s0 + 32] = t0
+        // @loc fat32_core.hydro:1666
             movi @t0, 9223372036854775808
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 48
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 40] = t0
+        // @loc fat32_core.hydro:1667
             movi @t0, 9223372036854775808
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 104
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 48] = t0
+        // @loc fat32_core.hydro:1668
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 += 120
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            t0 := r_s0
-            t0 += 124
-            mem64[stack + frame.e0] = t0
+            mem64[r_s0 + 104] = t0
+        // @loc fat32_core.hydro:1669
+            t0 = mem16[r_s1 + 52]
+            mem16[r_s0 + 120] = t0
+        // @loc fat32_core.hydro:1670
             t0 = mem64[stack + frame.l2]
             movi @t1, 4294967231
             t0 &= t1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 = 0
-            r_s2 := t0
-            t0 := r_s1
-            t0 += 54
-            t0 = mem8[t0]
+            mem32[r_s0 + 124] = t0
+        // @loc fat32_core.hydro:1672
+            r_s2 = 0
+        // @loc fat32_core.hydro:1673
+            t0 = mem8[r_s1 + 54]
             t1 = 1
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1674
             t0 := r_s2
             t1 = 1
             t0 |= t1
             r_s2 := t0
             end
-            t0 := r_s1
-            t0 += 54
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:1676
+            t0 = mem8[r_s1 + 54]
             t1 = 2
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1677
             t0 := r_s2
             t1 = 2
             t0 |= t1
             r_s2 := t0
             end
-            t0 := r_s0
-            t0 += 122
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1679
             t0 := r_s2
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            t0 := r_s1
-            t0 += 44
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s1
-            t0 += 44
-            t0 = mem32[t0]
+            mem16[r_s0 + 122] = t0
+        // @loc fat32_core.hydro:1681
+            t0 = mem32[r_s1 + 44]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1682
+            a0 := r_s3
+            t0 = mem32[r_s1 + 44]
             a1 := t0
             invoke fat32_validate_chain
-            r_s4 := r0
-            mem64[stack + frame.l7] = r1
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
+            t0 := r0
+            t0 = sext32(t0)
+            r_s4 := t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1683
+            if r_s4 ~= 0 then
+        // @loc fat32_core.hydro:1684
             t0 := r_s4
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 24
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1686
             t0 = mem64[stack + frame.l7]
-            mem64[stack + frame.e1] = t0
-            t0 := r_s3
-            t0 += 40
-            t0 = mem32[t0]
+            mem64[stack + frame.e0] = t0
+            t0 = mem32[r_s3 + 40]
             t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t0 = mem64[stack + frame.e0]
             t0 *= t1
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
+            mem64[r_s0 + 24] = t0
             end
+        // @loc fat32_core.hydro:1688
             t0 = 0
             r0 := t0
         .ret:
@@ -8820,112 +8611,137 @@ fat32_get_object_info:
         ret
     end
 
+// @hydro-local fat32_open_child vol *Fat32Volume fat32_core.hydro 1692 1 0 0 8 7
+// @hydro-local fat32_open_child parent_id u64 fat32_core.hydro 1693 1 2 0 8 7
+// @hydro-local fat32_open_child name const*u8 fat32_core.hydro 1694 1 3 0 8 7
+// @hydro-local fat32_open_child name_len u64 fat32_core.hydro 1695 1 4 0 8 7
+// @hydro-local fat32_open_child out_object_id *u64 fat32_core.hydro 1696 0 0 0 8 3
+// @hydro-local fat32_open_child parent *Fat32Object fat32_core.hydro 1699 1 1 0 8 6
+// @hydro-local fat32_open_child vol_info protocol.VolumeInfo fat32_core.hydro 1703 0 0 8 112 2
+// @hydro-local fat32_open_child val_st i32 fat32_core.hydro 1705 0 0 120 4 2
+// @hydro-local fat32_open_child scan DirScanEntry fat32_core.hydro 1710 0 0 128 56 2
+// @hydro-local fat32_open_child st i32 fat32_core.hydro 1711 0 0 184 4 2
+// @hydro-local fat32_open_child ist i32 fat32_core.hydro 1716 0 0 192 4 2
+// @hydro-local fat32_open_child obj *Fat32Object fat32_core.hydro 1716 0 0 200 8 2
+// @loc fat32_core.hydro:1691
 align 4
 fat32_open_child:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u8[112], l7: u64, l8: u8[56], l9: u64, l10: u64, l11: u64, e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l6: u8[112], l7: u64, l8: u8[56], l9: u64, l10: u64, l11: u64, e0: u64), outargs 48, align 16
+            mem64[stack + frame.l4] = t0
             r_s0 := a0
             r_s2 := a1
             r_s3 := a2
             r_s4 := a3
-            mem64[stack + frame.l4] = a4
-            t0 := r_s0
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:1698
+            t0 = mem32[r_s0 + 88]
+            if t0 == 0 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:1699
+            a0 := r_s0
+            a1 := r_s2
             invoke find_object_by_id
             t0 := r0
             r_s1 := t0
+        // @loc fat32_core.hydro:1700
             t0 := r_s1
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:1701
+            t0 = mem16[r_s1 + 52]
+            if t0 ~= 1 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1703
+        // @loc fat32_core.hydro:1704
             t0 := r_s0
             a0 := t0
-            movi @t0, 786584
-            a1 := t0
+            movi @a1, 786584
             addr_stack @t0, frame.l6
             a2 := t0
             invoke fat32_build_volume_info
-            t0 := r_s3
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+        // @loc fat32_core.hydro:1705
+            a0 := r_s3
+            a1 := r_s4
             addr_stack @t0, frame.l6
             a2 := t0
             invoke shim_sdk.validate_component_name
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1706
             t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1707
             t0 = mem64[stack + frame.l7]
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:1710
+        // @loc fat32_core.hydro:1711
+            a0 := r_s0
+            t0 = mem32[r_s1 + 44]
             a1 := t0
-            t0 := r_s3
-            a2 := t0
-            t0 := r_s4
-            a3 := t0
+            a2 := r_s3
+            a3 := r_s4
             addr_stack @t0, frame.l8
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke lookup_dir_entry
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:1712
             t0 = mem64[stack + frame.l9]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1713
             t0 = mem64[stack + frame.l9]
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:1716
+            a0 := r_s0
+            a1 := r_s2
             addr_stack @t0, frame.l8
             a2 := t0
             invoke intern_object
-            mem64[stack + frame.l10] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l10] = t0
             mem64[stack + frame.l11] = r1
+        // @loc fat32_core.hydro:1717
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1718
             t0 = mem64[stack + frame.l10]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1720
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8937,6 +8753,7 @@ fat32_open_child:
             t0 = mem64[t0]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1721
             t0 = 0
             r0 := t0
         .ret:
@@ -8944,20 +8761,66 @@ fat32_open_child:
         ret
     end
 
+// @hydro-local fat32_read_bytes vol *Fat32Volume fat32_core.hydro 1726 1 0 0 8 7
+// @hydro-local fat32_read_bytes object_id u64 fat32_core.hydro 1727 0 0 0 8 3
+// @hydro-local fat32_read_bytes file_offset u64 fat32_core.hydro 1728 0 0 8 8 3
+// @hydro-local fat32_read_bytes dst *u8 fat32_core.hydro 1729 0 0 16 8 3
+// @hydro-local fat32_read_bytes byte_count u64 fat32_core.hydro 1730 0 0 24 8 3
+// @hydro-local fat32_read_bytes out_bytes_read *u64 fat32_core.hydro 1731 0 0 32 8 3
+// @hydro-local fat32_read_bytes obj *Fat32Object fat32_core.hydro 1735 0 0 40 8 2
+// @hydro-local fat32_read_bytes file_sz u64 fat32_core.hydro 1739 0 0 48 8 2
+// @hydro-local fat32_read_bytes to_read u64 fat32_core.hydro 1747 0 0 56 8 2
+// @hydro-local fat32_read_bytes start_clus_idx u32 fat32_core.hydro 1752 0 0 64 4 2
+// @hydro-local fat32_read_bytes wst i32 fat32_core.hydro 1753 0 0 72 4 2
+// @hydro-local fat32_read_bytes cur_clus u32 fat32_core.hydro 1753 1 3 0 4 6
+// @hydro-local fat32_read_bytes hare_clus u32 fat32_core.hydro 1759 0 0 80 4 2
+// @hydro-local fat32_read_bytes hare_done bool fat32_core.hydro 1760 0 0 88 1 2
+// @hydro-local fat32_read_bytes clus_steps u32 fat32_core.hydro 1761 0 0 96 4 2
+// @hydro-local fat32_read_bytes cur_off u64 fat32_core.hydro 1763 1 4 0 8 6
+// @hydro-local fat32_read_bytes done u64 fat32_core.hydro 1764 1 1 0 8 6
+// @hydro-local fat32_read_bytes in_clus_off u64 fat32_core.hydro 1766 0 0 104 8 2
+// @hydro-local fat32_read_bytes sec_in_clus u64 fat32_core.hydro 1767 0 0 112 8 2
+// @hydro-local fat32_read_bytes in_sec_off u64 fat32_core.hydro 1768 0 0 120 8 2
+// @hydro-local fat32_read_bytes sec u64 fat32_core.hydro 1770 0 0 128 8 2
+// @hydro-local fat32_read_bytes rst i32 fat32_core.hydro 1771 0 0 136 4 2
+// @hydro-local fat32_read_bytes avail u64 fat32_core.hydro 1776 0 0 144 8 2
+// @hydro-local fat32_read_bytes rem u64 fat32_core.hydro 1777 0 0 152 8 2
+// @hydro-local fat32_read_bytes chunk u64 fat32_core.hydro 1778 1 2 0 8 6
+// @hydro-local fat32_read_bytes src_ptr const*u8 fat32_core.hydro 1783 0 0 160 8 2
+// @hydro-local fat32_read_bytes dst_ptr *u8 fat32_core.hydro 1784 0 0 168 8 2
+// @hydro-local fat32_read_bytes nst i32 fat32_core.hydro 1795 0 0 176 4 2
+// @hydro-local fat32_read_bytes nxt u32 fat32_core.hydro 1795 0 0 184 4 2
+// @hydro-local fat32_read_bytes sh1 i32 fat32_core.hydro 1805 0 0 192 4 2
+// @hydro-local fat32_read_bytes hn1 u32 fat32_core.hydro 1805 0 0 200 4 2
+// @hydro-local fat32_read_bytes sh2 i32 fat32_core.hydro 1810 0 0 208 4 2
+// @hydro-local fat32_read_bytes hn2 u32 fat32_core.hydro 1810 0 0 216 4 2
+// @loc fat32_core.hydro:1725
 align 4
 fat32_read_bytes:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l12: u64, l13: u64, l14: u64, l17: u64, l18: u64, l19: u64, l20: u64, l21: u64, l22: u64, l23: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, e0: u64), align 16
+            mem64[stack + frame.l4] = t0
+            t0 := t1
+            mem64[stack + frame.l5] = t0
             r_s0 := a0
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
-            mem64[stack + frame.l5] = a5
+        // @loc fat32_core.hydro:1733
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -8968,89 +8831,80 @@ fat32_read_bytes:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            t0 := r_s0
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:1734
+            t0 = mem32[r_s0 + 88]
+            if t0 == 0 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+        // @loc fat32_core.hydro:1735
+            a0 := r_s0
+            a1 = mem64[stack + frame.l1]
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:1736
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1737
             t0 = mem64[stack + frame.l6]
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 2
-            if t0 ~= t1 then
+            t0 = mem16[t0 + 52]
+            if t0 ~= 2 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1739
             t0 = mem64[stack + frame.l6]
-            t0 += 48
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 48]
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1740
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.l7]
             if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L147
+                goto .L160
             end
             t0 = mem64[stack + frame.l4]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L147:
             if t0 ~= 0 then
+                goto .L159
+            end
+            .L160:
+        // @loc fat32_core.hydro:1741
             t0 = 0
             r0 := t0
             goto .ret
-            end
+            .L159:
+        // @loc fat32_core.hydro:1743
             t0 = mem64[stack + frame.l6]
-            t0 += 44
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+            t0 = mem32[t0 + 44]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1744
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1747
             t0 = mem64[stack + frame.l7]
             t1 = mem64[stack + frame.l2]
             t0 -= t1
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:1748
             t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.l8]
             if t0 <u t1 then
+        // @loc fat32_core.hydro:1749
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.l8] = t0
             end
+        // @loc fat32_core.hydro:1752
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -9067,45 +8921,50 @@ fat32_read_bytes:
             end
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
-            t0 := r_s0
-            a0 := t0
+        // @loc fat32_core.hydro:1753
+            a0 := r_s0
             t0 = mem64[stack + frame.l6]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             a1 := t0
-            t0 = mem64[stack + frame.l9]
-            a2 := t0
+            a2 = mem64[stack + frame.l9]
             invoke walk_cluster_chain
-            mem64[stack + frame.l10] = r0
-            r_s3 := r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l10] = t0
+            t0 := r1
+            t0:32 := t0:32
+            r_s3 := t0
+        // @loc fat32_core.hydro:1754
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1755
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1759
             t0 := r_s3
             mem64[stack + frame.l12] = t0
+        // @loc fat32_core.hydro:1760
             t0 = 0
             mem64[stack + frame.l13] = t0
+        // @loc fat32_core.hydro:1761
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.l14] = t0
-            t0 = mem64[stack + frame.l2]
-            r_s4 := t0
-            t0 = 0
-            r_s1 := t0
-            .L148:
-            t0 := r_s1
-            t1 = mem64[stack + frame.l8]
-            if t0 >=u t1 then
-                goto .L149
+        // @loc fat32_core.hydro:1763
+            r_s4 = mem64[stack + frame.l2]
+        // @loc fat32_core.hydro:1764
+            r_s1 = 0
+        // @loc fat32_core.hydro:1765
+            .L161:
+            t0 = mem64[stack + frame.l8]
+            if r_s1 >=u t0 then
+                goto .L162
             end
+        // @loc fat32_core.hydro:1766
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -9122,11 +8981,10 @@ fat32_read_bytes:
                 end
             end
             mem64[stack + frame.l17] = t0
+        // @loc fat32_core.hydro:1767
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -9142,11 +9000,10 @@ fat32_read_bytes:
                 end
             end
             mem64[stack + frame.l18] = t0
+        // @loc fat32_core.hydro:1768
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -9163,19 +9020,18 @@ fat32_read_bytes:
                 end
             end
             mem64[stack + frame.l19] = t0
+        // @loc fat32_core.hydro:1770
             t0 := r_s0
             a0 := t0
-            t0 := r_s3
-            a1 := t0
+            a1 := r_s3
             invoke cluster_first_sector
             t0 := r0
             t1 = mem64[stack + frame.l18]
             t0 += t1
             mem64[stack + frame.l20] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l20]
-            a1 := t0
+        // @loc fat32_core.hydro:1771
+            a0 := r_s0
+            a1 = mem64[stack + frame.l20]
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -9186,32 +9042,34 @@ fat32_read_bytes:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l21] = t0
+        // @loc fat32_core.hydro:1772
             t0 = mem64[stack + frame.l21]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1773
             t0 = mem64[stack + frame.l21]
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:1776
+            t0 = mem32[r_s0 + 32]
             t1 = mem64[stack + frame.l19]
             t0 -= t1
             mem64[stack + frame.l22] = t0
+        // @loc fat32_core.hydro:1777
             t0 = mem64[stack + frame.l8]
-            t1 := r_s1
-            t0 -= t1
+            t0 -= r_s1
             mem64[stack + frame.l23] = t0
-            t0 = mem64[stack + frame.l22]
-            r_s2 := t0
+        // @loc fat32_core.hydro:1778
+            r_s2 = mem64[stack + frame.l22]
+        // @loc fat32_core.hydro:1779
             t0 = mem64[stack + frame.l23]
-            t1 := r_s2
-            if t0 <u t1 then
-            t0 = mem64[stack + frame.l23]
-            r_s2 := t0
+            if t0 <u r_s2 then
+        // @loc fat32_core.hydro:1780
+            r_s2 = mem64[stack + frame.l23]
             end
+        // @loc fat32_core.hydro:1783
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -9225,6 +9083,7 @@ fat32_read_bytes:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l25] = t0
+        // @loc fat32_core.hydro:1784
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.e0] = t0
             t0 := r_s1
@@ -9232,36 +9091,27 @@ fat32_read_bytes:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l26] = t0
-            t0 = mem64[stack + frame.l26]
-            a0 := t0
-            t0 = mem64[stack + frame.l25]
-            a1 := t0
-            t0 := r_s2
-            a2 := t0
+        // @loc fat32_core.hydro:1785
+            a0 = mem64[stack + frame.l26]
+            a1 = mem64[stack + frame.l25]
+            a2 := r_s2
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:1787
             t0 := r_s1
-            t1 := r_s2
-            t0 += t1
+            t0 += r_s2
             r_s1 := t0
+        // @loc fat32_core.hydro:1788
             t0 := r_s4
-            t1 := r_s2
-            t0 += t1
+            t0 += r_s2
             r_s4 := t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.l8]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L150
+        // @loc fat32_core.hydro:1790
+            t0 = mem64[stack + frame.l8]
+            if r_s1 >=u t0 then
+                goto .L163
             end
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -9277,115 +9127,125 @@ fat32_read_bytes:
                     msub @t0, @r0, @t1, @t0
                 end
             end
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L150:
             if t0 ~= 0 then
+                goto .L163
+            end
+        // @loc fat32_core.hydro:1791
             t0 = mem64[stack + frame.l14]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l14] = t0
+        // @loc fat32_core.hydro:1792
             t0 = mem64[stack + frame.l14]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 64
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 64]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
+        // @loc fat32_core.hydro:1793
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
+        // @loc fat32_core.hydro:1795
+            a0 := r_s0
+            a1 := r_s3
             invoke next_cluster
-            mem64[stack + frame.l27] = r0
-            mem64[stack + frame.l28] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l27] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l28] = t0
+        // @loc fat32_core.hydro:1796
             t0 = mem64[stack + frame.l27]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = mem64[stack + frame.l27]
-            r0 := t0
-            goto .ret
-            end
-            t0 = mem64[stack + frame.l28]
-            t1 = 0
-            if t0 == t1 then
-            movi @t0, 18446744073709551603
-            r0 := t0
-            goto .ret
-            end
-            t0 = mem64[stack + frame.l28]
-            r_s3 := t0
-            t0 = mem64[stack + frame.l13]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l12]
-            a1 := t0
+        // @loc fat32_core.hydro:1797
+            t0 = mem64[stack + frame.l27]
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:1799
+            t0 = mem64[stack + frame.l28]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1800
+            movi @t0, 18446744073709551603
+            r0 := t0
+            goto .ret
+            end
+        // @loc fat32_core.hydro:1802
+            r_s3 = mem64[stack + frame.l28]
+        // @loc fat32_core.hydro:1804
+            t0 = mem64[stack + frame.l13]
+            if t0 ~= 0 then
+                goto .L164
+            end
+        // @loc fat32_core.hydro:1805
+            a0 := r_s0
+            a1 = mem64[stack + frame.l12]
             invoke next_cluster
-            mem64[stack + frame.l29] = r0
-            mem64[stack + frame.l30] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l29] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l30] = t0
+        // @loc fat32_core.hydro:1806
             t0 = mem64[stack + frame.l29]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l29]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1807
             t0 = mem64[stack + frame.l30]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1808
             t0 = 1
             mem64[stack + frame.l13] = t0
             else
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l30]
-            a1 := t0
+        // @loc fat32_core.hydro:1810
+            a0 := r_s0
+            a1 = mem64[stack + frame.l30]
             invoke next_cluster
-            mem64[stack + frame.l31] = r0
-            mem64[stack + frame.l32] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l31] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l32] = t0
+        // @loc fat32_core.hydro:1811
             t0 = mem64[stack + frame.l31]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l31]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:1812
             t0 = mem64[stack + frame.l32]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1813
             t0 = 1
             mem64[stack + frame.l13] = t0
             else
+        // @loc fat32_core.hydro:1815
             t0 = mem64[stack + frame.l32]
             mem64[stack + frame.l12] = t0
+        // @loc fat32_core.hydro:1816
             t0 = mem64[stack + frame.l12]
-            t1 := r_s3
-            if t0 == t1 then
+            if t0 == r_s3 then
+        // @loc fat32_core.hydro:1817
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
             end
             end
-            end
-            end
-            goto .L148
-            .L149:
+            .L164:
+            .L163:
+            goto .L161
+            .L162:
+        // @loc fat32_core.hydro:1825
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -9396,6 +9256,7 @@ fat32_read_bytes:
             t0 := r_s1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:1826
             t0 = 0
             r0 := t0
         .ret:
@@ -9403,237 +9264,94 @@ fat32_read_bytes:
         ret
     end
 
+// @hydro-local is_valid_83_char ch u8 fat32_core.hydro 1833 1 0 0 1 7
+// @loc fat32_core.hydro:1833
 align 4
 is_valid_83_char:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-            t0 := r_s0
-            t1 = 65
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L152
-            end
-            t0 := r_s0
-            t1 = 90
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L152:
-            if t0 ~= 0 then
-                goto .L151
-            end
-            t0 := r_s0
-            t1 = 48
-            if t0 >=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L153
-            end
-            t0 := r_s0
-            t1 = 57
-            if t0 <=u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L153:
-            .L151:
-            if t0 ~= 0 then
-            t0 = 1
-            r0 := t0
-            goto .ret
-            end
-            t0 := r_s0
-            t1 = 33
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L168
-            end
-            t0 := r_s0
-            t1 = 35
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L168:
-            if t0 ~= 0 then
+            r_s0 = zext8(r_s0)
+        // @loc fat32_core.hydro:1834
+            if r_s0 <u 65 then
                 goto .L167
             end
-            t0 := r_s0
-            t1 = 36
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L167:
-            if t0 ~= 0 then
+            if r_s0 <=u 90 then
                 goto .L166
             end
-            t0 := r_s0
-            t1 = 37
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L166:
-            if t0 ~= 0 then
+            .L167:
+            if r_s0 <u 48 then
                 goto .L165
             end
-            t0 := r_s0
-            t1 = 38
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if r_s0 >u 57 then
+                goto .L165
             end
-            .L165:
-            if t0 ~= 0 then
-                goto .L164
-            end
-            t0 := r_s0
-            t1 = 39
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L164:
-            if t0 ~= 0 then
-                goto .L163
-            end
-            t0 := r_s0
-            t1 = 40
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L163:
-            if t0 ~= 0 then
-                goto .L162
-            end
-            t0 := r_s0
-            t1 = 41
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L162:
-            if t0 ~= 0 then
-                goto .L161
-            end
-            t0 := r_s0
-            t1 = 45
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L161:
-            if t0 ~= 0 then
-                goto .L160
-            end
-            t0 := r_s0
-            t1 = 64
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L160:
-            if t0 ~= 0 then
-                goto .L159
-            end
-            t0 := r_s0
-            t1 = 94
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L159:
-            if t0 ~= 0 then
-                goto .L158
-            end
-            t0 := r_s0
-            t1 = 95
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L158:
-            if t0 ~= 0 then
-                goto .L157
-            end
-            t0 := r_s0
-            t1 = 96
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L157:
-            if t0 ~= 0 then
-                goto .L156
-            end
-            t0 := r_s0
-            t1 = 123
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L156:
-            if t0 ~= 0 then
-                goto .L155
-            end
-            t0 := r_s0
-            t1 = 125
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L155:
-            if t0 ~= 0 then
-                goto .L154
-            end
-            t0 := r_s0
-            t1 = 126
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L154:
-            if t0 ~= 0 then
+            .L166:
+        // @loc fat32_core.hydro:1835
             t0 = 1
             r0 := t0
             goto .ret
+            .L165:
+        // @loc fat32_core.hydro:1837
+            if r_s0 == 33 then
+                goto .L169
             end
+            if r_s0 == 35 then
+                goto .L169
+            end
+            if r_s0 == 36 then
+                goto .L169
+            end
+            if r_s0 == 37 then
+                goto .L169
+            end
+            if r_s0 == 38 then
+                goto .L169
+            end
+            if r_s0 == 39 then
+                goto .L169
+            end
+            if r_s0 == 40 then
+                goto .L169
+            end
+            if r_s0 == 41 then
+                goto .L169
+            end
+            if r_s0 == 45 then
+                goto .L169
+            end
+            if r_s0 == 64 then
+                goto .L169
+            end
+            if r_s0 == 94 then
+                goto .L169
+            end
+            if r_s0 == 95 then
+                goto .L169
+            end
+            if r_s0 == 96 then
+                goto .L169
+            end
+            if r_s0 == 123 then
+                goto .L169
+            end
+            if r_s0 == 125 then
+                goto .L169
+            end
+            if r_s0 ~= 126 then
+                goto .L168
+            end
+            .L169:
+        // @loc fat32_core.hydro:1841
+            t0 = 1
+            r0 := t0
+            goto .ret
+            .L168:
+        // @loc fat32_core.hydro:1843
             t0 = 0
             r0 := t0
         .ret:
@@ -9641,36 +9359,38 @@ is_valid_83_char:
         ret
     end
 
+// @hydro-local hex_digit_upper nibble u8 fat32_core.hydro 1846 1 1 0 1 7
+// @hydro-local hex_digit_upper n u8 fat32_core.hydro 1847 1 0 0 1 6
+// @loc fat32_core.hydro:1846
 align 4
 hex_digit_upper:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1
-        frame save abi.s0, abi.s1, locals(e0: u64), align 16
+        frame save abi.s0, abi.s1, align 16
             r_s1 := a0
+            r_s1 = zext8(r_s1)
+        // @loc fat32_core.hydro:1847
             t0 := r_s1
             t1 = 15
             t0 &= t1
             r_s0 := t0
-            t0 := r_s0
-            t1 = 10
-            if t0 <u t1 then
+        // @loc fat32_core.hydro:1848
+            if r_s0 <u 10 then
+        // @loc fat32_core.hydro:1849
             t0 = 48
-            t1 := r_s0
-            t0 += t1
+            t0 += r_s0
             t0 = zext8(t0)
             r0 := t0
             goto .ret
             end
-            t0 = 65
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1851
             t0 := r_s0
             t0 -= 10
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
+            t1 = 65
             t0 += t1
             t0 = zext8(t0)
             r0 := t0
@@ -9679,49 +9399,52 @@ hex_digit_upper:
         ret
     end
 
+// @hydro-local hash_name_u16 name const*u8 fat32_core.hydro 1855 1 2 0 8 7
+// @hydro-local hash_name_u16 name_len u64 fat32_core.hydro 1855 1 3 0 8 7
+// @hydro-local hash_name_u16 h u32 fat32_core.hydro 1856 1 0 0 4 6
+// @hydro-local hash_name_u16 i u64 fat32_core.hydro 1857 1 1 0 8 6
+// @loc fat32_core.hydro:1855
 align 4
 hash_name_u16:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3
-        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64, e1: u64), align 16
+        frame save abi.s0, abi.s1, abi.s2, abi.s3, locals(e0: u64), align 16
             r_s2 := a0
             r_s3 := a1
-            movi @t0, 2166136261
-            r_s0 := t0
-            t0 = 0
-            r_s1 := t0
-            .L169:
-            t0 := r_s1
-            t1 := r_s3
-            if t0 >=u t1 then
-                goto .L170
+        // @loc fat32_core.hydro:1856
+            movi @r_s0, 2166136261
+        // @loc fat32_core.hydro:1857
+            r_s1 = 0
+        // @loc fat32_core.hydro:1858
+            .L170:
+            if r_s1 >=u r_s3 then
+                goto .L171
             end
+        // @loc fat32_core.hydro:1859
             t0 := r_s0
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            mem64[stack + frame.e1] = t0
-            t0 := r_s1
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = mem8[r_s2 + r_s1]
             t0:32 := t0:32
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 ~= t1
             r_s0 := t0
+        // @loc fat32_core.hydro:1860
             t0 := r_s0
             movi @t1, 16777619
             t0 *= t1
             t0:32 := t0:32
             r_s0 := t0
+        // @loc fat32_core.hydro:1861
             t0 := r_s1
             t0 += 1
             r_s1 := t0
-            goto .L169
-            .L170:
+            goto .L170
+            .L171:
+        // @loc fat32_core.hydro:1863
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -9738,112 +9461,156 @@ hash_name_u16:
         ret
     end
 
+// @hydro-local generate_short_name vol *Fat32Volume fat32_core.hydro 1870 0 0 0 8 3
+// @hydro-local generate_short_name dir_first_cluster u32 fat32_core.hydro 1871 0 0 8 4 3
+// @hydro-local generate_short_name name const*u8 fat32_core.hydro 1872 0 0 16 8 3
+// @hydro-local generate_short_name name_len u64 fat32_core.hydro 1873 0 0 24 8 3
+// @hydro-local generate_short_name out_sfn *u8 fat32_core.hydro 1874 1 1 0 8 7
+// @hydro-local generate_short_name last_dot u64 fat32_core.hydro 1877 0 0 32 8 2
+// @hydro-local generate_short_name i u64 fat32_core.hydro 1878 0 0 40 8 2
+// @hydro-local generate_short_name clean_83 bool fat32_core.hydro 1890 0 0 48 1 2
+// @hydro-local generate_short_name base_raw [8]u8 fat32_core.hydro 1891 0 0 56 8 2
+// @hydro-local generate_short_name base_cnt u64 fat32_core.hydro 1892 0 0 64 8 2
+// @hydro-local generate_short_name ext_raw [3]u8 fat32_core.hydro 1893 0 0 72 3 2
+// @hydro-local generate_short_name ext_cnt u64 fat32_core.hydro 1894 1 3 0 8 6
+// @hydro-local generate_short_name p u64 fat32_core.hydro 1896 0 0 80 8 2
+// @hydro-local generate_short_name ch u8 fat32_core.hydro 1898 0 0 88 1 2
+// @hydro-local generate_short_name up u8 fat32_core.hydro 1902 0 0 96 1 2
+// @hydro-local generate_short_name ch u8 fat32_core.hydro 1927 0 0 104 1 2
+// @hydro-local generate_short_name up u8 fat32_core.hydro 1931 0 0 112 1 2
+// @hydro-local generate_short_name k u64 fat32_core.hydro 1962 1 4 0 8 6
+// @hydro-local generate_short_name est i32 fat32_core.hydro 1978 0 0 120 4 2
+// @hydro-local generate_short_name exists bool fat32_core.hydro 1978 0 0 128 1 2
+// @hydro-local generate_short_name n u8 fat32_core.hydro 1986 0 0 136 1 2
+// @hydro-local generate_short_name k u64 fat32_core.hydro 1988 1 0 0 8 6
+// @hydro-local generate_short_name prefix_len u64 fat32_core.hydro 1993 0 0 144 8 2
+// @hydro-local generate_short_name est i32 fat32_core.hydro 2009 0 0 152 4 2
+// @hydro-local generate_short_name exists bool fat32_core.hydro 2009 0 0 160 1 2
+// @hydro-local generate_short_name h u16 fat32_core.hydro 2018 0 0 168 2 2
+// @hydro-local generate_short_name attempt u32 fat32_core.hydro 2019 0 0 176 4 2
+// @hydro-local generate_short_name cur_h u16 fat32_core.hydro 2021 0 0 184 2 2
+// @hydro-local generate_short_name k u64 fat32_core.hydro 2022 1 2 0 8 6
+// @hydro-local generate_short_name est i32 fat32_core.hydro 2046 0 0 192 4 2
+// @hydro-local generate_short_name exists bool fat32_core.hydro 2046 0 0 200 1 2
+// @loc fat32_core.hydro:1869
 align 4
 generate_short_name:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l18: u64, l19: u64, l20: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l29: u64, l30: u64, e0: u64, e1: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l0: u64, l1: u64, l2: u64, l3: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l18: u64, l19: u64, l20: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l29: u64, l30: u64, e0: u64), align 16
+            r_s1 := t0
             mem64[stack + frame.l0] = a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
-            r_s1 := a4
+        // @loc fat32_core.hydro:1877
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.l5] = t0
+        // @loc fat32_core.hydro:1878
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.l6] = t0
-            .L171:
+        // @loc fat32_core.hydro:1879
+            .L172:
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 <=u t1 then
-                goto .L172
+            if t0 <=u 0 then
+                goto .L173
             end
+        // @loc fat32_core.hydro:1880
             t0 = mem64[stack + frame.l6]
             t0 -= 1
             mem64[stack + frame.l6] = t0
-            t0 = mem64[stack + frame.l2]
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1881
             t0 = mem64[stack + frame.l6]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 46
-            if t0 == t1 then
+            t1 = mem64[stack + frame.l2]
+            t0 = mem8[t1 + t0]
+            if t0 == 46 then
+        // @loc fat32_core.hydro:1882
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 >u t1 then
+            if t0 >u 0 then
+        // @loc fat32_core.hydro:1883
             t0 = mem64[stack + frame.l6]
             mem64[stack + frame.l5] = t0
             end
-            goto .L172
+        // @loc fat32_core.hydro:1885
+            goto .L173
             end
-            goto .L171
-            .L172:
+            goto .L172
+            .L173:
+        // @loc fat32_core.hydro:1890
             t0 = 1
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1891
+        // @loc fat32_core.hydro:1892
             t0 = 0
             mem64[stack + frame.l9] = t0
-            t0 = 0
-            r_s3 := t0
+        // @loc fat32_core.hydro:1893
+        // @loc fat32_core.hydro:1894
+            r_s3 = 0
+        // @loc fat32_core.hydro:1896
             t0 = 0
             mem64[stack + frame.l12] = t0
-            .L173:
+        // @loc fat32_core.hydro:1897
+            .L174:
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l5]
             if t0 >=u t1 then
-                goto .L174
-            end
-            t0 = mem64[stack + frame.l2]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            mem64[stack + frame.l13] = t0
-            t0 = mem64[stack + frame.l13]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
                 goto .L175
             end
+        // @loc fat32_core.hydro:1898
+            t0 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l2]
+            t0 = mem8[t1 + t0]
+            mem64[stack + frame.l13] = t0
+        // @loc fat32_core.hydro:1899
             t0 = mem64[stack + frame.l13]
-            t1 = 46
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 32 then
+                goto .L177
             end
-            .L175:
-            if t0 ~= 0 then
+            t0 = mem64[stack + frame.l13]
+            if t0 ~= 46 then
+                goto .L176
+            end
+            .L177:
+        // @loc fat32_core.hydro:1900
             t0 = 0
             mem64[stack + frame.l7] = t0
-            else
-            t0 = mem64[stack + frame.l13]
-            a0 := t0
+            goto .L178
+            .L176:
+        // @loc fat32_core.hydro:1902
+            a0 = mem64[stack + frame.l13]
             invoke ascii_upper
             t0 := r0
+            t0 = zext8(t0)
             mem64[stack + frame.l14] = t0
+        // @loc fat32_core.hydro:1903
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.l13]
             if t0 ~= t1 then
+        // @loc fat32_core.hydro:1904
             t0 = 0
             mem64[stack + frame.l7] = t0
             end
-            t0 = mem64[stack + frame.l14]
-            a0 := t0
+        // @loc fat32_core.hydro:1906
+            a0 = mem64[stack + frame.l14]
             invoke is_valid_83_char
             t0 := r0
             if t0 ~= 0 then
+        // @loc fat32_core.hydro:1907
             t0 = mem64[stack + frame.l9]
-            t1 = 8
-            if t0 <u t1 then
+            if t0 <u 8 then
+        // @loc fat32_core.hydro:1908
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
@@ -9853,19 +9620,23 @@ generate_short_name:
             t0 = mem64[stack + frame.l14]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:1909
             t0 = mem64[stack + frame.l9]
             t0 += 1
             mem64[stack + frame.l9] = t0
             else
+        // @loc fat32_core.hydro:1911
             t0 = 0
             mem64[stack + frame.l7] = t0
             end
             else
+        // @loc fat32_core.hydro:1914
             t0 = 0
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1915
             t0 = mem64[stack + frame.l9]
-            t1 = 8
-            if t0 <u t1 then
+            if t0 <u 8 then
+        // @loc fat32_core.hydro:1916
             addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
@@ -9875,196 +9646,177 @@ generate_short_name:
             t0 = 95
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:1917
             t0 = mem64[stack + frame.l9]
             t0 += 1
             mem64[stack + frame.l9] = t0
             end
-            end
-            end
-            t0 = mem64[stack + frame.l12]
-            t0 += 1
-            mem64[stack + frame.l12] = t0
-            goto .L173
-            .L174:
-            t0 = mem64[stack + frame.l5]
-            t1 = mem64[stack + frame.l3]
-            if t0 <u t1 then
-            t0 = mem64[stack + frame.l5]
-            t0 += 1
-            mem64[stack + frame.l12] = t0
-            .L176:
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.l3]
-            if t0 >=u t1 then
-                goto .L177
-            end
-            t0 = mem64[stack + frame.l2]
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l12]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            mem64[stack + frame.l15] = t0
-            t0 = mem64[stack + frame.l15]
-            t1 = 32
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L178
-            end
-            t0 = mem64[stack + frame.l15]
-            t1 = 46
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
             end
             .L178:
-            if t0 ~= 0 then
-            t0 = 0
-            mem64[stack + frame.l7] = t0
-            else
-            t0 = mem64[stack + frame.l15]
-            a0 := t0
-            invoke ascii_upper
-            t0 := r0
-            mem64[stack + frame.l16] = t0
-            t0 = mem64[stack + frame.l16]
-            t1 = mem64[stack + frame.l15]
-            if t0 ~= t1 then
-            t0 = 0
-            mem64[stack + frame.l7] = t0
-            end
-            t0 = mem64[stack + frame.l16]
-            a0 := t0
-            invoke is_valid_83_char
-            t0 := r0
-            if t0 ~= 0 then
-            t0 := r_s3
-            t1 = 3
-            if t0 <u t1 then
-            addr_stack @t0, frame.l10
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = mem64[stack + frame.l16]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s3
-            t0 += 1
-            r_s3 := t0
-            else
-            t0 = 0
-            mem64[stack + frame.l7] = t0
-            end
-            else
-            t0 = 0
-            mem64[stack + frame.l7] = t0
-            t0 := r_s3
-            t1 = 3
-            if t0 <u t1 then
-            addr_stack @t0, frame.l10
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 95
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s3
-            t0 += 1
-            r_s3 := t0
-            end
-            end
-            end
+        // @loc fat32_core.hydro:1921
             t0 = mem64[stack + frame.l12]
             t0 += 1
             mem64[stack + frame.l12] = t0
-            goto .L176
-            .L177:
-            end
-            t0 = mem64[stack + frame.l9]
-            t1 = 0
-            if t0 == t1 then
-            addr_stack @t0, frame.l8
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 95
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 = 1
-            mem64[stack + frame.l9] = t0
-            t0 = 0
-            mem64[stack + frame.l7] = t0
-            end
-            t0 = mem64[stack + frame.l7]
-            if t0 ~= 0 then
-            t0 = 0
-            r_s4 := t0
+            goto .L174
+            .L175:
+        // @loc fat32_core.hydro:1924
+            t0 = mem64[stack + frame.l5]
+            t1 = mem64[stack + frame.l3]
+            if t0 <u t1 then
+        // @loc fat32_core.hydro:1925
+            t0 = mem64[stack + frame.l5]
+            t0 += 1
+            mem64[stack + frame.l12] = t0
+        // @loc fat32_core.hydro:1926
             .L179:
-            t0 := r_s4
-            t1 = 11
+            t0 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l3]
             if t0 >=u t1 then
                 goto .L180
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 32
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s4
-            t0 += 1
-            r_s4 := t0
-            goto .L179
-            .L180:
-            t0 = 0
-            r_s4 := t0
-            .L181:
-            t0 := r_s4
-            t1 = mem64[stack + frame.l9]
-            if t0 >=u t1 then
+        // @loc fat32_core.hydro:1927
+            t0 = mem64[stack + frame.l12]
+            t1 = mem64[stack + frame.l2]
+            t0 = mem8[t1 + t0]
+            mem64[stack + frame.l15] = t0
+        // @loc fat32_core.hydro:1928
+            t0 = mem64[stack + frame.l15]
+            if t0 == 32 then
                 goto .L182
             end
-            t0 := r_s1
+            t0 = mem64[stack + frame.l15]
+            if t0 ~= 46 then
+                goto .L181
+            end
+            .L182:
+        // @loc fat32_core.hydro:1929
+            t0 = 0
+            mem64[stack + frame.l7] = t0
+            goto .L183
+            .L181:
+        // @loc fat32_core.hydro:1931
+            a0 = mem64[stack + frame.l15]
+            invoke ascii_upper
+            t0 := r0
+            t0 = zext8(t0)
+            mem64[stack + frame.l16] = t0
+        // @loc fat32_core.hydro:1932
+            t0 = mem64[stack + frame.l16]
+            t1 = mem64[stack + frame.l15]
+            if t0 ~= t1 then
+        // @loc fat32_core.hydro:1933
+            t0 = 0
+            mem64[stack + frame.l7] = t0
+            end
+        // @loc fat32_core.hydro:1935
+            a0 = mem64[stack + frame.l16]
+            invoke is_valid_83_char
+            t0 := r0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1936
+            if r_s3 <u 3 then
+        // @loc fat32_core.hydro:1937
+            t0 = mem64[stack + frame.l16]
+            addr_stack @t1, frame.l10
+            mem8[t1 + r_s3] = t0
+        // @loc fat32_core.hydro:1938
+            t0 := r_s3
+            t0 += 1
+            r_s3 := t0
+            else
+        // @loc fat32_core.hydro:1940
+            t0 = 0
+            mem64[stack + frame.l7] = t0
+            end
+            else
+        // @loc fat32_core.hydro:1943
+            t0 = 0
+            mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:1944
+            if r_s3 <u 3 then
+        // @loc fat32_core.hydro:1945
+            t0 = 95
+            addr_stack @t1, frame.l10
+            mem8[t1 + r_s3] = t0
+        // @loc fat32_core.hydro:1946
+            t0 := r_s3
+            t0 += 1
+            r_s3 := t0
+            end
+            end
+            .L183:
+        // @loc fat32_core.hydro:1950
+            t0 = mem64[stack + frame.l12]
+            t0 += 1
+            mem64[stack + frame.l12] = t0
+            goto .L179
+            .L180:
+            end
+        // @loc fat32_core.hydro:1954
+            t0 = mem64[stack + frame.l9]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:1955
+            addr_stack @t0, frame.l8
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
+            t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l8
-            mem64[stack + frame.e1] = t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            t0 = 95
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:1956
+            t0 = 1
+            mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:1957
+            t0 = 0
+            mem64[stack + frame.l7] = t0
+            end
+        // @loc fat32_core.hydro:1961
+            t0 = mem64[stack + frame.l7]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:1962
+            r_s4 = 0
+        // @loc fat32_core.hydro:1963
+            .L184:
+            if r_s4 >=u 11 then
+                goto .L185
+            end
+        // @loc fat32_core.hydro:1964
+            t0 = 32
+            mem8[r_s1 + r_s4] = t0
+        // @loc fat32_core.hydro:1965
             t0 := r_s4
             t0 += 1
             r_s4 := t0
-            goto .L181
-            .L182:
-            t0 = 0
-            r_s4 := t0
-            .L183:
-            t0 := r_s4
-            t1 := r_s3
-            if t0 >=u t1 then
-                goto .L184
+            goto .L184
+            .L185:
+        // @loc fat32_core.hydro:1967
+            r_s4 = 0
+        // @loc fat32_core.hydro:1968
+            .L186:
+            t0 = mem64[stack + frame.l9]
+            if r_s4 >=u t0 then
+                goto .L187
             end
+        // @loc fat32_core.hydro:1969
+            addr_stack @t1, frame.l8
+            t0 = mem8[t1 + r_s4]
+            mem8[r_s1 + r_s4] = t0
+        // @loc fat32_core.hydro:1970
+            t0 := r_s4
+            t0 += 1
+            r_s4 := t0
+            goto .L186
+            .L187:
+        // @loc fat32_core.hydro:1972
+            r_s4 = 0
+        // @loc fat32_core.hydro:1973
+            .L188:
+            if r_s4 >=u r_s3 then
+                goto .L189
+            end
+        // @loc fat32_core.hydro:1974
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s4
@@ -10072,145 +9824,113 @@ generate_short_name:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l10
-            mem64[stack + frame.e1] = t0
-            t0 := r_s4
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            addr_stack @t1, frame.l10
+            t0 = mem8[t1 + r_s4]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:1975
             t0 := r_s4
             t0 += 1
             r_s4 := t0
-            goto .L183
-            .L184:
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 229
-            if t0 == t1 then
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            goto .L188
+            .L189:
+        // @loc fat32_core.hydro:1977
+            t0 = mem8[r_s1]
+            if t0 == 229 then
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1] = t0
             end
-            t0 = mem64[stack + frame.l0]
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s1
-            a2 := t0
+        // @loc fat32_core.hydro:1978
+            a0 = mem64[stack + frame.l0]
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s1
             invoke short_name_exists_in_dir
-            mem64[stack + frame.l18] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l18] = t0
             mem64[stack + frame.l19] = r1
+        // @loc fat32_core.hydro:1979
             t0 = mem64[stack + frame.l18]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 = mem64[stack + frame.l18]
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            r1 := t0
-            r0 = mem64[stack + frame.e0]
-            goto .ret
-            end
-            t0 = mem64[stack + frame.l19]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 = 0
+            t0 = mem64[stack + frame.l18]
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:1980
+            t0 = mem64[stack + frame.l19]
+            if t0 ~= 0 then
+                goto .L190
             end
+        // @loc fat32_core.hydro:1981
+            t0 = 0
+            mem64[stack + frame.e0] = t0
+            t0 = 0
+            r1 := t0
+            r0 = mem64[stack + frame.e0]
+            goto .ret
+            .L190:
+            end
+        // @loc fat32_core.hydro:1986
             t0 = 1
             mem64[stack + frame.l20] = t0
-            .L185:
+        // @loc fat32_core.hydro:1987
+            .L191:
             t0 = mem64[stack + frame.l20]
-            t1 = 4
-            if t0 >u t1 then
-                goto .L186
+            if t0 >u 4 then
+                goto .L192
             end
-            t0 = 0
-            r_s0 := t0
-            .L187:
-            t0 := r_s0
-            t1 = 11
-            if t0 >=u t1 then
-                goto .L188
+        // @loc fat32_core.hydro:1988
+            r_s0 = 0
+        // @loc fat32_core.hydro:1989
+            .L193:
+            if r_s0 >=u 11 then
+                goto .L194
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:1990
             t0 = 32
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + r_s0] = t0
+        // @loc fat32_core.hydro:1991
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L187
-            .L188:
+            goto .L193
+            .L194:
+        // @loc fat32_core.hydro:1993
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.l22] = t0
+        // @loc fat32_core.hydro:1994
             t0 = mem64[stack + frame.l22]
-            t1 = 6
-            if t0 >u t1 then
+            if t0 >u 6 then
             t0 = 6
             mem64[stack + frame.l22] = t0
             end
-            t0 = 0
-            r_s0 := t0
-            .L189:
-            t0 := r_s0
-            t1 = mem64[stack + frame.l22]
-            if t0 >=u t1 then
-                goto .L190
+        // @loc fat32_core.hydro:1995
+            r_s0 = 0
+        // @loc fat32_core.hydro:1996
+            .L195:
+            t0 = mem64[stack + frame.l22]
+            if r_s0 >=u t0 then
+                goto .L196
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l8
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+        // @loc fat32_core.hydro:1997
+            addr_stack @t1, frame.l8
+            t0 = mem8[t1 + r_s0]
+            mem8[r_s1 + r_s0] = t0
+        // @loc fat32_core.hydro:1998
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L189
-            .L190:
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
+            goto .L195
+            .L196:
+        // @loc fat32_core.hydro:2000
             t0 = mem64[stack + frame.l22]
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            t1 := t0
             t0 = 126
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + t1] = t0
+        // @loc fat32_core.hydro:2001
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l22]
@@ -10224,14 +9944,14 @@ generate_short_name:
             t0 = zext8(t0)
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 = 0
-            r_s0 := t0
-            .L191:
-            t0 := r_s0
-            t1 := r_s3
-            if t0 >=u t1 then
-                goto .L192
+        // @loc fat32_core.hydro:2002
+            r_s0 = 0
+        // @loc fat32_core.hydro:2003
+            .L197:
+            if r_s0 >=u r_s3 then
+                goto .L198
             end
+        // @loc fat32_core.hydro:2004
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s0
@@ -10239,49 +9959,34 @@ generate_short_name:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l10
-            mem64[stack + frame.e1] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            addr_stack @t1, frame.l10
+            t0 = mem8[t1 + r_s0]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2005
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L191
-            .L192:
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 229
-            if t0 == t1 then
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            goto .L197
+            .L198:
+        // @loc fat32_core.hydro:2007
+            t0 = mem8[r_s1]
+            if t0 == 229 then
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1] = t0
             end
-            t0 = mem64[stack + frame.l0]
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s1
-            a2 := t0
+        // @loc fat32_core.hydro:2009
+            a0 = mem64[stack + frame.l0]
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s1
             invoke short_name_exists_in_dir
-            mem64[stack + frame.l23] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l23] = t0
             mem64[stack + frame.l24] = r1
+        // @loc fat32_core.hydro:2010
             t0 = mem64[stack + frame.l23]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l23]
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -10289,41 +9994,43 @@ generate_short_name:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:2011
             t0 = mem64[stack + frame.l24]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L199
+            end
+        // @loc fat32_core.hydro:2012
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L199:
+        // @loc fat32_core.hydro:2014
             t0 = mem64[stack + frame.l20]
             t0 += 1
             t0 = zext8(t0)
             mem64[stack + frame.l20] = t0
-            goto .L185
-            .L186:
-            t0 = mem64[stack + frame.l2]
-            a0 := t0
-            t0 = mem64[stack + frame.l3]
-            a1 := t0
+            goto .L191
+            .L192:
+        // @loc fat32_core.hydro:2018
+            a0 = mem64[stack + frame.l2]
+            a1 = mem64[stack + frame.l3]
             invoke hash_name_u16
             t0 := r0
+            t0 = zext16(t0)
             mem64[stack + frame.l25] = t0
+        // @loc fat32_core.hydro:2019
             t0 = 0
             mem64[stack + frame.l26] = t0
-            .L193:
+        // @loc fat32_core.hydro:2020
+            .L200:
             t0 = mem64[stack + frame.l26]
-            t1 = 64
-            if t0 >=u t1 then
-                goto .L194
+            if t0 >=u 64 then
+                goto .L201
             end
+        // @loc fat32_core.hydro:2021
             t0 = mem64[stack + frame.l25]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l26]
@@ -10334,76 +10041,39 @@ generate_short_name:
             t0 = zext16(t0)
             t0 = zext16(t0)
             mem64[stack + frame.l27] = t0
-            t0 = 0
-            r_s2 := t0
-            .L195:
-            t0 := r_s2
-            t1 = 11
-            if t0 >=u t1 then
-                goto .L196
+        // @loc fat32_core.hydro:2022
+            r_s2 = 0
+        // @loc fat32_core.hydro:2023
+            .L202:
+            if r_s2 >=u 11 then
+                goto .L203
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:2024
             t0 = 32
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + r_s2] = t0
+        // @loc fat32_core.hydro:2025
             t0 := r_s2
             t0 += 1
             r_s2 := t0
-            goto .L195
-            .L196:
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            goto .L202
+            .L203:
+        // @loc fat32_core.hydro:2027
             addr_stack @t0, frame.l8
-            mem64[stack + frame.e1] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
             t0 = mem8[t0]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1] = t0
+        // @loc fat32_core.hydro:2028
             t0 = mem64[stack + frame.l9]
-            t1 = 2
-            if t0 >=u t1 then
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            if t0 >=u 2 then
+        // @loc fat32_core.hydro:2029
             addr_stack @t0, frame.l8
-            mem64[stack + frame.e1] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            t0 = mem8[t0 + 1]
+            mem8[r_s1 + 1] = t0
             else
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 1
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:2031
             t0 = 95
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1 + 1] = t0
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 2
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:2033
             t0 = mem64[stack + frame.l27]
             t0 >>= 12
             t1 = 15
@@ -10412,14 +10082,9 @@ generate_short_name:
             a0 := t0
             invoke hex_digit_upper
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            t0 = zext8(t0)
+            mem8[r_s1 + 2] = t0
+        // @loc fat32_core.hydro:2034
             t0 = mem64[stack + frame.l27]
             t0 >>= 8
             t1 = 15
@@ -10428,14 +10093,9 @@ generate_short_name:
             a0 := t0
             invoke hex_digit_upper
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 4
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            t0 = zext8(t0)
+            mem8[r_s1 + 3] = t0
+        // @loc fat32_core.hydro:2035
             t0 = mem64[stack + frame.l27]
             t0 >>= 4
             t1 = 15
@@ -10444,14 +10104,9 @@ generate_short_name:
             a0 := t0
             invoke hex_digit_upper
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 5
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            t0 = zext8(t0)
+            mem8[r_s1 + 4] = t0
+        // @loc fat32_core.hydro:2036
             t0 = mem64[stack + frame.l27]
             t1 = 15
             t0 &= t1
@@ -10459,25 +10114,12 @@ generate_short_name:
             a0 := t0
             invoke hex_digit_upper
             t0 := r0
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 6
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            t0 = zext8(t0)
+            mem8[r_s1 + 5] = t0
+        // @loc fat32_core.hydro:2037
             t0 = 126
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 7
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 49
-            mem64[stack + frame.e1] = t0
+            mem8[r_s1 + 6] = t0
+        // @loc fat32_core.hydro:2038
             t0 = mem64[stack + frame.l26]
             t1 = 9
             if t1 == 0 then
@@ -10495,20 +10137,18 @@ generate_short_name:
             end
             t0:32 := t0:32
             t0 = zext8(t0)
-            t1 := t0
-            t0 = mem64[stack + frame.e1]
+            t1 = 49
             t0 += t1
             t0 = zext8(t0)
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
-            t0 = 0
-            r_s2 := t0
-            .L197:
-            t0 := r_s2
-            t1 := r_s3
-            if t0 >=u t1 then
-                goto .L198
+            mem8[r_s1 + 7] = t0
+        // @loc fat32_core.hydro:2039
+            r_s2 = 0
+        // @loc fat32_core.hydro:2040
+            .L204:
+            if r_s2 >=u r_s3 then
+                goto .L205
             end
+        // @loc fat32_core.hydro:2041
             t0 := r_s1
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -10516,49 +10156,34 @@ generate_short_name:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            addr_stack @t0, frame.l10
-            mem64[stack + frame.e1] = t0
-            t0 := r_s2
-            t1 = mem64[stack + frame.e1]
-            t0 += t1
-            t0 = mem8[t0]
+            addr_stack @t1, frame.l10
+            t0 = mem8[t1 + r_s2]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2042
             t0 := r_s2
             t0 += 1
             r_s2 := t0
-            goto .L197
-            .L198:
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            t0 = mem8[t0]
-            t1 = 229
-            if t0 == t1 then
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+            goto .L204
+            .L205:
+        // @loc fat32_core.hydro:2044
+            t0 = mem8[r_s1]
+            if t0 == 229 then
             t0 = 5
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            mem8[r_s1] = t0
             end
-            t0 = mem64[stack + frame.l0]
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s1
-            a2 := t0
+        // @loc fat32_core.hydro:2046
+            a0 = mem64[stack + frame.l0]
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s1
             invoke short_name_exists_in_dir
-            mem64[stack + frame.l29] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l29] = t0
             mem64[stack + frame.l30] = r1
+        // @loc fat32_core.hydro:2047
             t0 = mem64[stack + frame.l29]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l29]
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -10566,26 +10191,27 @@ generate_short_name:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:2048
             t0 = mem64[stack + frame.l30]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L206
+            end
+        // @loc fat32_core.hydro:2049
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = 1
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L206:
+        // @loc fat32_core.hydro:2051
             t0 = mem64[stack + frame.l26]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l26] = t0
-            goto .L193
-            .L194:
+            goto .L200
+            .L201:
+        // @loc fat32_core.hydro:2053
             movi @t0, 18446744073709551606
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -10596,40 +10222,68 @@ generate_short_name:
         ret
     end
 
+// @hydro-local allocate_dir_slots vol *Fat32Volume fat32_core.hydro 2059 1 2 0 8 7
+// @hydro-local allocate_dir_slots dir_first_cluster u32 fat32_core.hydro 2059 0 0 0 4 3
+// @hydro-local allocate_dir_slots slots_needed u32 fat32_core.hydro 2059 0 0 8 4 3
+// @hydro-local allocate_dir_slots run_start u64 fat32_core.hydro 2060 0 0 16 8 2
+// @hydro-local allocate_dir_slots run_len u32 fat32_core.hydro 2061 1 0 0 4 6
+// @hydro-local allocate_dir_slots cur_clus u32 fat32_core.hydro 2062 0 0 24 4 2
+// @hydro-local allocate_dir_slots last_clus u32 fat32_core.hydro 2063 0 0 32 4 2
+// @hydro-local allocate_dir_slots byte_off u64 fat32_core.hydro 2064 1 1 0 8 6
+// @hydro-local allocate_dir_slots clus_steps u32 fat32_core.hydro 2065 0 0 40 4 2
+// @hydro-local allocate_dir_slots in_clus_off u64 fat32_core.hydro 2068 0 0 48 8 2
+// @hydro-local allocate_dir_slots sec_in_clus u64 fat32_core.hydro 2069 0 0 56 8 2
+// @hydro-local allocate_dir_slots sec u64 fat32_core.hydro 2070 0 0 64 8 2
+// @hydro-local allocate_dir_slots rst i32 fat32_core.hydro 2071 0 0 72 4 2
+// @hydro-local allocate_dir_slots in_sec_off u64 fat32_core.hydro 2076 1 3 0 8 6
+// @hydro-local allocate_dir_slots b0 u8 fat32_core.hydro 2078 1 4 0 1 6
+// @hydro-local allocate_dir_slots nst i32 fat32_core.hydro 2100 0 0 80 4 2
+// @hydro-local allocate_dir_slots nxt u32 fat32_core.hydro 2100 0 0 88 4 2
+// @hydro-local allocate_dir_slots ast i32 fat32_core.hydro 2109 0 0 96 4 2
+// @hydro-local allocate_dir_slots new_c u32 fat32_core.hydro 2109 0 0 104 4 2
+// @hydro-local allocate_dir_slots lst i32 fat32_core.hydro 2113 0 0 112 4 2
+// @loc fat32_core.hydro:2059
 align 4
 allocate_dir_slots:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l5: u64, l6: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, e0: u64), align 16
             r_s2 := a0
-            mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
+        // @loc fat32_core.hydro:2060
             t0 = 0
             mem64[stack + frame.l3] = t0
-            t0 = 0
-            r_s0 := t0
+        // @loc fat32_core.hydro:2061
+            r_s0 = 0
+        // @loc fat32_core.hydro:2062
             t0 = mem64[stack + frame.l1]
             mem64[stack + frame.l5] = t0
+        // @loc fat32_core.hydro:2063
             t0 = mem64[stack + frame.l1]
             mem64[stack + frame.l6] = t0
-            t0 = 0
-            r_s1 := t0
+        // @loc fat32_core.hydro:2064
+            r_s1 = 0
+        // @loc fat32_core.hydro:2065
             t0 = 0
             mem64[stack + frame.l8] = t0
-            .L199:
-            t0 := r_s1
-            movi @t1, 2097152
-            if t0 >=u t1 then
-                goto .L200
+        // @loc fat32_core.hydro:2067
+            .L207:
+            movi @t0, 2097152
+            if r_s1 >=u t0 then
+                goto .L208
             end
+        // @loc fat32_core.hydro:2068
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s2 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -10646,11 +10300,10 @@ allocate_dir_slots:
                 end
             end
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:2069
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s2 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -10666,19 +10319,18 @@ allocate_dir_slots:
                 end
             end
             mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:2070
             t0 := r_s2
             a0 := t0
-            t0 = mem64[stack + frame.l5]
-            a1 := t0
+            a1 = mem64[stack + frame.l5]
             invoke cluster_first_sector
             t0 := r0
             t1 = mem64[stack + frame.l10]
             t0 += t1
             mem64[stack + frame.l11] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l11]
-            a1 := t0
+        // @loc fat32_core.hydro:2071
+            a0 := r_s2
+            a1 = mem64[stack + frame.l11]
             t0 := r_s2
             t1 = 36976
             t0 += t1
@@ -10689,10 +10341,12 @@ allocate_dir_slots:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
+        // @loc fat32_core.hydro:2072
             t0 = mem64[stack + frame.l12]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2073
             t0 = mem64[stack + frame.l12]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10700,35 +10354,19 @@ allocate_dir_slots:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 = 0
-            r_s3 := t0
-            .L201:
-            t0 := r_s3
-            mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 32
-            t0 = mem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:2076
+            r_s3 = 0
+        // @loc fat32_core.hydro:2077
+            .L209:
+            t0 = mem32[r_s2 + 32]
+            if r_s3 >=u t0 then
+                goto .L210
             end
-            if t0 == 0 then
-                goto .L203
+            movi @t0, 2097152
+            if r_s1 >=u t0 then
+                goto .L210
             end
-            t0 := r_s1
-            movi @t1, 2097152
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L203:
-            if t0 == 0 then
-                goto .L202
-            end
+        // @loc fat32_core.hydro:2078
             t0 := r_s2
             t1 = 36976
             t0 += t1
@@ -10738,38 +10376,29 @@ allocate_dir_slots:
             t0 += t1
             t0 = mem8[t0]
             r_s4 := t0
-            t0 := r_s4
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:2079
+            if r_s4 == 0 then
+                goto .L212
             end
-            if t0 ~= 0 then
-                goto .L204
+            if r_s4 ~= 229 then
+                goto .L211
             end
-            t0 := r_s4
-            t1 = 229
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L204:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t1 = 0
-            if t0 == t1 then
+            .L212:
+        // @loc fat32_core.hydro:2080
+            if r_s0 == 0 then
+        // @loc fat32_core.hydro:2081
             t0 := r_s1
             mem64[stack + frame.l3] = t0
             end
+        // @loc fat32_core.hydro:2083
             t0 := r_s0
             t0 += 1
             t0:32 := t0:32
             r_s0 := t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.l2]
-            if t0 >=u t1 then
+        // @loc fat32_core.hydro:2084
+            t0 = mem64[stack + frame.l2]
+            if r_s0 >=u t0 then
+        // @loc fat32_core.hydro:2085
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
@@ -10777,23 +10406,25 @@ allocate_dir_slots:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            else
-            t0 = 0
-            r_s0 := t0
-            end
+            goto .L213
+            .L211:
+        // @loc fat32_core.hydro:2088
+            r_s0 = 0
+            .L213:
+        // @loc fat32_core.hydro:2090
             t0 := r_s3
             t0 += 32
             r_s3 := t0
+        // @loc fat32_core.hydro:2091
             t0 := r_s1
             t0 += 32
             r_s1 := t0
-            goto .L201
-            .L202:
+            goto .L209
+            .L210:
+        // @loc fat32_core.hydro:2094
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s2 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -10809,22 +10440,23 @@ allocate_dir_slots:
                     msub @t0, @r0, @t1, @t0
                 end
             end
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2095
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:2096
             t0 = mem64[stack + frame.l8]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:2097
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 64
-            t0 = mem32[t0]
+            t0 = mem32[r_s2 + 64]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
+        // @loc fat32_core.hydro:2098
             movi @t0, 18446744073709551603
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10832,16 +10464,20 @@ allocate_dir_slots:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l5]
-            a1 := t0
+        // @loc fat32_core.hydro:2100
+            a0 := r_s2
+            a1 = mem64[stack + frame.l5]
             invoke next_cluster
-            mem64[stack + frame.l15] = r0
-            mem64[stack + frame.l16] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l15] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l16] = t0
+        // @loc fat32_core.hydro:2101
             t0 = mem64[stack + frame.l15]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2102
             t0 = mem64[stack + frame.l15]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10849,19 +10485,19 @@ allocate_dir_slots:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:2104
             t0 = mem64[stack + frame.l16]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2106
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s2
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s2 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             movi @t1, 2097152
             if t0 >u t1 then
+        // @loc fat32_core.hydro:2107
             movi @t0, 18446744073709551611
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10869,14 +10505,19 @@ allocate_dir_slots:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s2
-            a0 := t0
+        // @loc fat32_core.hydro:2109
+            a0 := r_s2
             invoke allocate_cluster
-            mem64[stack + frame.l17] = r0
-            mem64[stack + frame.l18] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l17] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l18] = t0
+        // @loc fat32_core.hydro:2110
             t0 = mem64[stack + frame.l17]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2111
             t0 = mem64[stack + frame.l17]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10884,18 +10525,18 @@ allocate_dir_slots:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l6]
-            a1 := t0
-            t0 = mem64[stack + frame.l18]
-            a2 := t0
+        // @loc fat32_core.hydro:2113
+            a0 := r_s2
+            a1 = mem64[stack + frame.l6]
+            a2 = mem64[stack + frame.l18]
             invoke write_fat_entry
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
+        // @loc fat32_core.hydro:2114
             t0 = mem64[stack + frame.l19]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2115
             t0 = mem64[stack + frame.l19]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10903,15 +10544,18 @@ allocate_dir_slots:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:2117
             t0 = mem64[stack + frame.l18]
             mem64[stack + frame.l5] = t0
             else
+        // @loc fat32_core.hydro:2119
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.l5] = t0
             end
             end
-            goto .L199
-            .L200:
+            goto .L207
+            .L208:
+        // @loc fat32_core.hydro:2123
             movi @t0, 18446744073709551611
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -10922,24 +10566,44 @@ allocate_dir_slots:
         ret
     end
 
+// @hydro-local write_directory_entry_with_lfn vol *Fat32Volume fat32_core.hydro 2128 1 3 0 8 7
+// @hydro-local write_directory_entry_with_lfn dir_first_cluster u32 fat32_core.hydro 2129 0 0 0 4 3
+// @hydro-local write_directory_entry_with_lfn spec const*DirWriteSpec fat32_core.hydro 2130 1 4 0 8 7
+// @hydro-local write_directory_entry_with_lfn out_scan *DirScanEntry fat32_core.hydro 2131 0 0 8 8 3
+// @hydro-local write_directory_entry_with_lfn ust i32 fat32_core.hydro 2133 0 0 16 4 2
+// @hydro-local write_directory_entry_with_lfn u16_len u32 fat32_core.hydro 2133 0 0 24 4 2
+// @hydro-local write_directory_entry_with_lfn sfn [11]u8 fat32_core.hydro 2138 0 0 32 11 2
+// @hydro-local write_directory_entry_with_lfn gst i32 fat32_core.hydro 2139 0 0 48 4 2
+// @hydro-local write_directory_entry_with_lfn needs_lfn bool fat32_core.hydro 2139 0 0 56 1 2
+// @hydro-local write_directory_entry_with_lfn lfn_slots u32 fat32_core.hydro 2144 0 0 64 4 2
+// @hydro-local write_directory_entry_with_lfn ast i32 fat32_core.hydro 2152 0 0 72 4 2
+// @hydro-local write_directory_entry_with_lfn slot_start u64 fat32_core.hydro 2152 0 0 80 8 2
+// @hydro-local write_directory_entry_with_lfn chksum u8 fat32_core.hydro 2157 0 0 88 1 2
+// @hydro-local write_directory_entry_with_lfn raw [32]u8 fat32_core.hydro 2158 0 0 96 32 2
+// @hydro-local write_directory_entry_with_lfn cur_off u64 fat32_core.hydro 2159 1 2 0 8 6
+// @hydro-local write_directory_entry_with_lfn seq u32 fat32_core.hydro 2162 1 0 0 4 6
+// @hydro-local write_directory_entry_with_lfn ord u8 fat32_core.hydro 2164 1 1 0 1 6
+// @hydro-local write_directory_entry_with_lfn wst i32 fat32_core.hydro 2169 0 0 128 4 2
+// @hydro-local write_directory_entry_with_lfn w83_st i32 fat32_core.hydro 2185 0 0 136 4 2
+// @loc fat32_core.hydro:2127
 align 4
 write_directory_entry_with_lfn:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, l5: u64, l6: u8[16], l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u8[32], l17: u64, l18: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, l5: u64, l6: u8[16], l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u8[32], l17: u64, l18: u64, e0: u64, e1: u64), outargs 48, align 16
             r_s3 := a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             r_s4 := a2
             mem64[stack + frame.l3] = a3
-            t0 := r_s4
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2133
+            t0 = mem64[r_s4]
             a0 := t0
-            t0 := r_s4
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s4 + 8]
             a1 := t0
             t0 := r_s3
             t1 = 51320
@@ -10950,49 +10614,62 @@ write_directory_entry_with_lfn:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a2 := t0
-            t0 = 255
-            a3 := t0
+            a3 = 255
             invoke encode_utf8_to_utf16
-            mem64[stack + frame.l4] = r0
-            mem64[stack + frame.l5] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l4] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l5] = t0
+        // @loc fat32_core.hydro:2134
             t0 = mem64[stack + frame.l4]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2135
             t0 = mem64[stack + frame.l4]
             r0 := t0
             goto .ret
             end
-            t0 := r_s3
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s4
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2138
+        // @loc fat32_core.hydro:2139
+            a0 := r_s3
+            a1 = mem64[stack + frame.l1]
+            t0 = mem64[r_s4]
             a2 := t0
-            t0 := r_s4
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s4 + 8]
             a3 := t0
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke generate_short_name
-            mem64[stack + frame.l7] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l7] = t0
             mem64[stack + frame.l8] = r1
+        // @loc fat32_core.hydro:2140
             t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2141
             t0 = mem64[stack + frame.l7]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2144
             t0 = 0
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:2145
             t0 = mem64[stack + frame.l8]
             if t0 ~= 0 then
+        // @loc fat32_core.hydro:2146
             t0 = mem64[stack + frame.l5]
             t0 += 12
             t0:32 := t0:32
@@ -11011,32 +10688,36 @@ write_directory_entry_with_lfn:
             end
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:2147
             t0 = mem64[stack + frame.l9]
-            t1 = 20
-            if t0 >u t1 then
+            if t0 >u 20 then
+        // @loc fat32_core.hydro:2148
             movi @t0, 18446744073709551598
             r0 := t0
             goto .ret
             end
             end
-            t0 := r_s3
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+        // @loc fat32_core.hydro:2152
+            a0 := r_s3
+            a1 = mem64[stack + frame.l1]
             t0 = mem64[stack + frame.l9]
             t0 += 1
             t0:32 := t0:32
             a2 := t0
             invoke allocate_dir_slots
-            mem64[stack + frame.l10] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l10] = t0
             mem64[stack + frame.l11] = r1
+        // @loc fat32_core.hydro:2153
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2154
             t0 = mem64[stack + frame.l10]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2157
             addr_stack @t0, frame.l6
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11045,41 +10726,43 @@ write_directory_entry_with_lfn:
             a0 := t0
             invoke sfn_checksum
             t0 := r0
+            t0 = zext8(t0)
             mem64[stack + frame.l12] = t0
-            t0 = mem64[stack + frame.l11]
-            r_s2 := t0
+        // @loc fat32_core.hydro:2158
+        // @loc fat32_core.hydro:2159
+            r_s2 = mem64[stack + frame.l11]
+        // @loc fat32_core.hydro:2161
             t0 = mem64[stack + frame.l9]
-            t1 = 0
-            if t0 >u t1 then
-            t0 = mem64[stack + frame.l9]
-            r_s0 := t0
-            .L205:
-            t0 := r_s0
-            t1 = 1
-            if t0 <u t1 then
-                goto .L206
+            if t0 >u 0 then
+        // @loc fat32_core.hydro:2162
+            r_s0 = mem64[stack + frame.l9]
+        // @loc fat32_core.hydro:2163
+            .L214:
+            if r_s0 <u 1 then
+                goto .L215
             end
+        // @loc fat32_core.hydro:2164
             t0 := r_s0
             t0 = zext8(t0)
             r_s1 := t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.l9]
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2165
+            t0 = mem64[stack + frame.l9]
+            if r_s0 == t0 then
+        // @loc fat32_core.hydro:2166
             t0 := r_s1
             t1 = 64
             t0 |= t1
             r_s1 := t0
             end
+        // @loc fat32_core.hydro:2168
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 := r_s1
-            a1 := t0
-            t0 = mem64[stack + frame.l12]
-            a2 := t0
+            a1 := r_s1
+            a2 = mem64[stack + frame.l12]
             t0 := r_s3
             t1 = 51320
             t0 += t1
@@ -11090,21 +10773,31 @@ write_directory_entry_with_lfn:
             t0 += t1
             a3 := t0
             t0 = mem64[stack + frame.l5]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 := r_s0
             t0 -= 1
             t0:32 := t0:32
             t1 = 13
             t0 *= t1
             t0:32 := t0:32
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_lfn_slot
-            t0 := r_s3
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s2
-            a2 := t0
+        // @loc fat32_core.hydro:2169
+            a0 := r_s3
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s2
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11113,33 +10806,38 @@ write_directory_entry_with_lfn:
             a3 := t0
             invoke write_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
+        // @loc fat32_core.hydro:2170
             t0 = mem64[stack + frame.l17]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2171
             t0 = mem64[stack + frame.l17]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2173
             t0 := r_s2
             t0 += 32
             r_s2 := t0
+        // @loc fat32_core.hydro:2174
             t0 := r_s0
             t0 -= 1
             t0:32 := t0:32
             r_s0 := t0
-            goto .L205
-            .L206:
+            goto .L214
+            .L215:
             end
+        // @loc fat32_core.hydro:2179
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 32
-            a1 := t0
+            a1 = 32
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:2180
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11152,72 +10850,65 @@ write_directory_entry_with_lfn:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = 11
-            a2 := t0
+            a2 = 11
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:2181
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 11
             t1 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t0 += 24
-            t0 = mem8[t0]
+            t0 = mem8[r_s4 + 24]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2182
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a0 := t0
+            mem64[stack + frame.e0] = t0
             t0 = 20
-            a1 := t0
-            t0 := r_s4
-            t0 += 16
-            t0 = mem32[t0]
+            mem64[stack + frame.e1] = t0
+            t0 = mem32[r_s4 + 16]
             t0 >>= 16
             t1 = 4095
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
             invoke write_u16_le
+        // @loc fat32_core.hydro:2183
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 26
-            a1 := t0
-            t0 := r_s4
-            t0 += 16
-            t0 = mem32[t0]
+            a1 = 26
+            t0 = mem32[r_s4 + 16]
             t1 = 65535
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
             invoke write_u16_le
+        // @loc fat32_core.hydro:2184
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 28
-            a1 := t0
-            t0 := r_s4
-            t0 += 20
-            t0 = mem32[t0]
+            a1 = 28
+            t0 = mem32[r_s4 + 20]
             a2 := t0
             invoke write_u32_le
-            t0 := r_s3
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s2
-            a2 := t0
+        // @loc fat32_core.hydro:2185
+            a0 := r_s3
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s2
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11226,73 +10917,76 @@ write_directory_entry_with_lfn:
             a3 := t0
             invoke write_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
+        // @loc fat32_core.hydro:2186
             t0 = mem64[stack + frame.l18]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2187
             t0 = mem64[stack + frame.l18]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2190
             t0 = mem64[stack + frame.l3]
             a0 := t0
             t0 = 56
             a1 := t0
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:2191
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.e0] = t0
             t0 = 1
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:2192
             t0 = mem64[stack + frame.l3]
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2193
             t0 = mem64[stack + frame.l3]
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2194
             t0 = mem64[stack + frame.l3]
             t0 += 4
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l9]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:2195
             t0 = mem64[stack + frame.l3]
             t0 += 24
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t0 += 16
-            t0 = mem32[t0]
+            t0 = mem32[r_s4 + 16]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:2196
             t0 = mem64[stack + frame.l3]
             t0 += 28
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t0 += 20
-            t0 = mem32[t0]
+            t0 = mem32[r_s4 + 20]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:2197
             t0 = mem64[stack + frame.l3]
             t0 += 34
             mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t0 += 24
-            t0 = mem8[t0]
+            t0 = mem8[r_s4 + 24]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s4
-            t0 += 24
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:2198
+            t0 = mem8[r_s4 + 24]
             t1 = 16
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2199
             t0 = mem64[stack + frame.l3]
             t0 += 32
             mem64[stack + frame.e0] = t0
@@ -11300,6 +10994,7 @@ write_directory_entry_with_lfn:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             else
+        // @loc fat32_core.hydro:2201
             t0 = mem64[stack + frame.l3]
             t0 += 32
             mem64[stack + frame.e0] = t0
@@ -11307,6 +11002,7 @@ write_directory_entry_with_lfn:
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
             end
+        // @loc fat32_core.hydro:2203
             t0 = mem64[stack + frame.l3]
             t0 += 40
             mem64[stack + frame.e0] = t0
@@ -11320,9 +11016,9 @@ write_directory_entry_with_lfn:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = 11
-            a2 := t0
+            a2 = 11
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:2204
             t0 = 0
             r0 := t0
         .ret:
@@ -11330,184 +11026,215 @@ write_directory_entry_with_lfn:
         ret
     end
 
+// @hydro-local fat32_create_object vol *Fat32Volume fat32_core.hydro 2208 1 1 0 8 7
+// @hydro-local fat32_create_object parent_id u64 fat32_core.hydro 2209 0 0 0 8 3
+// @hydro-local fat32_create_object kind u16 fat32_core.hydro 2210 1 4 0 2 7
+// @hydro-local fat32_create_object name const*u8 fat32_core.hydro 2211 0 0 8 8 3
+// @hydro-local fat32_create_object name_len u64 fat32_core.hydro 2212 0 0 16 8 3
+// @hydro-local fat32_create_object out_object_id *u64 fat32_core.hydro 2213 0 0 24 8 3
+// @hydro-local fat32_create_object parent *Fat32Object fat32_core.hydro 2221 1 3 0 8 6
+// @hydro-local fat32_create_object v_st i32 fat32_core.hydro 2225 0 0 32 4 2
+// @hydro-local fat32_create_object existing DirScanEntry fat32_core.hydro 2231 0 0 40 56 2
+// @hydro-local fat32_create_object lk_st i32 fat32_core.hydro 2232 0 0 96 4 2
+// @hydro-local fat32_create_object first_c u32 fat32_core.hydro 2239 1 2 0 4 6
+// @hydro-local fat32_create_object attr u8 fat32_core.hydro 2240 0 0 104 1 2
+// @hydro-local fat32_create_object ast i32 fat32_core.hydro 2243 0 0 112 4 2
+// @hydro-local fat32_create_object new_c u32 fat32_core.hydro 2243 0 0 120 4 2
+// @hydro-local fat32_create_object dot [32]u8 fat32_core.hydro 2250 0 0 128 32 2
+// @hydro-local fat32_create_object k u64 fat32_core.hydro 2252 1 0 0 8 6
+// @hydro-local fat32_create_object st_dot i32 fat32_core.hydro 2261 0 0 160 4 2
+// @hydro-local fat32_create_object dotdot [32]u8 fat32_core.hydro 2267 0 0 168 32 2
+// @hydro-local fat32_create_object parent_clus_ref u32 fat32_core.hydro 2277 0 0 200 4 2
+// @hydro-local fat32_create_object st_dd i32 fat32_core.hydro 2283 0 0 208 4 2
+// @hydro-local fat32_create_object created DirScanEntry fat32_core.hydro 2290 0 0 216 56 2
+// @hydro-local fat32_create_object wspec DirWriteSpec fat32_core.hydro 2291 0 0 272 32 2
+// @hydro-local fat32_create_object wr_st i32 fat32_core.hydro 2298 0 0 304 4 2
+// @hydro-local fat32_create_object ist i32 fat32_core.hydro 2306 0 0 312 4 2
+// @hydro-local fat32_create_object obj *Fat32Object fat32_core.hydro 2306 0 0 320 8 2
+// @loc fat32_core.hydro:2207
 align 4
 fat32_create_object:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, l5: u64, l7: u64, l8: u8[56], l9: u64, l11: u64, l12: u64, l13: u64, l14: u8[32], l16: u64, l17: u8[32], l18: u64, l19: u64, l20: u8[56], l21: u8[32], l22: u64, l23: u64, l24: u64, e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l3: u64, l4: u64, l5: u64, l7: u64, l8: u8[56], l9: u64, l11: u64, l12: u64, l13: u64, l14: u8[32], l16: u64, l17: u8[32], l18: u64, l19: u64, l20: u8[56], l21: u8[32], l22: u64, l23: u64, l24: u64, e0: u64, e1: u64), outargs 48, align 16
+            mem64[stack + frame.l4] = t0
+            t0 := t1
+            mem64[stack + frame.l5] = t0
             r_s1 := a0
             mem64[stack + frame.l1] = a1
             r_s4 := a2
+            r_s4 = zext16(r_s4)
             mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
-            mem64[stack + frame.l5] = a5
-            t0 := r_s1
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2215
+            t0 = mem32[r_s1 + 88]
+            if t0 == 0 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2216
+            t0 = mem32[r_s1 + 84]
+            if t0 ~= 0 then
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
-            t0 := r_s4
-            t1 = 2
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:2217
+            if r_s4 == 2 then
+                goto .L216
             end
-            if t0 == 0 then
-                goto .L207
+            if r_s4 == 1 then
+                goto .L216
             end
-            t0 := r_s4
-            t1 = 1
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L207:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2218
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
-            end
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+            .L216:
+        // @loc fat32_core.hydro:2221
+            a0 := r_s1
+            a1 = mem64[stack + frame.l1]
             invoke find_object_by_id
             t0 := r0
             r_s3 := t0
+        // @loc fat32_core.hydro:2222
             t0 := r_s3
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
             end
-            t0 := r_s3
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2223
+            t0 = mem16[r_s3 + 52]
+            if t0 ~= 1 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2225
             t0 := r_s1
             a0 := t0
-            t0 = mem64[stack + frame.l3]
-            a1 := t0
-            t0 = mem64[stack + frame.l4]
-            a2 := t0
+            a1 = mem64[stack + frame.l3]
+            a2 = mem64[stack + frame.l4]
             invoke validate_fat32_create_name
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:2226
             t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2227
             t0 = mem64[stack + frame.l7]
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s3
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2231
+        // @loc fat32_core.hydro:2232
+            a0 := r_s1
+            t0 = mem32[r_s3 + 44]
             a1 := t0
-            t0 = mem64[stack + frame.l3]
-            a2 := t0
-            t0 = mem64[stack + frame.l4]
-            a3 := t0
+            a2 = mem64[stack + frame.l3]
+            a3 = mem64[stack + frame.l4]
             addr_stack @t0, frame.l8
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke lookup_dir_entry
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:2233
             t0 = mem64[stack + frame.l9]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2234
             movi @t0, 18446744073709551606
             r0 := t0
             goto .ret
             else
+        // @loc fat32_core.hydro:2235
             t0 = mem64[stack + frame.l9]
             movi @t1, 18446744073709551607
             if t0 ~= t1 then
+        // @loc fat32_core.hydro:2236
             t0 = mem64[stack + frame.l9]
             r0 := t0
             goto .ret
             end
             end
-            t0 = 0
-            r_s2 := t0
+        // @loc fat32_core.hydro:2239
+            r_s2 = 0
+        // @loc fat32_core.hydro:2240
             t0 = 32
             mem64[stack + frame.l11] = t0
-            t0 := r_s4
-            t1 = 1
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2241
+            if r_s4 == 1 then
+        // @loc fat32_core.hydro:2242
             t0 = 16
             mem64[stack + frame.l11] = t0
-            t0 := r_s1
-            a0 := t0
+        // @loc fat32_core.hydro:2243
+            a0 := r_s1
             invoke allocate_cluster
-            mem64[stack + frame.l12] = r0
-            mem64[stack + frame.l13] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l12] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l13] = t0
+        // @loc fat32_core.hydro:2244
             t0 = mem64[stack + frame.l12]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2245
             t0 = mem64[stack + frame.l12]
             r0 := t0
             goto .ret
             end
-            t0 = mem64[stack + frame.l13]
-            r_s2 := t0
+        // @loc fat32_core.hydro:2247
+            r_s2 = mem64[stack + frame.l13]
+        // @loc fat32_core.hydro:2250
+        // @loc fat32_core.hydro:2251
             addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 32
-            a1 := t0
+            a1 = 32
             invoke crypto.zero_bytes
-            t0 = 0
-            r_s0 := t0
-            .L208:
-            t0 := r_s0
-            t1 = 11
-            if t0 >=u t1 then
-                goto .L209
+        // @loc fat32_core.hydro:2252
+            r_s0 = 0
+        // @loc fat32_core.hydro:2253
+            .L217:
+            if r_s0 >=u 11 then
+                goto .L218
             end
-            addr_stack @t0, frame.l14
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:2254
             t0 = 32
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            addr_stack @t1, frame.l14
+            mem8[t1 + r_s0] = t0
+        // @loc fat32_core.hydro:2255
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L208
-            .L209:
+            goto .L217
+            .L218:
+        // @loc fat32_core.hydro:2257
             addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11517,6 +11244,7 @@ fat32_create_object:
             t0 = 46
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2258
             addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 = 11
@@ -11526,41 +11254,42 @@ fat32_create_object:
             t0 = 16
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2259
             addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a0 := t0
+            mem64[stack + frame.e0] = t0
             t0 = 20
-            a1 := t0
+            mem64[stack + frame.e1] = t0
             t0 := r_s2
             t0 >>= 16
             t1 = 4095
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
             invoke write_u16_le
+        // @loc fat32_core.hydro:2260
             addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 26
-            a1 := t0
+            a1 = 26
             t0 := r_s2
             t1 = 65535
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
             invoke write_u16_le
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
-            t0 = 0
-            a2 := t0
+        // @loc fat32_core.hydro:2261
+            a0 := r_s1
+            a1 := r_s2
+            a2 = 0
             addr_stack @t0, frame.l14
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11569,51 +11298,50 @@ fat32_create_object:
             a3 := t0
             invoke write_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
+        // @loc fat32_core.hydro:2262
             t0 = mem64[stack + frame.l16]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2263
+            a0 := r_s1
+            a1 := r_s2
             invoke free_cluster_chain
             t0 := r0
+            t0 = sext32(t0)
+        // @loc fat32_core.hydro:2264
             t0 = mem64[stack + frame.l16]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2267
+        // @loc fat32_core.hydro:2268
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 32
-            a1 := t0
+            a1 = 32
             invoke crypto.zero_bytes
-            t0 = 0
-            r_s0 := t0
-            .L210:
-            t0 := r_s0
-            t1 = 11
-            if t0 >=u t1 then
-                goto .L211
+        // @loc fat32_core.hydro:2269
+            r_s0 = 0
+        // @loc fat32_core.hydro:2270
+            .L219:
+            if r_s0 >=u 11 then
+                goto .L220
             end
-            addr_stack @t0, frame.l17
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:2271
             t0 = 32
-            t1 = mem64[stack + frame.e0]
-            mem8[t1] = t0
+            addr_stack @t1, frame.l17
+            mem8[t1 + r_s0] = t0
+        // @loc fat32_core.hydro:2272
             t0 := r_s0
             t0 += 1
             r_s0 := t0
-            goto .L210
-            .L211:
+            goto .L219
+            .L220:
+        // @loc fat32_core.hydro:2274
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11623,6 +11351,7 @@ fat32_create_object:
             t0 = 46
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2275
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -11632,6 +11361,7 @@ fat32_create_object:
             t0 = 46
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2276
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 11
@@ -11641,52 +11371,52 @@ fat32_create_object:
             t0 = 16
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s3
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2277
+            t0 = mem32[r_s3 + 44]
             mem64[stack + frame.l18] = t0
-            t0 := r_s3
-            t0 = mem64[t0]
-            t1 = 1
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2278
+            t0 = mem64[r_s3]
+            if t0 == 1 then
+        // @loc fat32_core.hydro:2279
             t0 = 0
             mem64[stack + frame.l18] = t0
             end
+        // @loc fat32_core.hydro:2281
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a0 := t0
+            mem64[stack + frame.e0] = t0
             t0 = 20
-            a1 := t0
+            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l18]
             t0 >>= 16
             t1 = 4095
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
             invoke write_u16_le
+        // @loc fat32_core.hydro:2282
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 26
-            a1 := t0
+            a1 = 26
             t0 = mem64[stack + frame.l18]
             t1 = 65535
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
             invoke write_u16_le
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
-            t0 = 32
-            a2 := t0
+        // @loc fat32_core.hydro:2283
+            a0 := r_s1
+            a1 := r_s2
+            a2 = 32
             addr_stack @t0, frame.l17
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11695,60 +11425,68 @@ fat32_create_object:
             a3 := t0
             invoke write_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
+        // @loc fat32_core.hydro:2284
             t0 = mem64[stack + frame.l19]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2285
+            a0 := r_s1
+            a1 := r_s2
             invoke free_cluster_chain
             t0 := r0
+            t0 = sext32(t0)
+        // @loc fat32_core.hydro:2286
             t0 = mem64[stack + frame.l19]
             r0 := t0
             goto .ret
             end
             end
+        // @loc fat32_core.hydro:2290
+        // @loc fat32_core.hydro:2291
+        // @loc fat32_core.hydro:2292
             addr_stack @t0, frame.l21
             a0 := t0
             t0 = 32
             a1 := t0
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:2293
             addr_stack @t0, frame.l21
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l3]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2294
             addr_stack @t0, frame.l21
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l4]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2295
             addr_stack @t0, frame.l21
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:2296
             addr_stack @t0, frame.l21
             t0 += 20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:2297
             addr_stack @t0, frame.l21
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l11]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s3
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2298
+            a0 := r_s1
+            t0 = mem32[r_s3 + 44]
             a1 := t0
             addr_stack @t0, frame.l21
             a2 := t0
@@ -11756,40 +11494,44 @@ fat32_create_object:
             a3 := t0
             invoke write_directory_entry_with_lfn
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l22] = t0
+        // @loc fat32_core.hydro:2299
             t0 = mem64[stack + frame.l22]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2300
+            if r_s2 ~= 0 then
+        // @loc fat32_core.hydro:2301
+            a0 := r_s1
+            a1 := r_s2
             invoke free_cluster_chain
             t0 := r0
+            t0 = sext32(t0)
             end
+        // @loc fat32_core.hydro:2303
             t0 = mem64[stack + frame.l22]
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+        // @loc fat32_core.hydro:2306
+            a0 := r_s1
+            a1 = mem64[stack + frame.l1]
             addr_stack @t0, frame.l20
             a2 := t0
             invoke intern_object
-            mem64[stack + frame.l23] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l23] = t0
             mem64[stack + frame.l24] = r1
+        // @loc fat32_core.hydro:2307
             t0 = mem64[stack + frame.l23]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2308
             t0 = mem64[stack + frame.l23]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2310
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11801,6 +11543,7 @@ fat32_create_object:
             t0 = mem64[t0]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2311
             t0 = 0
             r0 := t0
         .ret:
@@ -11808,112 +11551,133 @@ fat32_create_object:
         ret
     end
 
+// @hydro-local ensure_file_clusters vol *Fat32Volume fat32_core.hydro 2315 1 1 0 8 7
+// @hydro-local ensure_file_clusters obj *Fat32Object fat32_core.hydro 2315 0 0 0 8 3
+// @hydro-local ensure_file_clusters needed_clusters u32 fat32_core.hydro 2315 0 0 8 4 3
+// @hydro-local ensure_file_clusters have u32 fat32_core.hydro 2320 1 0 0 4 6
+// @hydro-local ensure_file_clusters last_clus u32 fat32_core.hydro 2321 1 3 0 4 6
+// @hydro-local ensure_file_clusters cur u32 fat32_core.hydro 2323 1 4 0 4 6
+// @hydro-local ensure_file_clusters nst i32 fat32_core.hydro 2330 0 0 16 4 2
+// @hydro-local ensure_file_clusters nxt u32 fat32_core.hydro 2330 0 0 24 4 2
+// @hydro-local ensure_file_clusters ast i32 fat32_core.hydro 2344 0 0 32 4 2
+// @hydro-local ensure_file_clusters new_c u32 fat32_core.hydro 2344 1 2 0 4 6
+// @hydro-local ensure_file_clusters lst i32 fat32_core.hydro 2351 0 0 40 4 2
+// @loc fat32_core.hydro:2315
 align 4
 ensure_file_clusters:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l6: u64, l7: u64, l8: u64, l10: u64, e0: u64), align 16
             r_s1 := a0
             mem64[stack + frame.l1] = a1
-            mem64[stack + frame.l2] = a2
+            t0 := a2
+            t0:32 := t0:32
+            mem64[stack + frame.l2] = t0
+        // @loc fat32_core.hydro:2316
             t0 = mem64[stack + frame.l2]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2317
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 = 0
-            r_s0 := t0
-            t0 = 0
-            r_s3 := t0
+        // @loc fat32_core.hydro:2320
+            r_s0 = 0
+        // @loc fat32_core.hydro:2321
+            r_s3 = 0
+        // @loc fat32_core.hydro:2322
             t0 = mem64[stack + frame.l1]
-            t0 += 44
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+            t0 = mem32[t0 + 44]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2323
             t0 = mem64[stack + frame.l1]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             r_s4 := t0
-            t0 = 1
-            r_s0 := t0
-            t0 := r_s4
-            r_s3 := t0
-            .L212:
-            t0 := r_s0
-            t1 = mem64[stack + frame.l2]
-            if t0 >=u t1 then
-                goto .L213
+        // @loc fat32_core.hydro:2324
+            r_s0 = 1
+        // @loc fat32_core.hydro:2325
+            r_s3 := r_s4
+        // @loc fat32_core.hydro:2326
+            .L221:
+            t0 = mem64[stack + frame.l2]
+            if r_s0 >=u t0 then
+                goto .L222
             end
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
-            t0 := r_s1
-            t0 += 64
-            t0 = mem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 >u t1 then
+        // @loc fat32_core.hydro:2327
+            t0 = mem32[r_s1 + 64]
+            if r_s0 >u t0 then
+        // @loc fat32_core.hydro:2328
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s4
-            a1 := t0
+        // @loc fat32_core.hydro:2330
+            a0 := r_s1
+            a1 := r_s4
             invoke next_cluster
-            mem64[stack + frame.l6] = r0
-            mem64[stack + frame.l7] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l6] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:2331
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2332
             t0 = mem64[stack + frame.l6]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2334
             t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 == t1 then
-            goto .L213
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2335
+            goto .L222
             end
-            t0 = mem64[stack + frame.l7]
-            r_s4 := t0
-            t0 := r_s4
-            r_s3 := t0
+        // @loc fat32_core.hydro:2337
+            r_s4 = mem64[stack + frame.l7]
+        // @loc fat32_core.hydro:2338
+            r_s3 := r_s4
+        // @loc fat32_core.hydro:2339
             t0 := r_s0
             t0 += 1
             t0:32 := t0:32
             r_s0 := t0
-            goto .L212
-            .L213:
+            goto .L221
+            .L222:
             end
-            .L214:
-            t0 := r_s0
-            t1 = mem64[stack + frame.l2]
-            if t0 >=u t1 then
-                goto .L215
+        // @loc fat32_core.hydro:2343
+            .L223:
+            t0 = mem64[stack + frame.l2]
+            if r_s0 >=u t0 then
+                goto .L224
             end
-            t0 := r_s1
-            a0 := t0
+        // @loc fat32_core.hydro:2344
+            a0 := r_s1
             invoke allocate_cluster
-            mem64[stack + frame.l8] = r0
-            r_s2 := r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l8] = t0
+            t0 := r1
+            t0:32 := t0:32
+            r_s2 := t0
+        // @loc fat32_core.hydro:2345
             t0 = mem64[stack + frame.l8]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2346
             t0 = mem64[stack + frame.l8]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2348
             t0 = mem64[stack + frame.l1]
-            t0 += 44
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+            t0 = mem32[t0 + 44]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2349
             t0 = mem64[stack + frame.l1]
             t0 += 44
             mem64[stack + frame.e0] = t0
@@ -11921,31 +11685,33 @@ ensure_file_clusters:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            t0 := r_s2
-            a2 := t0
+        // @loc fat32_core.hydro:2351
+            a0 := r_s1
+            a1 := r_s3
+            a2 := r_s2
             invoke write_fat_entry
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:2352
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2353
             t0 = mem64[stack + frame.l10]
             r0 := t0
             goto .ret
             end
             end
-            t0 := r_s2
-            r_s3 := t0
+        // @loc fat32_core.hydro:2356
+            r_s3 := r_s2
+        // @loc fat32_core.hydro:2357
             t0 := r_s0
             t0 += 1
             t0:32 := t0:32
             r_s0 := t0
-            goto .L214
-            .L215:
+            goto .L223
+            .L224:
+        // @loc fat32_core.hydro:2359
             t0 = 0
             r0 := t0
         .ret:
@@ -11953,20 +11719,63 @@ ensure_file_clusters:
         ret
     end
 
+// @hydro-local fat32_write_bytes vol *Fat32Volume fat32_core.hydro 2363 1 0 0 8 7
+// @hydro-local fat32_write_bytes object_id u64 fat32_core.hydro 2364 0 0 0 8 3
+// @hydro-local fat32_write_bytes file_offset u64 fat32_core.hydro 2365 0 0 8 8 3
+// @hydro-local fat32_write_bytes src const*u8 fat32_core.hydro 2366 0 0 16 8 3
+// @hydro-local fat32_write_bytes byte_count u64 fat32_core.hydro 2367 0 0 24 8 3
+// @hydro-local fat32_write_bytes out_bytes_written *u64 fat32_core.hydro 2368 0 0 32 8 3
+// @hydro-local fat32_write_bytes obj *Fat32Object fat32_core.hydro 2374 0 0 40 8 2
+// @hydro-local fat32_write_bytes add_ok bool fat32_core.hydro 2379 0 0 48 1 2
+// @hydro-local fat32_write_bytes end_off u64 fat32_core.hydro 2379 0 0 56 8 2
+// @hydro-local fat32_write_bytes needed_clusters u32 fat32_core.hydro 2387 0 0 64 4 2
+// @hydro-local fat32_write_bytes est i32 fat32_core.hydro 2388 0 0 72 4 2
+// @hydro-local fat32_write_bytes start_clus_idx u32 fat32_core.hydro 2393 0 0 80 4 2
+// @hydro-local fat32_write_bytes wst i32 fat32_core.hydro 2394 0 0 88 4 2
+// @hydro-local fat32_write_bytes cur_clus u32 fat32_core.hydro 2394 0 0 96 4 2
+// @hydro-local fat32_write_bytes cur_off u64 fat32_core.hydro 2399 1 3 0 8 6
+// @hydro-local fat32_write_bytes written u64 fat32_core.hydro 2400 1 2 0 8 6
+// @hydro-local fat32_write_bytes in_clus_off u64 fat32_core.hydro 2402 0 0 104 8 2
+// @hydro-local fat32_write_bytes sec_in_clus u64 fat32_core.hydro 2403 0 0 112 8 2
+// @hydro-local fat32_write_bytes in_sec_off u64 fat32_core.hydro 2404 1 4 0 8 6
+// @hydro-local fat32_write_bytes sec u64 fat32_core.hydro 2405 0 0 120 8 2
+// @hydro-local fat32_write_bytes avail u64 fat32_core.hydro 2407 0 0 128 8 2
+// @hydro-local fat32_write_bytes rem u64 fat32_core.hydro 2408 0 0 136 8 2
+// @hydro-local fat32_write_bytes chunk u64 fat32_core.hydro 2409 1 1 0 8 6
+// @hydro-local fat32_write_bytes rst i32 fat32_core.hydro 2416 0 0 144 4 2
+// @hydro-local fat32_write_bytes dst_ptr *u8 fat32_core.hydro 2422 0 0 152 8 2
+// @hydro-local fat32_write_bytes src_ptr const*u8 fat32_core.hydro 2423 0 0 160 8 2
+// @hydro-local fat32_write_bytes wr_st i32 fat32_core.hydro 2426 0 0 168 4 2
+// @hydro-local fat32_write_bytes nst i32 fat32_core.hydro 2435 0 0 176 4 2
+// @hydro-local fat32_write_bytes nxt u32 fat32_core.hydro 2435 0 0 184 4 2
+// @hydro-local fat32_write_bytes sync_st i32 fat32_core.hydro 2447 0 0 192 4 2
+// @loc fat32_core.hydro:2362
 align 4
 fat32_write_bytes:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u64, l6: u64, l7: u64, l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l16: u64, l17: u64, l19: u64, l20: u64, l21: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, e0: u64), align 16
+            mem64[stack + frame.l4] = t0
+            t0 := t1
+            mem64[stack + frame.l5] = t0
             r_s0 := a0
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
-            mem64[stack + frame.l5] = a5
+        // @loc fat32_core.hydro:2370
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -11977,107 +11786,91 @@ fat32_write_bytes:
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            t0 := r_s0
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2371
+            t0 = mem32[r_s0 + 88]
+            if t0 == 0 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2372
+            t0 = mem32[r_s0 + 84]
+            if t0 ~= 0 then
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+        // @loc fat32_core.hydro:2374
+            a0 := r_s0
+            a1 = mem64[stack + frame.l1]
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:2375
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2376
             t0 = mem64[stack + frame.l6]
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 2
-            if t0 ~= t1 then
+            t0 = mem16[t0 + 52]
+            if t0 ~= 2 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2377
             t0 = mem64[stack + frame.l6]
-            t0 += 54
-            t0 = mem8[t0]
+            t0 = mem8[t0 + 54]
             t1 = 1
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
-            t0 = mem64[stack + frame.l2]
-            a0 := t0
-            t0 = mem64[stack + frame.l4]
-            a1 := t0
+        // @loc fat32_core.hydro:2379
+            a0 = mem64[stack + frame.l2]
+            a1 = mem64[stack + frame.l4]
             invoke checked_add_u64
             mem64[stack + frame.l7] = r0
             mem64[stack + frame.l8] = r1
+        // @loc fat32_core.hydro:2380
             t0 = mem64[stack + frame.l7]
             if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L216
+                goto .L226
             end
             t0 = mem64[stack + frame.l8]
             movi @t1, 4294967295
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u t1 then
+                goto .L225
             end
-            .L216:
-            if t0 ~= 0 then
+            .L226:
+        // @loc fat32_core.hydro:2381
             movi @t0, 18446744073709551598
             r0 := t0
             goto .ret
-            end
+            .L225:
+        // @loc fat32_core.hydro:2383
             t0 = mem64[stack + frame.l4]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2384
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2387
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 -= 1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12094,27 +11887,26 @@ fat32_write_bytes:
             end
             t0:32 := t0:32
             mem64[stack + frame.l9] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l6]
-            a1 := t0
-            t0 = mem64[stack + frame.l9]
-            a2 := t0
+        // @loc fat32_core.hydro:2388
+            a0 := r_s0
+            a1 = mem64[stack + frame.l6]
+            a2 = mem64[stack + frame.l9]
             invoke ensure_file_clusters
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:2389
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2390
             t0 = mem64[stack + frame.l10]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2393
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12131,39 +11923,41 @@ fat32_write_bytes:
             end
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
-            t0 := r_s0
-            a0 := t0
+        // @loc fat32_core.hydro:2394
+            a0 := r_s0
             t0 = mem64[stack + frame.l6]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             a1 := t0
-            t0 = mem64[stack + frame.l11]
-            a2 := t0
+            a2 = mem64[stack + frame.l11]
             invoke walk_cluster_chain
-            mem64[stack + frame.l12] = r0
-            mem64[stack + frame.l13] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l12] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l13] = t0
+        // @loc fat32_core.hydro:2395
             t0 = mem64[stack + frame.l12]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2396
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            t0 = mem64[stack + frame.l2]
-            r_s3 := t0
-            t0 = 0
-            r_s2 := t0
-            .L217:
-            t0 := r_s2
-            t1 = mem64[stack + frame.l4]
-            if t0 >=u t1 then
-                goto .L218
+        // @loc fat32_core.hydro:2399
+            r_s3 = mem64[stack + frame.l2]
+        // @loc fat32_core.hydro:2400
+            r_s2 = 0
+        // @loc fat32_core.hydro:2401
+            .L227:
+            t0 = mem64[stack + frame.l4]
+            if r_s2 >=u t0 then
+                goto .L228
             end
+        // @loc fat32_core.hydro:2402
             t0 := r_s3
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12180,11 +11974,10 @@ fat32_write_bytes:
                 end
             end
             mem64[stack + frame.l16] = t0
+        // @loc fat32_core.hydro:2403
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12200,11 +11993,10 @@ fat32_write_bytes:
                 end
             end
             mem64[stack + frame.l17] = t0
+        // @loc fat32_core.hydro:2404
             t0 = mem64[stack + frame.l16]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12221,61 +12013,43 @@ fat32_write_bytes:
                 end
             end
             r_s4 := t0
+        // @loc fat32_core.hydro:2405
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l13]
-            a1 := t0
+            a1 = mem64[stack + frame.l13]
             invoke cluster_first_sector
             t0 := r0
             t1 = mem64[stack + frame.l17]
             t0 += t1
             mem64[stack + frame.l19] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
-            t1 := r_s4
-            t0 -= t1
+        // @loc fat32_core.hydro:2407
+            t0 = mem32[r_s0 + 32]
+            t0 -= r_s4
             mem64[stack + frame.l20] = t0
+        // @loc fat32_core.hydro:2408
             t0 = mem64[stack + frame.l4]
-            t1 := r_s2
-            t0 -= t1
+            t0 -= r_s2
             mem64[stack + frame.l21] = t0
-            t0 = mem64[stack + frame.l20]
-            r_s1 := t0
+        // @loc fat32_core.hydro:2409
+            r_s1 = mem64[stack + frame.l20]
+        // @loc fat32_core.hydro:2410
             t0 = mem64[stack + frame.l21]
-            t1 := r_s1
-            if t0 <u t1 then
-            t0 = mem64[stack + frame.l21]
-            r_s1 := t0
+            if t0 <u r_s1 then
+        // @loc fat32_core.hydro:2411
+            r_s1 = mem64[stack + frame.l21]
             end
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+        // @loc fat32_core.hydro:2415
+            if r_s4 ~= 0 then
+                goto .L230
             end
-            if t0 ~= 0 then
-                goto .L219
+            t0 = mem32[r_s0 + 32]
+            if r_s1 >=u t0 then
+                goto .L229
             end
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L219:
-            if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l19]
-            a1 := t0
+            .L230:
+        // @loc fat32_core.hydro:2416
+            a0 := r_s0
+            a1 = mem64[stack + frame.l19]
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -12286,15 +12060,18 @@ fat32_write_bytes:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l23] = t0
+        // @loc fat32_core.hydro:2417
             t0 = mem64[stack + frame.l23]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2418
             t0 = mem64[stack + frame.l23]
             r0 := t0
             goto .ret
             end
-            end
+            .L229:
+        // @loc fat32_core.hydro:2422
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -12308,6 +12085,7 @@ fat32_write_bytes:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l24] = t0
+        // @loc fat32_core.hydro:2423
             t0 = mem64[stack + frame.l3]
             mem64[stack + frame.e0] = t0
             t0 := r_s2
@@ -12315,17 +12093,14 @@ fat32_write_bytes:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l25] = t0
-            t0 = mem64[stack + frame.l24]
-            a0 := t0
-            t0 = mem64[stack + frame.l25]
-            a1 := t0
-            t0 := r_s1
-            a2 := t0
+        // @loc fat32_core.hydro:2424
+            a0 = mem64[stack + frame.l24]
+            a1 = mem64[stack + frame.l25]
+            a2 := r_s1
             invoke crypto.copy_bytes
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l19]
-            a1 := t0
+        // @loc fat32_core.hydro:2426
+            a0 := r_s0
+            a1 = mem64[stack + frame.l19]
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -12336,37 +12111,32 @@ fat32_write_bytes:
             a2 := t0
             invoke write_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l26] = t0
+        // @loc fat32_core.hydro:2427
             t0 = mem64[stack + frame.l26]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2428
             t0 = mem64[stack + frame.l26]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2431
             t0 := r_s2
-            t1 := r_s1
-            t0 += t1
+            t0 += r_s1
             r_s2 := t0
+        // @loc fat32_core.hydro:2432
             t0 := r_s3
-            t1 := r_s1
-            t0 += t1
+            t0 += r_s1
             r_s3 := t0
-            t0 := r_s2
-            t1 = mem64[stack + frame.l4]
-            if t0 <u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L220
+        // @loc fat32_core.hydro:2434
+            t0 = mem64[stack + frame.l4]
+            if r_s2 >=u t0 then
+                goto .L231
             end
             t0 := r_s3
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12382,57 +12152,49 @@ fat32_write_bytes:
                     msub @t0, @r0, @t1, @t0
                 end
             end
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L220:
             if t0 ~= 0 then
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l13]
-            a1 := t0
+                goto .L231
+            end
+        // @loc fat32_core.hydro:2435
+            a0 := r_s0
+            a1 = mem64[stack + frame.l13]
             invoke next_cluster
-            mem64[stack + frame.l27] = r0
-            mem64[stack + frame.l28] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l27] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l28] = t0
+        // @loc fat32_core.hydro:2436
             t0 = mem64[stack + frame.l27]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-                goto .L221
+                goto .L233
             end
             t0 = mem64[stack + frame.l28]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L221:
             if t0 ~= 0 then
+                goto .L232
+            end
+            .L233:
+        // @loc fat32_core.hydro:2437
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
-            end
+            .L232:
+        // @loc fat32_core.hydro:2439
             t0 = mem64[stack + frame.l28]
             mem64[stack + frame.l13] = t0
-            end
-            goto .L217
-            .L218:
+            .L231:
+            goto .L227
+            .L228:
+        // @loc fat32_core.hydro:2443
             t0 = mem64[stack + frame.l8]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
-            t0 += 48
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 48]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
+        // @loc fat32_core.hydro:2444
             t0 = mem64[stack + frame.l6]
             t0 += 48
             mem64[stack + frame.e0] = t0
@@ -12441,29 +12203,32 @@ fat32_write_bytes:
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
             end
+        // @loc fat32_core.hydro:2446
             t0 = mem64[stack + frame.l6]
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 32]
             t0 += 1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
-            t0 := r_s0
-            a0 := t0
+        // @loc fat32_core.hydro:2447
+            a0 := r_s0
             t0 = mem64[stack + frame.l6]
             a1 := t0
             invoke sync_object_dir_entry
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
+        // @loc fat32_core.hydro:2448
             t0 = mem64[stack + frame.l29]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2449
             t0 = mem64[stack + frame.l29]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2452
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -12474,6 +12239,7 @@ fat32_write_bytes:
             t0 := r_s2
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2453
             t0 = 0
             r0 := t0
         .ret:
@@ -12481,10 +12247,42 @@ fat32_write_bytes:
         ret
     end
 
+// @hydro-local fat32_set_file_size vol *Fat32Volume fat32_core.hydro 2457 1 0 0 8 7
+// @hydro-local fat32_set_file_size object_id u64 fat32_core.hydro 2458 0 0 0 8 3
+// @hydro-local fat32_set_file_size new_size u64 fat32_core.hydro 2459 0 0 8 8 3
+// @hydro-local fat32_set_file_size obj *Fat32Object fat32_core.hydro 2467 1 3 0 8 6
+// @hydro-local fat32_set_file_size old_size u64 fat32_core.hydro 2472 0 0 16 8 2
+// @hydro-local fat32_set_file_size fst i32 fat32_core.hydro 2479 0 0 24 4 2
+// @hydro-local fat32_set_file_size needed_clusters u32 fat32_core.hydro 2486 0 0 32 4 2
+// @hydro-local fat32_set_file_size est i32 fat32_core.hydro 2487 0 0 40 4 2
+// @hydro-local fat32_set_file_size old_rem u64 fat32_core.hydro 2492 0 0 48 8 2
+// @hydro-local fat32_set_file_size z_end u64 fat32_core.hydro 2494 0 0 56 8 2
+// @hydro-local fat32_set_file_size zero_pos u64 fat32_core.hydro 2498 1 1 0 8 6
+// @hydro-local fat32_set_file_size clus_idx u32 fat32_core.hydro 2499 0 0 64 4 2
+// @hydro-local fat32_set_file_size wst i32 fat32_core.hydro 2500 0 0 72 4 2
+// @hydro-local fat32_set_file_size clus u32 fat32_core.hydro 2500 0 0 80 4 2
+// @hydro-local fat32_set_file_size in_clus u64 fat32_core.hydro 2503 1 4 0 8 6
+// @hydro-local fat32_set_file_size sec_in_c u64 fat32_core.hydro 2504 0 0 88 8 2
+// @hydro-local fat32_set_file_size in_sec u64 fat32_core.hydro 2505 0 0 96 8 2
+// @hydro-local fat32_set_file_size sec u64 fat32_core.hydro 2506 0 0 104 8 2
+// @hydro-local fat32_set_file_size rst i32 fat32_core.hydro 2507 0 0 112 4 2
+// @hydro-local fat32_set_file_size avail u64 fat32_core.hydro 2509 0 0 120 8 2
+// @hydro-local fat32_set_file_size rem u64 fat32_core.hydro 2510 0 0 128 8 2
+// @hydro-local fat32_set_file_size chunk u64 fat32_core.hydro 2511 1 2 0 8 6
+// @hydro-local fat32_set_file_size z_ptr *u8 fat32_core.hydro 2513 0 0 136 8 2
+// @hydro-local fat32_set_file_size wr_st i32 fat32_core.hydro 2515 0 0 144 4 2
+// @hydro-local fat32_set_file_size needed_clusters u32 fat32_core.hydro 2522 0 0 152 4 2
+// @hydro-local fat32_set_file_size wst i32 fat32_core.hydro 2523 0 0 160 4 2
+// @hydro-local fat32_set_file_size last_keep u32 fat32_core.hydro 2523 0 0 168 4 2
+// @hydro-local fat32_set_file_size nst i32 fat32_core.hydro 2527 0 0 176 4 2
+// @hydro-local fat32_set_file_size tail_start u32 fat32_core.hydro 2527 0 0 184 4 2
+// @hydro-local fat32_set_file_size eoc_st i32 fat32_core.hydro 2531 0 0 192 4 2
+// @hydro-local fat32_set_file_size fst i32 fat32_core.hydro 2536 0 0 200 4 2
+// @loc fat32_core.hydro:2456
 align 4
 fat32_set_file_size:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -12492,124 +12290,111 @@ fat32_set_file_size:
             r_s0 := a0
             mem64[stack + frame.l1] = a1
             mem64[stack + frame.l2] = a2
-            t0 := r_s0
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2461
+            t0 = mem32[r_s0 + 88]
+            if t0 == 0 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2462
+            t0 = mem32[r_s0 + 84]
+            if t0 ~= 0 then
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2463
             t0 = mem64[stack + frame.l2]
             movi @t1, 4294967295
             if t0 >u t1 then
+        // @loc fat32_core.hydro:2464
             movi @t0, 18446744073709551598
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
+        // @loc fat32_core.hydro:2467
+            a0 := r_s0
+            a1 = mem64[stack + frame.l1]
             invoke find_object_by_id
             t0 := r0
             r_s3 := t0
+        // @loc fat32_core.hydro:2468
             t0 := r_s3
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
             end
-            t0 := r_s3
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 2
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2469
+            t0 = mem16[r_s3 + 52]
+            if t0 ~= 2 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s3
-            t0 += 54
-            t0 = mem8[t0]
+        // @loc fat32_core.hydro:2470
+            t0 = mem8[r_s3 + 54]
             t1 = 1
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
-            t0 := r_s3
-            t0 += 48
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2472
+            t0 = mem32[r_s3 + 48]
             mem64[stack + frame.l4] = t0
+        // @loc fat32_core.hydro:2473
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.l4]
             if t0 == t1 then
+        // @loc fat32_core.hydro:2474
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2477
             t0 = mem64[stack + frame.l2]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s3
-            t0 += 44
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            t0 += 44
-            t0 = mem32[t0]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2478
+            t0 = mem32[r_s3 + 44]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2479
+            a0 := r_s0
+            t0 = mem32[r_s3 + 44]
             a1 := t0
             invoke free_cluster_chain
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l5] = t0
+        // @loc fat32_core.hydro:2480
             t0 = mem64[stack + frame.l5]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2481
             t0 = mem64[stack + frame.l5]
             r0 := t0
             goto .ret
             end
-            t0 := r_s3
-            t0 += 44
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:2483
             t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s3 + 44] = t0
             end
             else
+        // @loc fat32_core.hydro:2485
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.l4]
             if t0 >u t1 then
+        // @loc fat32_core.hydro:2486
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 -= 1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12626,27 +12411,26 @@ fat32_set_file_size:
             end
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            t0 = mem64[stack + frame.l6]
-            a2 := t0
+        // @loc fat32_core.hydro:2487
+            a0 := r_s0
+            a1 := r_s3
+            a2 = mem64[stack + frame.l6]
             invoke ensure_file_clusters
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:2488
             t0 = mem64[stack + frame.l7]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2489
             t0 = mem64[stack + frame.l7]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2492
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12663,49 +12447,39 @@ fat32_set_file_size:
                 end
             end
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:2493
             t0 = mem64[stack + frame.l4]
-            t1 = 0
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L222
+            if t0 <=u 0 then
+                goto .L234
             end
             t0 = mem64[stack + frame.l8]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 == 0 then
+                goto .L234
             end
-            .L222:
-            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2494
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 = mem64[stack + frame.l8]
             t0 -= t1
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:2495
             t0 = mem64[stack + frame.l2]
             t1 = mem64[stack + frame.l9]
             if t0 <u t1 then
+        // @loc fat32_core.hydro:2496
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.l9] = t0
             end
-            t0 = mem64[stack + frame.l4]
-            r_s1 := t0
+        // @loc fat32_core.hydro:2498
+            r_s1 = mem64[stack + frame.l4]
+        // @loc fat32_core.hydro:2499
             t0 = mem64[stack + frame.l4]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12722,35 +12496,35 @@ fat32_set_file_size:
             end
             t0:32 := t0:32
             mem64[stack + frame.l11] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2500
+            a0 := r_s0
+            t0 = mem32[r_s3 + 44]
             a1 := t0
-            t0 = mem64[stack + frame.l11]
-            a2 := t0
+            a2 = mem64[stack + frame.l11]
             invoke walk_cluster_chain
-            mem64[stack + frame.l12] = r0
-            mem64[stack + frame.l13] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l12] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l13] = t0
+        // @loc fat32_core.hydro:2501
             t0 = mem64[stack + frame.l12]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            .L223:
-            t0 := r_s1
-            t1 = mem64[stack + frame.l9]
-            if t0 >=u t1 then
-                goto .L224
+        // @loc fat32_core.hydro:2502
+            .L235:
+            t0 = mem64[stack + frame.l9]
+            if r_s1 >=u t0 then
+                goto .L236
             end
+        // @loc fat32_core.hydro:2503
             t0 := r_s1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12767,11 +12541,10 @@ fat32_set_file_size:
                 end
             end
             r_s4 := t0
+        // @loc fat32_core.hydro:2504
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12787,11 +12560,10 @@ fat32_set_file_size:
                 end
             end
             mem64[stack + frame.l15] = t0
+        // @loc fat32_core.hydro:2505
             t0 := r_s4
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12808,19 +12580,18 @@ fat32_set_file_size:
                 end
             end
             mem64[stack + frame.l16] = t0
+        // @loc fat32_core.hydro:2506
             t0 := r_s0
             a0 := t0
-            t0 = mem64[stack + frame.l13]
-            a1 := t0
+            a1 = mem64[stack + frame.l13]
             invoke cluster_first_sector
             t0 := r0
             t1 = mem64[stack + frame.l15]
             t0 += t1
             mem64[stack + frame.l17] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l17]
-            a1 := t0
+        // @loc fat32_core.hydro:2507
+            a0 := r_s0
+            a1 = mem64[stack + frame.l17]
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -12831,32 +12602,32 @@ fat32_set_file_size:
             a2 := t0
             invoke read_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l18] = t0
+        // @loc fat32_core.hydro:2508
             t0 = mem64[stack + frame.l18]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l18]
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 32
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2509
+            t0 = mem32[r_s0 + 32]
             t1 = mem64[stack + frame.l16]
             t0 -= t1
             mem64[stack + frame.l19] = t0
+        // @loc fat32_core.hydro:2510
             t0 = mem64[stack + frame.l9]
-            t1 := r_s1
-            t0 -= t1
+            t0 -= r_s1
             mem64[stack + frame.l20] = t0
-            t0 = mem64[stack + frame.l19]
-            r_s2 := t0
+        // @loc fat32_core.hydro:2511
+            r_s2 = mem64[stack + frame.l19]
+        // @loc fat32_core.hydro:2512
             t0 = mem64[stack + frame.l20]
-            t1 := r_s2
-            if t0 <u t1 then
-            t0 = mem64[stack + frame.l20]
-            r_s2 := t0
+            if t0 <u r_s2 then
+            r_s2 = mem64[stack + frame.l20]
             end
+        // @loc fat32_core.hydro:2513
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -12870,15 +12641,13 @@ fat32_set_file_size:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l22] = t0
-            t0 = mem64[stack + frame.l22]
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:2514
+            a0 = mem64[stack + frame.l22]
+            a1 := r_s2
             invoke crypto.zero_bytes
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l17]
-            a1 := t0
+        // @loc fat32_core.hydro:2515
+            a0 := r_s0
+            a1 = mem64[stack + frame.l17]
             t0 := r_s0
             t1 = 36976
             t0 += t1
@@ -12889,35 +12658,33 @@ fat32_set_file_size:
             a2 := t0
             invoke write_sector
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l23] = t0
+        // @loc fat32_core.hydro:2516
             t0 = mem64[stack + frame.l23]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l23]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2517
             t0 := r_s1
-            t1 := r_s2
-            t0 += t1
+            t0 += r_s2
             r_s1 := t0
-            goto .L223
-            .L224:
-            end
+            goto .L235
+            .L236:
+            .L234:
             else
+        // @loc fat32_core.hydro:2522
             t0 = mem64[stack + frame.l2]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             t0 -= 1
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+            t0 = mem32[r_s0 + 40]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t1 == 0 then
@@ -12934,69 +12701,77 @@ fat32_set_file_size:
             end
             t0:32 := t0:32
             mem64[stack + frame.l24] = t0
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2523
+            a0 := r_s0
+            t0 = mem32[r_s3 + 44]
             a1 := t0
             t0 = mem64[stack + frame.l24]
             t0 -= 1
             t0:32 := t0:32
             a2 := t0
             invoke walk_cluster_chain
-            mem64[stack + frame.l25] = r0
-            mem64[stack + frame.l26] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l25] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l26] = t0
+        // @loc fat32_core.hydro:2524
             t0 = mem64[stack + frame.l25]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2525
             movi @t0, 18446744073709551603
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l26]
-            a1 := t0
+        // @loc fat32_core.hydro:2527
+            a0 := r_s0
+            a1 = mem64[stack + frame.l26]
             invoke next_cluster
-            mem64[stack + frame.l27] = r0
-            mem64[stack + frame.l28] = r1
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l27] = t0
+            t0 := r1
+            t0:32 := t0:32
+            mem64[stack + frame.l28] = t0
+        // @loc fat32_core.hydro:2528
             t0 = mem64[stack + frame.l27]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2529
             t0 = mem64[stack + frame.l27]
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l26]
-            a1 := t0
-            movi @t0, 268435455
-            a2 := t0
+        // @loc fat32_core.hydro:2531
+            a0 := r_s0
+            a1 = mem64[stack + frame.l26]
+            movi @a2, 268435455
             invoke write_fat_entry
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l29] = t0
+        // @loc fat32_core.hydro:2532
             t0 = mem64[stack + frame.l29]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2533
             t0 = mem64[stack + frame.l29]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2535
             t0 = mem64[stack + frame.l28]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s0
-            a0 := t0
-            t0 = mem64[stack + frame.l28]
-            a1 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2536
+            a0 := r_s0
+            a1 = mem64[stack + frame.l28]
             invoke free_cluster_chain
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
+        // @loc fat32_core.hydro:2537
             t0 = mem64[stack + frame.l30]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2538
             t0 = mem64[stack + frame.l30]
             r0 := t0
             goto .ret
@@ -13004,24 +12779,16 @@ fat32_set_file_size:
             end
             end
             end
-            t0 := r_s3
-            t0 += 48
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:2543
             t0 = mem64[stack + frame.l2]
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s3
-            t0 += 32
-            mem64[stack + frame.e0] = t0
-            t0 := r_s3
-            t0 += 32
-            t0 = mem64[t0]
+            mem32[r_s3 + 48] = t0
+        // @loc fat32_core.hydro:2544
+            t0 = mem64[r_s3 + 32]
             t0 += 1
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            a0 := t0
+            mem64[r_s3 + 32] = t0
+        // @loc fat32_core.hydro:2545
+            a0 := r_s0
             t0 := r_s3
             a1 := t0
             invoke sync_object_dir_entry
@@ -13030,39 +12797,64 @@ fat32_set_file_size:
         ret
     end
 
+// @hydro-local unlink_dir_slots vol *Fat32Volume fat32_core.hydro 2550 1 4 0 8 7
+// @hydro-local unlink_dir_slots dir_first_cluster u32 fat32_core.hydro 2551 0 0 0 4 3
+// @hydro-local unlink_dir_slots lfn_start_off u64 fat32_core.hydro 2552 0 0 8 8 3
+// @hydro-local unlink_dir_slots lfn_count u32 fat32_core.hydro 2553 0 0 16 4 3
+// @hydro-local unlink_dir_slots dir_entry_off u64 fat32_core.hydro 2554 0 0 24 8 3
+// @hydro-local unlink_dir_slots raw [32]u8 fat32_core.hydro 2556 0 0 32 32 2
+// @hydro-local unlink_dir_slots off u64 fat32_core.hydro 2557 1 0 0 8 6
+// @hydro-local unlink_dir_slots total_slots u32 fat32_core.hydro 2558 0 0 64 4 2
+// @hydro-local unlink_dir_slots s u32 fat32_core.hydro 2559 1 1 0 4 6
+// @hydro-local unlink_dir_slots rst i32 fat32_core.hydro 2561 1 2 0 4 6
+// @hydro-local unlink_dir_slots wst i32 fat32_core.hydro 2566 1 3 0 4 6
+// @hydro-local unlink_dir_slots rst2 i32 fat32_core.hydro 2575 0 0 72 4 2
+// @hydro-local unlink_dir_slots wst2 i32 fat32_core.hydro 2578 0 0 80 4 2
+// @loc fat32_core.hydro:2549
 align 4
 unlink_dir_slots:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+        elseif_arch x86_64
+            mov @t0, r8
+        elseif_arch aarch64
+            mov @t0, x4
+        end
         frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l1: u64, l2: u64, l3: u64, l4: u64, l5: u8[32], l7: u64, l11: u64, l12: u64, e0: u64), align 16
+            mem64[stack + frame.l4] = t0
             r_s4 := a0
-            mem64[stack + frame.l1] = a1
+            t0 := a1
+            t0:32 := t0:32
+            mem64[stack + frame.l1] = t0
             mem64[stack + frame.l2] = a2
-            mem64[stack + frame.l3] = a3
-            mem64[stack + frame.l4] = a4
-            t0 = mem64[stack + frame.l2]
-            r_s0 := t0
+            t0 := a3
+            t0:32 := t0:32
+            mem64[stack + frame.l3] = t0
+        // @loc fat32_core.hydro:2556
+        // @loc fat32_core.hydro:2557
+            r_s0 = mem64[stack + frame.l2]
+        // @loc fat32_core.hydro:2558
             t0 = mem64[stack + frame.l3]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l7] = t0
-            t0 = 0
-            r_s1 := t0
-            .L225:
-            t0 := r_s1
-            t1 = mem64[stack + frame.l7]
-            if t0 >=u t1 then
-                goto .L226
+        // @loc fat32_core.hydro:2559
+            r_s1 = 0
+        // @loc fat32_core.hydro:2560
+            .L237:
+            t0 = mem64[stack + frame.l7]
+            if r_s1 >=u t0 then
+                goto .L238
             end
-            t0 := r_s4
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s0
-            a2 := t0
+        // @loc fat32_core.hydro:2561
+            a0 := r_s4
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s0
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13071,14 +12863,16 @@ unlink_dir_slots:
             a3 := t0
             invoke read_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             r_s2 := t0
-            t0 := r_s2
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2562
+            if r_s2 ~= 0 then
+        // @loc fat32_core.hydro:2563
             t0 := r_s2
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2565
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13088,12 +12882,10 @@ unlink_dir_slots:
             t0 = 229
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s4
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 := r_s0
-            a2 := t0
+        // @loc fat32_core.hydro:2566
+            a0 := r_s4
+            a1 = mem64[stack + frame.l1]
+            a2 := r_s0
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13102,36 +12894,34 @@ unlink_dir_slots:
             a3 := t0
             invoke write_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             r_s3 := t0
-            t0 := r_s3
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2567
+            if r_s3 ~= 0 then
+        // @loc fat32_core.hydro:2568
             t0 := r_s3
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2570
             t0 := r_s0
             t0 += 32
             r_s0 := t0
+        // @loc fat32_core.hydro:2571
             t0 := r_s1
             t0 += 1
             t0:32 := t0:32
             r_s1 := t0
-            goto .L225
-            .L226:
-            t0 := r_s0
-            mem64[stack + frame.e0] = t0
+            goto .L237
+            .L238:
+        // @loc fat32_core.hydro:2574
             t0 = mem64[stack + frame.l4]
             t0 += 32
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 ~= t1 then
-            t0 := r_s4
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 = mem64[stack + frame.l4]
-            a2 := t0
+            if r_s0 ~= t0 then
+        // @loc fat32_core.hydro:2575
+            a0 := r_s4
+            a1 = mem64[stack + frame.l1]
+            a2 = mem64[stack + frame.l4]
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13140,14 +12930,16 @@ unlink_dir_slots:
             a3 := t0
             invoke read_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
+        // @loc fat32_core.hydro:2576
             t0 = mem64[stack + frame.l11]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l11]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2577
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13157,12 +12949,10 @@ unlink_dir_slots:
             t0 = 229
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s4
-            a0 := t0
-            t0 = mem64[stack + frame.l1]
-            a1 := t0
-            t0 = mem64[stack + frame.l4]
-            a2 := t0
+        // @loc fat32_core.hydro:2578
+            a0 := r_s4
+            a1 = mem64[stack + frame.l1]
+            a2 = mem64[stack + frame.l4]
             addr_stack @t0, frame.l5
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13171,15 +12961,17 @@ unlink_dir_slots:
             a3 := t0
             invoke write_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l12] = t0
+        // @loc fat32_core.hydro:2579
             t0 = mem64[stack + frame.l12]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
             t0 = mem64[stack + frame.l12]
             r0 := t0
             goto .ret
             end
             end
+        // @loc fat32_core.hydro:2581
             t0 = 0
             r0 := t0
         .ret:
@@ -13187,34 +12979,48 @@ unlink_dir_slots:
         ret
     end
 
+// @hydro-local is_directory_empty vol *Fat32Volume fat32_core.hydro 2584 1 1 0 8 7
+// @hydro-local is_directory_empty dir_first_cluster u32 fat32_core.hydro 2584 1 2 0 4 7
+// @hydro-local is_directory_empty scan DirScanEntry fat32_core.hydro 2585 0 0 0 56 2
+// @hydro-local is_directory_empty next_off u64 fat32_core.hydro 2586 0 0 56 8 2
+// @hydro-local is_directory_empty st i32 fat32_core.hydro 2587 1 0 0 4 6
+// @loc fat32_core.hydro:2584
 align 4
 is_directory_empty:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l2: u8[56], l3: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, locals(l2: u8[56], l3: u64, e0: u64), outargs 48, align 16
             r_s1 := a0
             r_s2 := a1
+            r_s2:32 := r_s2:32
+        // @loc fat32_core.hydro:2585
+        // @loc fat32_core.hydro:2586
             t0 = 0
             mem64[stack + frame.l3] = t0
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
-            t0 = 0
-            a2 := t0
+        // @loc fat32_core.hydro:2587
+            a0 := r_s1
+            a1 := r_s2
+            a2 = 0
             addr_stack @t0, frame.l2
             a3 := t0
             addr_stack @t0, frame.l3
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke scan_directory_next
             t0 := r0
+            t0 = sext32(t0)
             r_s0 := t0
-            t0 := r_s0
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2588
+            if r_s0 ~= 0 then
+        // @loc fat32_core.hydro:2589
             t0 := r_s0
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13222,6 +13028,7 @@ is_directory_empty:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
+        // @loc fat32_core.hydro:2591
             t0 = 0
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l2
@@ -13239,178 +13046,189 @@ is_directory_empty:
         ret
     end
 
+// @hydro-local fat32_delete_child vol *Fat32Volume fat32_core.hydro 2595 1 0 0 8 7
+// @hydro-local fat32_delete_child parent_id u64 fat32_core.hydro 2596 1 2 0 8 7
+// @hydro-local fat32_delete_child name const*u8 fat32_core.hydro 2597 0 0 0 8 3
+// @hydro-local fat32_delete_child name_len u64 fat32_core.hydro 2598 0 0 8 8 3
+// @hydro-local fat32_delete_child parent *Fat32Object fat32_core.hydro 2603 1 1 0 8 6
+// @hydro-local fat32_delete_child scan DirScanEntry fat32_core.hydro 2607 0 0 16 56 2
+// @hydro-local fat32_delete_child lk_st i32 fat32_core.hydro 2608 1 3 0 4 6
+// @hydro-local fat32_delete_child est i32 fat32_core.hydro 2614 1 4 0 4 6
+// @hydro-local fat32_delete_child empty bool fat32_core.hydro 2614 0 0 72 1 2
+// @hydro-local fat32_delete_child ust i32 fat32_core.hydro 2624 0 0 80 4 2
+// @hydro-local fat32_delete_child fst i32 fat32_core.hydro 2636 0 0 88 4 2
+// @hydro-local fat32_delete_child existing *Fat32Object fat32_core.hydro 2643 0 0 96 8 2
+// @loc fat32_core.hydro:2594
 align 4
 fat32_delete_child:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l5: u8[56], l8: u64, l9: u64, l10: u64, l11: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l5: u8[56], l8: u64, l9: u64, l10: u64, l11: u64, e0: u64), outargs 48, align 16
             r_s0 := a0
             r_s2 := a1
             mem64[stack + frame.l2] = a2
             mem64[stack + frame.l3] = a3
-            t0 := r_s0
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2600
+            t0 = mem32[r_s0 + 88]
+            if t0 == 0 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2601
+            t0 = mem32[r_s0 + 84]
+            if t0 ~= 0 then
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:2603
+            a0 := r_s0
+            a1 := r_s2
             invoke find_object_by_id
             t0 := r0
             r_s1 := t0
+        // @loc fat32_core.hydro:2604
             t0 := r_s1
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2605
+            t0 = mem16[r_s1 + 52]
+            if t0 ~= 1 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2607
+        // @loc fat32_core.hydro:2608
+            a0 := r_s0
+            t0 = mem32[r_s1 + 44]
             a1 := t0
-            t0 = mem64[stack + frame.l2]
-            a2 := t0
-            t0 = mem64[stack + frame.l3]
-            a3 := t0
+            a2 = mem64[stack + frame.l2]
+            a3 = mem64[stack + frame.l3]
             addr_stack @t0, frame.l5
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke lookup_dir_entry
             t0 := r0
+            t0 = sext32(t0)
             r_s3 := t0
-            t0 := r_s3
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2609
+            if r_s3 ~= 0 then
+        // @loc fat32_core.hydro:2610
             t0 := r_s3
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2613
             addr_stack @t0, frame.l5
-            t0 += 32
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 == t1 then
-            t0 := r_s0
-            a0 := t0
+            t0 = mem16[t0 + 32]
+            if t0 == 1 then
+        // @loc fat32_core.hydro:2614
+            a0 := r_s0
             addr_stack @t0, frame.l5
-            t0 += 24
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 24]
             a1 := t0
             invoke is_directory_empty
-            r_s4 := r0
+            t0 := r0
+            t0 = sext32(t0)
+            r_s4 := t0
             mem64[stack + frame.l8] = r1
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
+        // @loc fat32_core.hydro:2615
+            if r_s4 ~= 0 then
+        // @loc fat32_core.hydro:2616
             t0 := r_s4
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2618
             t0 = mem64[stack + frame.l8]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
+                goto .L239
+            end
+        // @loc fat32_core.hydro:2619
             movi @t0, 18446744073709551605
             r0 := t0
             goto .ret
+            .L239:
             end
-            end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            t0 += 44
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2624
+            a0 := r_s0
+            t0 = mem32[r_s1 + 44]
             a1 := t0
             addr_stack @t0, frame.l5
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             a2 := t0
             addr_stack @t0, frame.l5
-            t0 += 4
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l5
-            t0 += 8
-            t0 = mem64[t0]
-            a4 := t0
+            t0 = mem64[t0 + 8]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke unlink_dir_slots
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l9] = t0
+        // @loc fat32_core.hydro:2631
             t0 = mem64[stack + frame.l9]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2632
             t0 = mem64[stack + frame.l9]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2635
             addr_stack @t0, frame.l5
-            t0 += 24
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s0
-            a0 := t0
+            t0 = mem32[t0 + 24]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2636
+            a0 := r_s0
             addr_stack @t0, frame.l5
-            t0 += 24
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 24]
             a1 := t0
             invoke free_cluster_chain
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:2637
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2638
             t0 = mem64[stack + frame.l10]
             r0 := t0
             goto .ret
             end
             end
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:2643
+            a0 := r_s0
+            a1 := r_s2
             addr_stack @t0, frame.l5
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             a2 := t0
             invoke find_object_by_location
             t0 := r0
             mem64[stack + frame.l11] = t0
+        // @loc fat32_core.hydro:2644
             t0 = mem64[stack + frame.l11]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2645
             t0 = mem64[stack + frame.l11]
             t0 += 55
             mem64[stack + frame.e0] = t0
@@ -13418,6 +13236,7 @@ fat32_delete_child:
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
             end
+        // @loc fat32_core.hydro:2647
             t0 = 0
             r0 := t0
         .ret:
@@ -13425,169 +13244,159 @@ fat32_delete_child:
         ret
     end
 
+// @hydro-local fat32_rename_child vol *Fat32Volume fat32_core.hydro 2651 1 1 0 8 7
+// @hydro-local fat32_rename_child spec const*RenameSpec fat32_core.hydro 2652 1 0 0 8 7
+// @hydro-local fat32_rename_child src_parent *Fat32Object fat32_core.hydro 2657 0 0 0 8 2
+// @hydro-local fat32_rename_child dst_parent *Fat32Object fat32_core.hydro 2658 0 0 8 8 2
+// @hydro-local fat32_rename_child v_st i32 fat32_core.hydro 2666 0 0 16 4 2
+// @hydro-local fat32_rename_child src_scan DirScanEntry fat32_core.hydro 2671 0 0 24 56 2
+// @hydro-local fat32_rename_child lk_st i32 fat32_core.hydro 2672 0 0 80 4 2
+// @hydro-local fat32_rename_child same_dir bool fat32_core.hydro 2678 0 0 88 1 2
+// @hydro-local fat32_rename_child same_ci_name bool fat32_core.hydro 2679 0 0 96 1 2
+// @hydro-local fat32_rename_child dst_scan DirScanEntry fat32_core.hydro 2683 0 0 104 56 2
+// @hydro-local fat32_rename_child dlk_st i32 fat32_core.hydro 2684 0 0 160 4 2
+// @hydro-local fat32_rename_child del_st i32 fat32_core.hydro 2692 0 0 168 4 2
+// @hydro-local fat32_rename_child moved_obj *Fat32Object fat32_core.hydro 2702 1 4 0 8 6
+// @hydro-local fat32_rename_child check_id u64 fat32_core.hydro 2706 1 2 0 8 6
+// @hydro-local fat32_rename_child depth u64 fat32_core.hydro 2707 1 3 0 8 6
+// @hydro-local fat32_rename_child p_obj *Fat32Object fat32_core.hydro 2715 0 0 176 8 2
+// @hydro-local fat32_rename_child ust i32 fat32_core.hydro 2725 0 0 184 4 2
+// @hydro-local fat32_rename_child new_scan DirScanEntry fat32_core.hydro 2737 0 0 192 56 2
+// @hydro-local fat32_rename_child wspec DirWriteSpec fat32_core.hydro 2738 0 0 248 32 2
+// @hydro-local fat32_rename_child wr_st i32 fat32_core.hydro 2745 0 0 280 4 2
+// @hydro-local fat32_rename_child dd_raw [32]u8 fat32_core.hydro 2752 0 0 288 32 2
+// @hydro-local fat32_rename_child new_parent_clus u32 fat32_core.hydro 2754 0 0 320 4 2
+// @loc fat32_core.hydro:2650
 align 4
 fat32_rename_child:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u64, l5: u8[56], l6: u64, l7: u64, l8: u64, l9: u8[56], l10: u64, l11: u64, l15: u64, l16: u64, l17: u8[56], l18: u8[32], l19: u64, l20: u8[32], l21: u64, e0: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l3: u64, l4: u64, l5: u8[56], l6: u64, l7: u64, l8: u64, l9: u8[56], l10: u64, l11: u64, l15: u64, l16: u64, l17: u8[56], l18: u8[32], l19: u64, l20: u8[32], l21: u64, e0: u64, e1: u64), outargs 48, align 16
             r_s1 := a0
             r_s0 := a1
-            t0 := r_s1
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L227
+        // @loc fat32_core.hydro:2654
+            t0 = mem32[r_s1 + 88]
+            if t0 == 0 then
+                goto .L241
             end
             t0 := r_s0
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L227:
             if t0 ~= 0 then
+                goto .L240
+            end
+            .L241:
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
-            end
-            t0 := r_s1
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+            .L240:
+        // @loc fat32_core.hydro:2655
+            t0 = mem32[r_s1 + 84]
+            if t0 ~= 0 then
             movi @t0, 18446744073709551613
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2657
+            a0 := r_s1
+            t0 = mem64[r_s0]
             a1 := t0
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l2] = t0
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2658
+            a0 := r_s1
+            t0 = mem64[r_s0 + 24]
             a1 := t0
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l3] = t0
+        // @loc fat32_core.hydro:2659
             t0 = mem64[stack + frame.l2]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L228
+            if t0 == 0 then
+                goto .L243
             end
             t0 = mem64[stack + frame.l3]
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L228:
             if t0 ~= 0 then
+                goto .L242
+            end
+            .L243:
+        // @loc fat32_core.hydro:2660
             movi @t0, 18446744073709551607
             r0 := t0
             goto .ret
-            end
+            .L242:
+        // @loc fat32_core.hydro:2662
             t0 = mem64[stack + frame.l2]
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L229
+            t0 = mem16[t0 + 52]
+            if t0 ~= 1 then
+                goto .L245
             end
             t0 = mem64[stack + frame.l3]
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = mem16[t0 + 52]
+            if t0 == 1 then
+                goto .L244
             end
-            .L229:
-            if t0 ~= 0 then
+            .L245:
+        // @loc fat32_core.hydro:2663
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
-            end
+            .L244:
+        // @loc fat32_core.hydro:2666
             t0 := r_s1
             a0 := t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 32]
             a1 := t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
             a2 := t0
             invoke validate_fat32_create_name
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
+        // @loc fat32_core.hydro:2667
             t0 = mem64[stack + frame.l4]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2668
             t0 = mem64[stack + frame.l4]
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
+        // @loc fat32_core.hydro:2671
+        // @loc fat32_core.hydro:2672
+            a0 := r_s1
             t0 = mem64[stack + frame.l2]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             a1 := t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             a2 := t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             a3 := t0
             addr_stack @t0, frame.l5
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke lookup_dir_entry
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l6] = t0
+        // @loc fat32_core.hydro:2673
             t0 = mem64[stack + frame.l6]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2674
             t0 = mem64[stack + frame.l6]
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2678
+            t0 = mem64[r_s0]
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 24
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 24]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
@@ -13596,278 +13405,256 @@ fat32_rename_child:
                 t0 = 0
             end
             mem64[stack + frame.l7] = t0
+        // @loc fat32_core.hydro:2679
             t0 = mem64[stack + frame.l7]
             if t0 == 0 then
-                goto .L230
+                goto .L246
             end
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             a0 := t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             a1 := t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 32]
             a2 := t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
             a3 := t0
             invoke names_equal_ci
             t0 := r0
-            .L230:
+            .L246:
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:2682
             t0 = mem64[stack + frame.l8]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s1
-            a0 := t0
+                goto .L247
+            end
+        // @loc fat32_core.hydro:2683
+        // @loc fat32_core.hydro:2684
+            a0 := r_s1
             t0 = mem64[stack + frame.l3]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             a1 := t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 32]
             a2 := t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
             a3 := t0
             addr_stack @t0, frame.l9
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke lookup_dir_entry
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l10] = t0
+        // @loc fat32_core.hydro:2685
             t0 = mem64[stack + frame.l10]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 48
-            t0 = mem32[t0]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2686
+            t0 = mem32[r_s0 + 48]
             t1 = 1
             t0 &= t1
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2687
             movi @t0, 18446744073709551606
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2689
             addr_stack @t0, frame.l9
-            t0 += 32
-            t0 = mem16[t0]
+            t0 = mem16[t0 + 32]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l5
-            t0 += 32
-            t0 = mem16[t0]
+            t0 = mem16[t0 + 32]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 ~= t1 then
+        // @loc fat32_core.hydro:2690
             movi @t0, 18446744073709551604
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2692
+            a0 := r_s1
+            t0 = mem64[r_s0 + 24]
             a1 := t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 32]
             a2 := t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
             a3 := t0
             invoke fat32_delete_child
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l11] = t0
+        // @loc fat32_core.hydro:2693
             t0 = mem64[stack + frame.l11]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2694
             t0 = mem64[stack + frame.l11]
             r0 := t0
             goto .ret
             end
             else
+        // @loc fat32_core.hydro:2696
             t0 = mem64[stack + frame.l10]
             movi @t1, 18446744073709551607
             if t0 ~= t1 then
+        // @loc fat32_core.hydro:2697
             t0 = mem64[stack + frame.l10]
             r0 := t0
             goto .ret
             end
             end
-            end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            t0 = mem64[t0]
+            .L247:
+        // @loc fat32_core.hydro:2702
+            a0 := r_s1
+            t0 = mem64[r_s0]
             a1 := t0
             addr_stack @t0, frame.l5
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             a2 := t0
             invoke find_object_by_location
             t0 := r0
             r_s4 := t0
+        // @loc fat32_core.hydro:2705
             addr_stack @t0, frame.l5
-            t0 += 32
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
+            t0 = mem16[t0 + 32]
+            if t0 ~= 1 then
+                goto .L248
             end
+            t0 := r_s4
             if t0 == 0 then
-                goto .L231
+                goto .L248
             end
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L231:
-            if t0 ~= 0 then
-            t0 := r_s0
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2706
+            t0 = mem64[r_s0 + 24]
             r_s2 := t0
-            t0 = 0
-            r_s3 := t0
-            .L232:
-            t0 := r_s3
-            t1 = 512
-            if t0 >=u t1 then
-                goto .L233
+        // @loc fat32_core.hydro:2707
+            r_s3 = 0
+        // @loc fat32_core.hydro:2708
+            .L249:
+            if r_s3 >=u 512 then
+                goto .L250
             end
-            t0 := r_s2
-            mem64[stack + frame.e0] = t0
-            t0 := r_s4
-            t0 = mem64[t0]
-            t1 := t0
-            t0 = mem64[stack + frame.e0]
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2709
+            t0 = mem64[r_s4]
+            if r_s2 == t0 then
+        // @loc fat32_core.hydro:2710
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s2
-            t1 = 1
-            if t0 == t1 then
-            goto .L233
+        // @loc fat32_core.hydro:2712
+            if r_s2 == 1 then
+        // @loc fat32_core.hydro:2713
+            goto .L250
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s2
-            a1 := t0
+        // @loc fat32_core.hydro:2715
+            a0 := r_s1
+            a1 := r_s2
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l15] = t0
+        // @loc fat32_core.hydro:2716
             t0 = mem64[stack + frame.l15]
-            t1 = 0
-            if t0 == t1 then
-            goto .L233
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2717
+            goto .L250
             end
+        // @loc fat32_core.hydro:2719
             t0 = mem64[stack + frame.l15]
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             r_s2 := t0
+        // @loc fat32_core.hydro:2720
             t0 := r_s3
             t0 += 1
             r_s3 := t0
-            goto .L232
-            .L233:
-            end
-            t0 := r_s1
-            a0 := t0
+            goto .L249
+            .L250:
+            .L248:
+        // @loc fat32_core.hydro:2725
+            a0 := r_s1
             t0 = mem64[stack + frame.l2]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             a1 := t0
             addr_stack @t0, frame.l5
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             a2 := t0
             addr_stack @t0, frame.l5
-            t0 += 4
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 4]
             a3 := t0
             addr_stack @t0, frame.l5
-            t0 += 8
-            t0 = mem64[t0]
-            a4 := t0
+            t0 = mem64[t0 + 8]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke unlink_dir_slots
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l16] = t0
+        // @loc fat32_core.hydro:2732
             t0 = mem64[stack + frame.l16]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2733
             t0 = mem64[stack + frame.l16]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2737
+        // @loc fat32_core.hydro:2738
+        // @loc fat32_core.hydro:2739
             addr_stack @t0, frame.l18
             a0 := t0
             t0 = 32
             a1 := t0
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:2740
             addr_stack @t0, frame.l18
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 32]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2741
             addr_stack @t0, frame.l18
             t0 += 8
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 40]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2742
             addr_stack @t0, frame.l18
             t0 += 16
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l5
-            t0 += 24
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 24]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:2743
             addr_stack @t0, frame.l18
             t0 += 20
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l5
-            t0 += 28
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 28]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:2744
             addr_stack @t0, frame.l18
             t0 += 24
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l5
-            t0 += 34
-            t0 = mem8[t0]
+            t0 = mem8[t0 + 34]
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
-            t0 := r_s1
-            a0 := t0
+        // @loc fat32_core.hydro:2745
+            a0 := r_s1
             t0 = mem64[stack + frame.l3]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             a1 := t0
             addr_stack @t0, frame.l18
             a2 := t0
@@ -13875,55 +13662,38 @@ fat32_rename_child:
             a3 := t0
             invoke write_directory_entry_with_lfn
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l19] = t0
+        // @loc fat32_core.hydro:2746
             t0 = mem64[stack + frame.l19]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2747
             t0 = mem64[stack + frame.l19]
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2751
             t0 = mem64[stack + frame.l7]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 == 0 then
-                goto .L235
-            end
-            addr_stack @t0, frame.l5
-            t0 += 32
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L235:
-            if t0 == 0 then
-                goto .L234
-            end
-            addr_stack @t0, frame.l5
-            t0 += 24
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L234:
             if t0 ~= 0 then
-            t0 := r_s1
-            a0 := t0
+                goto .L251
+            end
             addr_stack @t0, frame.l5
-            t0 += 24
-            t0 = mem32[t0]
+            t0 = mem16[t0 + 32]
+            if t0 ~= 1 then
+                goto .L251
+            end
+            addr_stack @t0, frame.l5
+            t0 = mem32[t0 + 24]
+            if t0 == 0 then
+                goto .L251
+            end
+        // @loc fat32_core.hydro:2752
+        // @loc fat32_core.hydro:2753
+            a0 := r_s1
+            addr_stack @t0, frame.l5
+            t0 = mem32[t0 + 24]
             a1 := t0
-            t0 = 32
-            a2 := t0
+            a2 = 32
             addr_stack @t0, frame.l20
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13932,56 +13702,58 @@ fat32_rename_child:
             a3 := t0
             invoke read_dir_entry_at
             t0 := r0
-            t1 = 0
-            if t0 == t1 then
+            t0 = sext32(t0)
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2754
             t0 = mem64[stack + frame.l3]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             mem64[stack + frame.l21] = t0
+        // @loc fat32_core.hydro:2755
             t0 = mem64[stack + frame.l3]
             t0 = mem64[t0]
-            t1 = 1
-            if t0 == t1 then
+            if t0 == 1 then
+        // @loc fat32_core.hydro:2756
             t0 = 0
             mem64[stack + frame.l21] = t0
             end
+        // @loc fat32_core.hydro:2758
             addr_stack @t0, frame.l20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
-            a0 := t0
+            mem64[stack + frame.e0] = t0
             t0 = 20
-            a1 := t0
+            mem64[stack + frame.e1] = t0
             t0 = mem64[stack + frame.l21]
             t0 >>= 16
             t1 = 4095
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
+            a0 = mem64[stack + frame.e0]
+            a1 = mem64[stack + frame.e1]
             invoke write_u16_le
+        // @loc fat32_core.hydro:2759
             addr_stack @t0, frame.l20
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a0 := t0
-            t0 = 26
-            a1 := t0
+            a1 = 26
             t0 = mem64[stack + frame.l21]
             t1 = 65535
             t0 &= t1
             t0 = zext16(t0)
             a2 := t0
             invoke write_u16_le
-            t0 := r_s1
-            a0 := t0
+        // @loc fat32_core.hydro:2760
+            a0 := r_s1
             addr_stack @t0, frame.l5
-            t0 += 24
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 24]
             a1 := t0
-            t0 = 32
-            a2 := t0
+            a2 = 32
             addr_stack @t0, frame.l20
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -13990,43 +13762,28 @@ fat32_rename_child:
             a3 := t0
             invoke write_dir_entry_at
             t0 := r0
+            t0 = sext32(t0)
             end
-            end
+            .L251:
+        // @loc fat32_core.hydro:2765
             t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s4
-            t0 += 8
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 24
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s4
-            t0 += 16
-            mem64[stack + frame.e0] = t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2766
+            t0 = mem64[r_s0 + 24]
+            mem64[r_s4 + 8] = t0
+        // @loc fat32_core.hydro:2767
             addr_stack @t0, frame.l17
-            t0 += 8
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s4
-            t0 += 24
-            mem64[stack + frame.e0] = t0
+            t0 = mem64[t0 + 8]
+            mem64[r_s4 + 16] = t0
+        // @loc fat32_core.hydro:2768
             addr_stack @t0, frame.l17
-            t0 += 16
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s4
-            t0 += 40
-            mem64[stack + frame.e0] = t0
+            t0 = mem64[t0 + 16]
+            mem64[r_s4 + 24] = t0
+        // @loc fat32_core.hydro:2769
             addr_stack @t0, frame.l17
-            t0 += 4
-            t0 = mem32[t0]
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            t0 = mem32[t0 + 4]
+            mem32[r_s4 + 40] = t0
+        // @loc fat32_core.hydro:2770
             t0 := r_s4
             t0 += 56
             mem64[stack + frame.e0] = t0
@@ -14041,10 +13798,10 @@ fat32_rename_child:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = 11
-            a2 := t0
+            a2 = 11
             invoke crypto.copy_bytes
             end
+        // @loc fat32_core.hydro:2772
             t0 = 0
             r0 := t0
         .ret:
@@ -14052,26 +13809,26 @@ fat32_rename_child:
         ret
     end
 
+// @hydro-local fat32_flush vol *Fat32Volume fat32_core.hydro 2775 1 0 0 8 7
+// @loc fat32_core.hydro:2775
 align 4
 fat32_flush:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.lr, abi.s0, align 16
             r_s0 := a0
-            t0 := r_s0
-            t0 += 88
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2776
+            t0 = mem32[r_s0 + 88]
+            if t0 == 0 then
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2777
+            t0 = mem64[r_s0]
             a0 := t0
             invoke storage_io.flush_media
         .ret:
@@ -14079,66 +13836,92 @@ fat32_flush:
         ret
     end
 
+// @hydro-local write_reply ctx *DispatchContext fat32_core.hydro 2785 1 1 0 8 7
+// @hydro-local write_reply req_hdr const*protocol.MessageHeader fat32_core.hydro 2786 1 3 0 8 7
+// @hydro-local write_reply status i32 fat32_core.hydro 2787 1 4 0 4 7
+// @hydro-local write_reply payload_bytes u32 fat32_core.hydro 2788 1 2 0 4 7
+// @hydro-local write_reply auxiliary u32 fat32_core.hydro 2789 0 0 0 4 3
+// @hydro-local write_reply extra_flags u16 fat32_core.hydro 2790 0 0 8 2 3
+// @hydro-local write_reply hdr_sz u32 fat32_core.hydro 2792 0 0 16 4 2
+// @hydro-local write_reply rep_hdr *protocol.MessageHeader fat32_core.hydro 2793 1 0 0 8 6
+// @loc fat32_core.hydro:2784
 align 4
 write_reply:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l6: u64, e0: u64), align 16
+        if_abi win64_x64
+            mov @t0, [rsp + 40]
+            mov @t1, [rsp + 48]
+        elseif_arch x86_64
+            mov @t0, r8
+            mov @t1, r9
+        elseif_arch aarch64
+            mov @t0, x4
+            mov @t1, x5
+        end
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l4: u64, l5: u64, l6: u64, e0: u64), outargs 48, align 16
+            t0:32 := t0:32
+            mem64[stack + frame.l4] = t0
+            t0 := t1
+            t0 = zext16(t0)
+            mem64[stack + frame.l5] = t0
             r_s1 := a0
             r_s3 := a1
             r_s4 := a2
+            r_s4 = sext32(r_s4)
             r_s2 := a3
-            mem64[stack + frame.l4] = a4
-            mem64[stack + frame.l5] = a5
+            r_s2:32 := r_s2:32
+        // @loc fat32_core.hydro:2792
             t0 = 48
             t0:32 := t0:32
             mem64[stack + frame.l6] = t0
-            t0 := r_s1
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2793
+            t0 = mem64[r_s1 + 24]
             r_s0 := t0
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s3
-            a1 := t0
-            t0 := r_s4
-            a2 := t0
-            t0 := r_s2
-            a3 := t0
+        // @loc fat32_core.hydro:2794
+            a0 := r_s0
+            a1 := r_s3
+            a2 := r_s4
+            a3 := r_s2
             t0 = mem64[stack + frame.l4]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke shim_sdk.write_reply_header
-            t0 := r_s0
-            t0 += 34
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 34
-            t0 = mem16[t0]
+        // @loc fat32_core.hydro:2795
+            t0 = mem16[r_s0 + 34]
             t1 = mem64[stack + frame.l5]
             t0 |= t1
-            t1 = mem64[stack + frame.e0]
-            mem16[t1] = t0
-            t0 := r_s1
-            t0 += 32
-            mem64[stack + frame.e0] = t0
+            mem16[r_s0 + 34] = t0
+        // @loc fat32_core.hydro:2796
             t0 = mem64[stack + frame.l6]
-            t1 := r_s2
-            t0 += t1
+            t0 += r_s2
             t0:32 := t0:32
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
+            mem32[r_s1 + 32] = t0
         .ret:
         end
         ret
     end
 
+// @hydro-local resolve_inline_span span const*protocol.NameSpan fat32_core.hydro 2800 1 0 0 8 7
+// @hydro-local resolve_inline_span inline_base const*u8 fat32_core.hydro 2801 1 2 0 8 7
+// @hydro-local resolve_inline_span inline_len u64 fat32_core.hydro 2802 1 3 0 8 7
+// @hydro-local resolve_inline_span out_len *u64 fat32_core.hydro 2803 1 1 0 8 7
+// @hydro-local resolve_inline_span ok bool fat32_core.hydro 2809 1 4 0 1 6
+// @hydro-local resolve_inline_span end_off u64 fat32_core.hydro 2809 0 0 0 8 2
+// @hydro-local resolve_inline_span ptr const*u8 fat32_core.hydro 2813 0 0 8 8 2
+// @loc fat32_core.hydro:2799
 align 4
 resolve_inline_span:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
@@ -14147,20 +13930,13 @@ resolve_inline_span:
             r_s2 := a1
             r_s3 := a2
             r_s1 := a3
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:2805
             t0 = 0
-            t0 <<= 3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
-            t0 := r_s0
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+            mem64[r_s1] = t0
+        // @loc fat32_core.hydro:2806
+            t0 = mem32[r_s0]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2807
             movi @t0, 18446744073709551600
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14168,63 +13944,43 @@ resolve_inline_span:
             r0 = mem64[stack + frame.e0]
             goto .ret
             end
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2809
+            t0 = mem64[r_s0 + 8]
             a0 := t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             a1 := t0
             invoke checked_add_u64
             r_s4 := r0
             mem64[stack + frame.l5] = r1
-            t0 := r_s4
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L236
+        // @loc fat32_core.hydro:2810
+            if r_s4 == 0 then
+                goto .L253
             end
             t0 = mem64[stack + frame.l5]
-            t1 := r_s3
-            if t0 >u t1 then
-                t0 = 1
-            else
-                t0 = 0
+            if t0 <=u r_s3 then
+                goto .L252
             end
-            .L236:
-            if t0 ~= 0 then
+            .L253:
+        // @loc fat32_core.hydro:2811
             movi @t0, 18446744073709551615
             mem64[stack + frame.e0] = t0
             t0 = 0
             r1 := t0
             r0 = mem64[stack + frame.e0]
             goto .ret
-            end
+            .L252:
+        // @loc fat32_core.hydro:2813
             t0 := r_s2
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l6] = t0
-            t0 := r_s1
-            mem64[stack + frame.e0] = t0
-            t0 = 0
-            t0 <<= 3
-            t1 = mem64[stack + frame.e0]
-            t0 += t1
-            mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
-            t1 = mem64[stack + frame.e0]
-            mem64[t1] = t0
+        // @loc fat32_core.hydro:2814
+            t0 = mem64[r_s0 + 16]
+            mem64[r_s1] = t0
+        // @loc fat32_core.hydro:2815
             t0 = 0
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l6]
@@ -14235,22 +13991,25 @@ resolve_inline_span:
         ret
     end
 
+// @hydro-local resolve_target_id raw_id u64 fat32_core.hydro 2818 1 0 0 8 7
+// @loc fat32_core.hydro:2818
 align 4
 resolve_target_id:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0
         frame save abi.s0, align 16
             r_s0 := a0
-            t0 := r_s0
-            t1 = 0
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2819
+            if r_s0 == 0 then
+        // @loc fat32_core.hydro:2820
             t0 = 1
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2822
             t0 := r_s0
             r0 := t0
         .ret:
@@ -14258,155 +14017,285 @@ resolve_target_id:
         ret
     end
 
+// @hydro-local fat32_handle_request vol *Fat32Volume fat32_core.hydro 2828 1 2 0 8 7
+// @hydro-local fat32_handle_request ctx *DispatchContext fat32_core.hydro 2829 1 1 0 8 7
+// @hydro-local fat32_handle_request hdr_sz u64 fat32_core.hydro 2834 0 0 0 8 2
+// @hydro-local fat32_handle_request req_hdr const*protocol.MessageHeader fat32_core.hydro 2839 1 0 0 8 6
+// @hydro-local fat32_handle_request val_st i32 fat32_core.hydro 2840 0 0 8 4 2
+// @hydro-local fat32_handle_request eff_rights u32 fat32_core.hydro 2847 0 0 16 4 2
+// @hydro-local fat32_handle_request vol_info protocol.VolumeInfo fat32_core.hydro 2849 0 0 24 112 2
+// @hydro-local fat32_handle_request op u16 fat32_core.hydro 2852 1 3 0 2 6
+// @hydro-local fat32_handle_request acc_st i32 fat32_core.hydro 2853 0 0 136 4 2
+// @hydro-local fat32_handle_request pay_ptr const*u8 fat32_core.hydro 2859 0 0 144 8 2
+// @hydro-local fat32_handle_request pay_len u64 fat32_core.hydro 2860 0 0 152 8 2
+// @hydro-local fat32_handle_request rep_pay_ptr *u8 fat32_core.hydro 2861 0 0 160 8 2
+// @hydro-local fat32_handle_request rep_pay_cap u32 fat32_core.hydro 2862 0 0 168 4 2
+// @hydro-local fat32_handle_request fmt_name [5]u8 fat32_core.hydro 2865 0 0 176 5 2
+// @hydro-local fat32_handle_request enc i32 fat32_core.hydro 2871 0 0 184 4 2
+// @hydro-local fat32_handle_request info_sz u32 fat32_core.hydro 2884 0 0 192 4 2
+// @hydro-local fat32_handle_request target_id u64 fat32_core.hydro 2889 0 0 200 8 2
+// @hydro-local fat32_handle_request st i32 fat32_core.hydro 2890 0 0 208 4 2
+// @hydro-local fat32_handle_request rep_h *protocol.MessageHeader fat32_core.hydro 2895 0 0 216 8 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 2901 0 0 224 8 2
+// @hydro-local fat32_handle_request req protocol.OpenChildRequest fat32_core.hydro 2906 0 0 232 32 2
+// @hydro-local fat32_handle_request inline_base const*u8 fat32_core.hydro 2913 0 0 264 8 2
+// @hydro-local fat32_handle_request name_len u64 fat32_core.hydro 2914 0 0 272 8 2
+// @hydro-local fat32_handle_request sp_st i32 fat32_core.hydro 2915 0 0 280 4 2
+// @hydro-local fat32_handle_request name_ptr const*u8 fat32_core.hydro 2915 0 0 288 8 2
+// @hydro-local fat32_handle_request parent_id u64 fat32_core.hydro 2920 0 0 296 8 2
+// @hydro-local fat32_handle_request child_id u64 fat32_core.hydro 2921 0 0 304 8 2
+// @hydro-local fat32_handle_request ost i32 fat32_core.hydro 2922 0 0 312 4 2
+// @hydro-local fat32_handle_request info_sz u32 fat32_core.hydro 2927 0 0 320 4 2
+// @hydro-local fat32_handle_request child_rights u32 fat32_core.hydro 2932 0 0 328 4 2
+// @hydro-local fat32_handle_request gst i32 fat32_core.hydro 2936 0 0 336 4 2
+// @hydro-local fat32_handle_request rep_h *protocol.MessageHeader fat32_core.hydro 2942 0 0 344 8 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 2947 0 0 352 8 2
+// @hydro-local fat32_handle_request req protocol.ListDirectoryRequest fat32_core.hydro 2952 0 0 360 40 2
+// @hydro-local fat32_handle_request dir_id u64 fat32_core.hydro 2958 0 0 400 8 2
+// @hydro-local fat32_handle_request dir_obj *Fat32Object fat32_core.hydro 2959 0 0 408 8 2
+// @hydro-local fat32_handle_request cur_sz u32 fat32_core.hydro 2969 0 0 416 4 2
+// @hydro-local fat32_handle_request entries_buf *u8 fat32_core.hydro 2974 0 0 424 8 2
+// @hydro-local fat32_handle_request entries_cap u32 fat32_core.hydro 2975 0 0 432 4 2
+// @hydro-local fat32_handle_request byte_cursor u64 fat32_core.hydro 2980 0 0 440 8 2
+// @hydro-local fat32_handle_request write_off u32 fat32_core.hydro 2981 0 0 448 4 2
+// @hydro-local fat32_handle_request entry_count u32 fat32_core.hydro 2982 0 0 456 4 2
+// @hydro-local fat32_handle_request exhausted bool fat32_core.hydro 2983 0 0 464 1 2
+// @hydro-local fat32_handle_request scan DirScanEntry fat32_core.hydro 2986 0 0 472 56 2
+// @hydro-local fat32_handle_request next_off u64 fat32_core.hydro 2987 0 0 528 8 2
+// @hydro-local fat32_handle_request sst i32 fat32_core.hydro 2988 0 0 536 4 2
+// @hydro-local fat32_handle_request ist i32 fat32_core.hydro 2998 0 0 544 4 2
+// @hydro-local fat32_handle_request child_obj *Fat32Object fat32_core.hydro 2998 0 0 552 8 2
+// @hydro-local fat32_handle_request spec shim_sdk.DirectoryEntrySpec fat32_core.hydro 3004 0 0 560 40 2
+// @hydro-local fat32_handle_request pst i32 fat32_core.hydro 3013 1 4 0 4 6
+// @hydro-local fat32_handle_request out_cur protocol.DirectoryCursor fat32_core.hydro 3029 0 0 600 16 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 3042 0 0 616 8 2
+// @hydro-local fat32_handle_request req ReadDirectoryEntryNameRequest fat32_core.hydro 3047 0 0 624 48 2
+// @hydro-local fat32_handle_request dir_id u64 fat32_core.hydro 3053 0 0 672 8 2
+// @hydro-local fat32_handle_request dir_obj *Fat32Object fat32_core.hydro 3054 0 0 680 8 2
+// @hydro-local fat32_handle_request cursor u64 fat32_core.hydro 3060 0 0 688 8 2
+// @hydro-local fat32_handle_request found bool fat32_core.hydro 3061 0 0 696 1 2
+// @hydro-local fat32_handle_request scan DirScanEntry fat32_core.hydro 3062 0 0 704 56 2
+// @hydro-local fat32_handle_request next_off u64 fat32_core.hydro 3064 0 0 760 8 2
+// @hydro-local fat32_handle_request sst i32 fat32_core.hydro 3065 0 0 768 4 2
+// @hydro-local fat32_handle_request slice_len u64 fat32_core.hydro 3083 0 0 776 8 2
+// @hydro-local fat32_handle_request src_p const*u8 fat32_core.hydro 3095 0 0 784 8 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 3102 0 0 792 8 2
+// @hydro-local fat32_handle_request req protocol.TransferRequest fat32_core.hydro 3107 0 0 800 64 2
+// @hydro-local fat32_handle_request rep_sz u32 fat32_core.hydro 3113 0 0 864 4 2
+// @hydro-local fat32_handle_request max_data u64 fat32_core.hydro 3118 0 0 872 8 2
+// @hydro-local fat32_handle_request to_req u64 fat32_core.hydro 3122 0 0 880 8 2
+// @hydro-local fat32_handle_request file_id u64 fat32_core.hydro 3126 0 0 888 8 2
+// @hydro-local fat32_handle_request data_dst *u8 fat32_core.hydro 3128 0 0 896 8 2
+// @hydro-local fat32_handle_request bytes_read u64 fat32_core.hydro 3129 0 0 904 8 2
+// @hydro-local fat32_handle_request rst i32 fat32_core.hydro 3130 0 0 912 4 2
+// @hydro-local fat32_handle_request obj *Fat32Object fat32_core.hydro 3135 0 0 920 8 2
+// @hydro-local fat32_handle_request reply protocol.TransferReply fat32_core.hydro 3136 0 0 928 64 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 3154 0 0 992 8 2
+// @hydro-local fat32_handle_request req protocol.TransferRequest fat32_core.hydro 3159 0 0 1000 64 2
+// @hydro-local fat32_handle_request rep_sz u32 fat32_core.hydro 3169 0 0 1064 4 2
+// @hydro-local fat32_handle_request file_id u64 fat32_core.hydro 3174 0 0 1072 8 2
+// @hydro-local fat32_handle_request data_src const*u8 fat32_core.hydro 3176 0 0 1080 8 2
+// @hydro-local fat32_handle_request written u64 fat32_core.hydro 3177 0 0 1088 8 2
+// @hydro-local fat32_handle_request wst i32 fat32_core.hydro 3178 0 0 1096 4 2
+// @hydro-local fat32_handle_request obj *Fat32Object fat32_core.hydro 3183 0 0 1104 8 2
+// @hydro-local fat32_handle_request reply protocol.TransferReply fat32_core.hydro 3184 0 0 1112 64 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 3199 0 0 1176 8 2
+// @hydro-local fat32_handle_request req SetFileSizeRequest fat32_core.hydro 3204 0 0 1184 8 2
+// @hydro-local fat32_handle_request file_id u64 fat32_core.hydro 3206 0 0 1192 8 2
+// @hydro-local fat32_handle_request sst i32 fat32_core.hydro 3207 0 0 1200 4 2
+// @hydro-local fat32_handle_request rep_sz u32 fat32_core.hydro 3212 0 0 1208 4 2
+// @hydro-local fat32_handle_request obj *Fat32Object fat32_core.hydro 3217 0 0 1216 8 2
+// @hydro-local fat32_handle_request reply protocol.TransferReply fat32_core.hydro 3218 0 0 1224 64 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 3231 0 0 1288 8 2
+// @hydro-local fat32_handle_request req protocol.CreateObjectRequest fat32_core.hydro 3236 0 0 1296 32 2
+// @hydro-local fat32_handle_request inline_base const*u8 fat32_core.hydro 3243 0 0 1328 8 2
+// @hydro-local fat32_handle_request name_len u64 fat32_core.hydro 3244 0 0 1336 8 2
+// @hydro-local fat32_handle_request sp_st i32 fat32_core.hydro 3245 0 0 1344 4 2
+// @hydro-local fat32_handle_request name_ptr const*u8 fat32_core.hydro 3245 0 0 1352 8 2
+// @hydro-local fat32_handle_request parent_id u64 fat32_core.hydro 3250 0 0 1360 8 2
+// @hydro-local fat32_handle_request child_id u64 fat32_core.hydro 3251 0 0 1368 8 2
+// @hydro-local fat32_handle_request cst i32 fat32_core.hydro 3252 0 0 1376 4 2
+// @hydro-local fat32_handle_request info_sz u32 fat32_core.hydro 3257 0 0 1384 4 2
+// @hydro-local fat32_handle_request gst i32 fat32_core.hydro 3262 0 0 1392 4 2
+// @hydro-local fat32_handle_request rep_h *protocol.MessageHeader fat32_core.hydro 3268 0 0 1400 8 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 3273 0 0 1408 8 2
+// @hydro-local fat32_handle_request span protocol.NameSpan fat32_core.hydro 3278 0 0 1416 24 2
+// @hydro-local fat32_handle_request inline_base const*u8 fat32_core.hydro 3280 0 0 1440 8 2
+// @hydro-local fat32_handle_request name_len u64 fat32_core.hydro 3281 0 0 1448 8 2
+// @hydro-local fat32_handle_request sp_st i32 fat32_core.hydro 3282 0 0 1456 4 2
+// @hydro-local fat32_handle_request name_ptr const*u8 fat32_core.hydro 3282 0 0 1464 8 2
+// @hydro-local fat32_handle_request parent_id u64 fat32_core.hydro 3287 0 0 1472 8 2
+// @hydro-local fat32_handle_request dst i32 fat32_core.hydro 3288 0 0 1480 4 2
+// @hydro-local fat32_handle_request fixed_sz u64 fat32_core.hydro 3293 0 0 1488 8 2
+// @hydro-local fat32_handle_request req protocol.RenameChildRequest fat32_core.hydro 3298 0 0 1496 64 2
+// @hydro-local fat32_handle_request inline_base const*u8 fat32_core.hydro 3300 0 0 1560 8 2
+// @hydro-local fat32_handle_request inline_len u64 fat32_core.hydro 3301 0 0 1568 8 2
+// @hydro-local fat32_handle_request src_len u64 fat32_core.hydro 3302 0 0 1576 8 2
+// @hydro-local fat32_handle_request s1 i32 fat32_core.hydro 3303 0 0 1584 4 2
+// @hydro-local fat32_handle_request src_ptr const*u8 fat32_core.hydro 3303 0 0 1592 8 2
+// @hydro-local fat32_handle_request dst_len u64 fat32_core.hydro 3308 0 0 1600 8 2
+// @hydro-local fat32_handle_request s2 i32 fat32_core.hydro 3309 0 0 1608 4 2
+// @hydro-local fat32_handle_request dst_ptr const*u8 fat32_core.hydro 3309 0 0 1616 8 2
+// @hydro-local fat32_handle_request rspec RenameSpec fat32_core.hydro 3314 0 0 1624 56 2
+// @hydro-local fat32_handle_request rst i32 fat32_core.hydro 3323 0 0 1680 4 2
+// @hydro-local fat32_handle_request fst i32 fat32_core.hydro 3328 0 0 1688 4 2
+// @loc fat32_core.hydro:2827
 align 4
 fat32_handle_request:
     do
-        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3, a4 @ abi.arg4, a5 @ abi.arg5
+        let a0 @ abi.arg0, a1 @ abi.arg1, a2 @ abi.arg2, a3 @ abi.arg3
         let r0 @ abi.ret0, r1 @ abi.ret1
         let t0 @ abi.t0, t1 @ abi.t1
         let r_s0 @ abi.s0, r_s1 @ abi.s1, r_s2 @ abi.s2, r_s3 @ abi.s3, r_s4 @ abi.s4
-        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l4: u64, l5: u64, l6: u8[112], l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u8[32], l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u8[40], l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u8[56], l44: u64, l45: u64, l46: u64, l47: u64, l48: u8[40], l50: u8[16], l51: u64, l52: u8[48], l53: u64, l54: u64, l55: u64, l56: u64, l57: u8[56], l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u8[64], l64: u64, l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l70: u64, l71: u64, l72: u8[64], l73: u64, l74: u8[64], l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u8[64], l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u8[64], l89: u64, l90: u8[32], l91: u64, l92: u64, l93: u64, l94: u64, l95: u64, l96: u64, l97: u64, l98: u64, l99: u64, l100: u64, l101: u64, l102: u8[24], l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u64, l110: u8[64], l111: u64, l112: u64, l113: u64, l114: u64, l115: u64, l116: u64, l117: u64, l118: u64, l119: u8[56], l120: u64, l121: u64, e0: u64, e1: u64), align 16
+        frame save abi.lr, abi.s0, abi.s1, abi.s2, abi.s3, abi.s4, locals(l2: u64, l4: u64, l5: u64, l6: u8[112], l8: u64, l9: u64, l10: u64, l11: u64, l12: u64, l13: u64, l14: u64, l15: u64, l16: u64, l17: u64, l18: u64, l19: u64, l20: u8[32], l21: u64, l22: u64, l23: u64, l24: u64, l25: u64, l26: u64, l27: u64, l28: u64, l29: u64, l30: u64, l31: u64, l32: u64, l33: u8[40], l34: u64, l35: u64, l36: u64, l37: u64, l38: u64, l39: u64, l40: u64, l41: u64, l42: u64, l43: u8[56], l44: u64, l45: u64, l46: u64, l47: u64, l48: u8[40], l50: u8[16], l51: u64, l52: u8[48], l53: u64, l54: u64, l55: u64, l56: u64, l57: u8[56], l58: u64, l59: u64, l60: u64, l61: u64, l62: u64, l63: u8[64], l64: u64, l65: u64, l66: u64, l67: u64, l68: u64, l69: u64, l70: u64, l71: u64, l72: u8[64], l73: u64, l74: u8[64], l75: u64, l76: u64, l77: u64, l78: u64, l79: u64, l80: u64, l81: u8[64], l82: u64, l83: u64, l84: u64, l85: u64, l86: u64, l87: u64, l88: u8[64], l89: u64, l90: u8[32], l91: u64, l92: u64, l93: u64, l94: u64, l95: u64, l96: u64, l97: u64, l98: u64, l99: u64, l100: u64, l101: u64, l102: u8[24], l103: u64, l104: u64, l105: u64, l106: u64, l107: u64, l108: u64, l109: u64, l110: u8[64], l111: u64, l112: u64, l113: u64, l114: u64, l115: u64, l116: u64, l117: u64, l118: u64, l119: u8[56], l120: u64, l121: u64, e0: u64, e1: u64), outargs 48, align 16
             r_s2 := a0
             r_s1 := a1
+        // @loc fat32_core.hydro:2831
             t0 := r_s2
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            if t0 ~= 0 then
-                goto .L237
+            if t0 == 0 then
+                goto .L255
             end
             t0 := r_s1
-            t1 = 0
-            if t0 == t1 then
-                t0 = 1
-            else
-                t0 = 0
-            end
-            .L237:
             if t0 ~= 0 then
+                goto .L254
+            end
+            .L255:
+        // @loc fat32_core.hydro:2832
             movi @t0, 18446744073709551615
             r0 := t0
             goto .ret
-            end
+            .L254:
+        // @loc fat32_core.hydro:2834
             t0 = 48
             mem64[stack + frame.l2] = t0
-            t0 := r_s1
-            t0 += 20
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2835
+            t0 = mem32[r_s1 + 20]
             t1 = mem64[stack + frame.l2]
             if t0 <u t1 then
+        // @loc fat32_core.hydro:2836
             movi @t0, 18446744073709551598
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            t0 += 8
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2839
+            t0 = mem64[r_s1 + 8]
             r_s0 := t0
-            t0 := r_s0
-            a0 := t0
-            t0 := r_s1
-            t0 += 16
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2840
+            a0 := r_s0
+            t0 = mem32[r_s1 + 16]
             a1 := t0
             invoke shim_sdk.validate_request_header
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l4] = t0
+        // @loc fat32_core.hydro:2841
             t0 = mem64[stack + frame.l4]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2842
+            a0 := r_s1
             t0 = 0
             a1 := t0
-            t0 = mem64[stack + frame.l4]
-            a2 := t0
+            a2 = mem64[stack + frame.l4]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2843
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2847
+            t0 = mem32[r_s1]
             movi @t1, 4294967231
             t0 &= t1
             mem64[stack + frame.l5] = t0
+        // @loc fat32_core.hydro:2849
+        // @loc fat32_core.hydro:2850
             t0 := r_s2
             a0 := t0
-            t0 = mem64[stack + frame.l5]
-            a1 := t0
+            a1 = mem64[stack + frame.l5]
             addr_stack @t0, frame.l6
             a2 := t0
             invoke fat32_build_volume_info
-            t0 := r_s0
-            t0 += 32
-            t0 = mem16[t0]
+        // @loc fat32_core.hydro:2852
+            t0 = mem16[r_s0 + 32]
             r_s3 := t0
-            t0 := r_s3
-            a0 := t0
-            t0 = mem64[stack + frame.l5]
-            a1 := t0
+        // @loc fat32_core.hydro:2853
+            a0 := r_s3
+            a1 = mem64[stack + frame.l5]
             addr_stack @t0, frame.l6
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             a2 := t0
             invoke shim_sdk.check_operation_access
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l8] = t0
+        // @loc fat32_core.hydro:2854
             t0 = mem64[stack + frame.l8]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l8]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2855
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l8]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2856
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            t0 += 8
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2859
+            t0 = mem64[r_s1 + 8]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l2]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l9] = t0
-            t0 := r_s0
-            t0 += 40
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2860
+            t0 = mem32[r_s0 + 40]
             mem64[stack + frame.l10] = t0
-            t0 := r_s1
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2861
+            t0 = mem64[r_s1 + 24]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l2]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l11] = t0
-            t0 := r_s1
-            t0 += 20
-            t0 = mem32[t0]
+        // @loc fat32_core.hydro:2862
+            t0 = mem32[r_s1 + 20]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l2]
             t0:32 := t0:32
@@ -14415,9 +14304,10 @@ fat32_handle_request:
             t0 -= t1
             t0:32 := t0:32
             mem64[stack + frame.l12] = t0
-            t0 := r_s3
-            t1 = 1
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2864
+            if r_s3 == 1 then
+        // @loc fat32_core.hydro:2865
+        // @loc fat32_core.hydro:2866
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 0
@@ -14427,6 +14317,7 @@ fat32_handle_request:
             t0 = 102
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2867
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 1
@@ -14436,6 +14327,7 @@ fat32_handle_request:
             t0 = 97
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2868
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 2
@@ -14445,6 +14337,7 @@ fat32_handle_request:
             t0 = 116
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2869
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 3
@@ -14454,6 +14347,7 @@ fat32_handle_request:
             t0 = 51
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2870
             addr_stack @t0, frame.l13
             mem64[stack + frame.e0] = t0
             t0 = 4
@@ -14463,6 +14357,7 @@ fat32_handle_request:
             t0 = 50
             t1 = mem64[stack + frame.e0]
             mem8[t1] = t0
+        // @loc fat32_core.hydro:2871
             addr_stack @t0, frame.l6
             a0 := t0
             addr_stack @t0, frame.l13
@@ -14471,149 +14366,210 @@ fat32_handle_request:
             t1 = mem64[stack + frame.e0]
             t0 += t1
             a1 := t0
-            t0 = 5
-            a2 := t0
-            t0 = mem64[stack + frame.l11]
-            a3 := t0
+            a2 = 5
+            a3 = mem64[stack + frame.l11]
             t0 = mem64[stack + frame.l12]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke shim_sdk.encode_volume_info_reply
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l14] = t0
+        // @loc fat32_core.hydro:2872
             t0 = mem64[stack + frame.l14]
-            t1 = 0
-            if t0 <s t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l14]
-            a2 := t0
+            if t0 <s 0 then
+        // @loc fat32_core.hydro:2873
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l14]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = 0
-            a2 := t0
+        // @loc fat32_core.hydro:2875
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
             t0 = mem64[stack + frame.l14]
             t0:32 := t0:32
             a3 := t0
             t0 = 0
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 2
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
             end
+        // @loc fat32_core.hydro:2877
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 3
-            if t0 == t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
+        // @loc fat32_core.hydro:2879
+            if r_s3 == 3 then
+        // @loc fat32_core.hydro:2880
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
+            a3 = 0
             t0 = 0
-            a2 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a3 := t0
-            t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2881
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 4
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2883
+            if r_s3 == 4 then
+        // @loc fat32_core.hydro:2884
             t0 = 176
             t0:32 := t0:32
             mem64[stack + frame.l15] = t0
+        // @loc fat32_core.hydro:2885
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l15]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551598
-            a2 := t0
+        // @loc fat32_core.hydro:2886
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2887
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2889
+            t0 = mem64[r_s0 + 16]
             a0 := t0
             invoke resolve_target_id
             t0 := r0
             mem64[stack + frame.l16] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l16]
-            a1 := t0
-            t0 = mem64[stack + frame.l5]
-            a2 := t0
+        // @loc fat32_core.hydro:2890
+            a0 := r_s2
+            a1 = mem64[stack + frame.l16]
+            a2 = mem64[stack + frame.l5]
             t0 = mem64[stack + frame.l11]
             a3 := t0
             invoke fat32_get_object_info
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l17] = t0
+        // @loc fat32_core.hydro:2891
             t0 = mem64[stack + frame.l17]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l17]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2892
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l17]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
             else
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
+        // @loc fat32_core.hydro:2894
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
+            a3 = mem64[stack + frame.l15]
             t0 = 0
-            a2 := t0
-            t0 = mem64[stack + frame.l15]
-            a3 := t0
-            t0 = 0
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 2
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
-            t0 := r_s1
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2895
+            t0 = mem64[r_s1 + 24]
             mem64[stack + frame.l18] = t0
+        // @loc fat32_core.hydro:2896
             t0 = mem64[stack + frame.l18]
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -14621,65 +14577,88 @@ fat32_handle_request:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc fat32_core.hydro:2898
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 2
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2900
+            if r_s3 == 2 then
+        // @loc fat32_core.hydro:2901
             t0 = 32
             mem64[stack + frame.l19] = t0
+        // @loc fat32_core.hydro:2902
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l19]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:2903
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2904
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2906
+        // @loc fat32_core.hydro:2907
             addr_stack @t0, frame.l20
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l19]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l19]
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:2909
             addr_stack @t0, frame.l20
             t0 = mem32[t0]
             t1 = 64
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551613
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2910
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551613
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2911
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2913
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l19]
@@ -14687,13 +14666,14 @@ fat32_handle_request:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l21] = t0
+        // @loc fat32_core.hydro:2914
             t0 = 0
             mem64[stack + frame.l22] = t0
+        // @loc fat32_core.hydro:2915
             addr_stack @t0, frame.l20
             t0 += 8
             a0 := t0
-            t0 = mem64[stack + frame.l21]
-            a1 := t0
+            a1 = mem64[stack + frame.l21]
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l19]
             t0 -= t1
@@ -14701,299 +14681,411 @@ fat32_handle_request:
             addr_stack @t0, frame.l22
             a3 := t0
             invoke resolve_inline_span
-            mem64[stack + frame.l23] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l23] = t0
             mem64[stack + frame.l24] = r1
+        // @loc fat32_core.hydro:2916
             t0 = mem64[stack + frame.l23]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l23]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2917
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l23]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2918
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2920
+            t0 = mem64[r_s0 + 16]
             a0 := t0
             invoke resolve_target_id
             t0 := r0
             mem64[stack + frame.l25] = t0
+        // @loc fat32_core.hydro:2921
             t0 = 0
             mem64[stack + frame.l26] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l25]
-            a1 := t0
-            t0 = mem64[stack + frame.l24]
-            a2 := t0
-            t0 = mem64[stack + frame.l22]
-            a3 := t0
+        // @loc fat32_core.hydro:2922
+            a0 := r_s2
+            a1 = mem64[stack + frame.l25]
+            a2 = mem64[stack + frame.l24]
+            a3 = mem64[stack + frame.l22]
             addr_stack @t0, frame.l26
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke fat32_open_child
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l27] = t0
+        // @loc fat32_core.hydro:2923
             t0 = mem64[stack + frame.l27]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l27]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2924
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l27]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2925
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2927
             t0 = 176
             t0:32 := t0:32
             mem64[stack + frame.l28] = t0
+        // @loc fat32_core.hydro:2928
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l28]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551598
-            a2 := t0
+        // @loc fat32_core.hydro:2929
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2930
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2932
             t0 = mem64[stack + frame.l5]
             mem64[stack + frame.l29] = t0
+        // @loc fat32_core.hydro:2933
             addr_stack @t0, frame.l20
             t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2934
+            addr_stack @t0, frame.l20
+            t0 = mem32[t0]
+            mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l5]
-            a0 := t0
-            addr_stack @t0, frame.l20
-            t0 = mem32[t0]
-            a1 := t0
-            invoke shim_sdk.attenuate_rights
-            t0 := r0
+            mem64[stack + frame.e1] = t0
+            t0 = mem64[stack + frame.e0]
+            t1 := t0
+            t0 = mem64[stack + frame.e1]
+            t0 &= t1
             mem64[stack + frame.l29] = t0
             end
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l26]
-            a1 := t0
-            t0 = mem64[stack + frame.l29]
-            a2 := t0
+        // @loc fat32_core.hydro:2936
+            a0 := r_s2
+            a1 = mem64[stack + frame.l26]
+            a2 = mem64[stack + frame.l29]
             t0 = mem64[stack + frame.l11]
             a3 := t0
             invoke fat32_get_object_info
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l30] = t0
+        // @loc fat32_core.hydro:2937
             t0 = mem64[stack + frame.l30]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l30]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2938
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l30]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2939
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
+        // @loc fat32_core.hydro:2941
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
+            a3 = mem64[stack + frame.l28]
             t0 = 0
-            a2 := t0
-            t0 = mem64[stack + frame.l28]
-            a3 := t0
-            t0 = 0
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 2
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
-            t0 := r_s1
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2942
+            t0 = mem64[r_s1 + 24]
             mem64[stack + frame.l31] = t0
+        // @loc fat32_core.hydro:2943
             t0 = mem64[stack + frame.l31]
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l26]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:2944
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 5
-            if t0 == t1 then
+        // @loc fat32_core.hydro:2946
+            if r_s3 == 5 then
+        // @loc fat32_core.hydro:2947
             t0 = 40
             mem64[stack + frame.l32] = t0
+        // @loc fat32_core.hydro:2948
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l32]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:2949
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2950
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2952
+        // @loc fat32_core.hydro:2953
             addr_stack @t0, frame.l33
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l32]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l32]
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:2954
             addr_stack @t0, frame.l33
             t0 += 16
             t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551600
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2955
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551600
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2956
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:2958
+            t0 = mem64[r_s0 + 16]
             a0 := t0
             invoke resolve_target_id
             t0 := r0
             mem64[stack + frame.l34] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l34]
-            a1 := t0
+        // @loc fat32_core.hydro:2959
+            a0 := r_s2
+            a1 = mem64[stack + frame.l34]
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l35] = t0
+        // @loc fat32_core.hydro:2960
             t0 = mem64[stack + frame.l35]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551607
-            a2 := t0
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2961
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551607
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2962
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2964
             t0 = mem64[stack + frame.l35]
-            t0 += 52
-            t0 = mem16[t0]
-            t1 = 1
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+            t0 = mem16[t0 + 52]
+            if t0 ~= 1 then
+        // @loc fat32_core.hydro:2965
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2966
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2969
             t0 = 16
             t0:32 := t0:32
             mem64[stack + frame.l36] = t0
+        // @loc fat32_core.hydro:2970
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l36]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551598
-            a2 := t0
+        // @loc fat32_core.hydro:2971
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2972
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2974
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l36]
@@ -15001,11 +15093,13 @@ fat32_handle_request:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l37] = t0
+        // @loc fat32_core.hydro:2975
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l36]
             t0 -= t1
             t0:32 := t0:32
             mem64[stack + frame.l38] = t0
+        // @loc fat32_core.hydro:2976
             t0 = mem64[stack + frame.l38]
             mem64[stack + frame.e0] = t0
             t0 = 3840
@@ -15015,114 +15109,149 @@ fat32_handle_request:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
+        // @loc fat32_core.hydro:2977
             t0 = 3840
             t1 = mem64[stack + frame.l36]
             t0 -= t1
             t0:32 := t0:32
             mem64[stack + frame.l38] = t0
             end
+        // @loc fat32_core.hydro:2980
             addr_stack @t0, frame.l33
             t0 = mem64[t0]
             mem64[stack + frame.l39] = t0
+        // @loc fat32_core.hydro:2981
             t0 = 0
             mem64[stack + frame.l40] = t0
+        // @loc fat32_core.hydro:2982
             t0 = 0
             mem64[stack + frame.l41] = t0
+        // @loc fat32_core.hydro:2983
             t0 = 0
             mem64[stack + frame.l42] = t0
-            .L238:
-            t0 = 1
-            if t0 == 0 then
-                goto .L239
-            end
+        // @loc fat32_core.hydro:2985
+            .L256:
+        // @loc fat32_core.hydro:2986
+        // @loc fat32_core.hydro:2987
             t0 = 0
             mem64[stack + frame.l44] = t0
-            t0 := r_s2
-            a0 := t0
+        // @loc fat32_core.hydro:2988
+            a0 := r_s2
             t0 = mem64[stack + frame.l35]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             a1 := t0
-            t0 = mem64[stack + frame.l39]
-            a2 := t0
+            a2 = mem64[stack + frame.l39]
             addr_stack @t0, frame.l43
             a3 := t0
             addr_stack @t0, frame.l44
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke scan_directory_next
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l45] = t0
+        // @loc fat32_core.hydro:2989
             t0 = mem64[stack + frame.l45]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l45]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:2990
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l45]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:2991
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:2993
             addr_stack @t0, frame.l43
             t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
+        // @loc fat32_core.hydro:2994
             t0 = 1
             mem64[stack + frame.l42] = t0
-            goto .L239
+        // @loc fat32_core.hydro:2995
+            goto .L257
             end
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l34]
-            a1 := t0
+        // @loc fat32_core.hydro:2998
+            a0 := r_s2
+            a1 = mem64[stack + frame.l34]
             addr_stack @t0, frame.l43
             a2 := t0
             invoke intern_object
-            mem64[stack + frame.l46] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l46] = t0
             mem64[stack + frame.l47] = r1
+        // @loc fat32_core.hydro:2999
             t0 = mem64[stack + frame.l46]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l46]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3000
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l46]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3001
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3004
+        // @loc fat32_core.hydro:3005
             addr_stack @t0, frame.l48
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l47]
             t0 = mem64[t0]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3006
             addr_stack @t0, frame.l48
             t0 += 8
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l43
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3007
             addr_stack @t0, frame.l48
             t0 += 16
             mem64[stack + frame.e0] = t0
@@ -15135,106 +15264,134 @@ fat32_handle_request:
             t0 += t1
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3008
             addr_stack @t0, frame.l48
             t0 += 24
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l43
-            t0 += 36
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 36]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3009
             addr_stack @t0, frame.l48
             t0 += 32
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l43
-            t0 += 32
-            t0 = mem16[t0]
+            t0 = mem16[t0 + 32]
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:3010
             addr_stack @t0, frame.l48
             t0 += 34
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem16[t1] = t0
+        // @loc fat32_core.hydro:3011
             addr_stack @t0, frame.l48
             t0 += 36
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l37]
-            a0 := t0
-            t0 = mem64[stack + frame.l38]
-            a1 := t0
+        // @loc fat32_core.hydro:3013
+            a0 = mem64[stack + frame.l37]
+            a1 = mem64[stack + frame.l38]
             addr_stack @t0, frame.l40
             a2 := t0
             addr_stack @t0, frame.l48
             a3 := t0
             invoke shim_sdk.pack_directory_entry
             t0 := r0
+            t0 = sext32(t0)
             r_s4 := t0
-            t0 := r_s4
-            movi @t1, 18446744073709551598
-            if t0 == t1 then
-            t0 = mem64[stack + frame.l41]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
+        // @loc fat32_core.hydro:3014
             movi @t0, 18446744073709551598
-            a2 := t0
+            if r_s4 == t0 then
+        // @loc fat32_core.hydro:3015
+            t0 = mem64[stack + frame.l41]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:3016
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3017
             t0 = 0
             r0 := t0
             goto .ret
             end
-            goto .L239
+        // @loc fat32_core.hydro:3019
+            goto .L257
             else
-            t0 := r_s4
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 := r_s4
-            a2 := t0
+        // @loc fat32_core.hydro:3020
+            if r_s4 ~= 0 then
+        // @loc fat32_core.hydro:3021
+            a0 := r_s1
+            a1 := r_s0
+            a2 := r_s4
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3022
             t0 = 0
             r0 := t0
             goto .ret
             end
             end
+        // @loc fat32_core.hydro:3025
             t0 = mem64[stack + frame.l41]
             t0 += 1
             t0:32 := t0:32
             mem64[stack + frame.l41] = t0
+        // @loc fat32_core.hydro:3026
             t0 = mem64[stack + frame.l44]
             mem64[stack + frame.l39] = t0
-            goto .L238
-            .L239:
+            goto .L256
+            .L257:
+        // @loc fat32_core.hydro:3029
+        // @loc fat32_core.hydro:3030
             t0 = mem64[stack + frame.l42]
             if t0 ~= 0 then
+        // @loc fat32_core.hydro:3031
             addr_stack @t0, frame.l50
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3032
             addr_stack @t0, frame.l50
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -15242,11 +15399,13 @@ fat32_handle_request:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             else
+        // @loc fat32_core.hydro:3034
             addr_stack @t0, frame.l50
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l39]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3035
             addr_stack @t0, frame.l50
             t0 += 8
             mem64[stack + frame.e0] = t0
@@ -15254,275 +15413,358 @@ fat32_handle_request:
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
-            t0 = mem64[stack + frame.l11]
-            a0 := t0
+        // @loc fat32_core.hydro:3037
+            a0 = mem64[stack + frame.l11]
             addr_stack @t0, frame.l50
             a1 := t0
             t0 = mem64[stack + frame.l36]
             a2 := t0
             invoke crypto.copy_bytes
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = 0
-            a2 := t0
+        // @loc fat32_core.hydro:3038
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
             t0 = mem64[stack + frame.l36]
             t1 = mem64[stack + frame.l40]
             t0 += t1
             t0:32 := t0:32
             a3 := t0
             t0 = mem64[stack + frame.l41]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 2
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3039
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 8
-            if t0 == t1 then
+        // @loc fat32_core.hydro:3041
+            if r_s3 == 8 then
+        // @loc fat32_core.hydro:3042
             t0 = 48
             mem64[stack + frame.l51] = t0
+        // @loc fat32_core.hydro:3043
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l51]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:3044
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3045
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3047
+        // @loc fat32_core.hydro:3048
             addr_stack @t0, frame.l52
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l51]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l51]
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:3049
             addr_stack @t0, frame.l52
             t0 += 24
             t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551600
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3050
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551600
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3051
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:3053
+            t0 = mem64[r_s0 + 16]
             a0 := t0
             invoke resolve_target_id
             t0 := r0
             mem64[stack + frame.l53] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l53]
-            a1 := t0
+        // @loc fat32_core.hydro:3054
+            a0 := r_s2
+            a1 = mem64[stack + frame.l53]
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l54] = t0
+        // @loc fat32_core.hydro:3055
             t0 = mem64[stack + frame.l54]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551607
-            a2 := t0
+            if t0 == 0 then
+        // @loc fat32_core.hydro:3056
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551607
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3057
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3060
             t0 = 0
             mem64[stack + frame.l55] = t0
+        // @loc fat32_core.hydro:3061
             t0 = 0
             mem64[stack + frame.l56] = t0
-            .L240:
+        // @loc fat32_core.hydro:3062
+        // @loc fat32_core.hydro:3063
+            .L258:
             t0 = mem64[stack + frame.l55]
             movi @t1, 2097152
             if t0 >=u t1 then
-                goto .L241
+                goto .L259
             end
+        // @loc fat32_core.hydro:3064
             t0 = 0
             mem64[stack + frame.l58] = t0
-            t0 := r_s2
-            a0 := t0
+        // @loc fat32_core.hydro:3065
+            a0 := r_s2
             t0 = mem64[stack + frame.l54]
-            t0 += 44
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 44]
             a1 := t0
-            t0 = mem64[stack + frame.l55]
-            a2 := t0
+            a2 = mem64[stack + frame.l55]
             addr_stack @t0, frame.l57
             a3 := t0
             addr_stack @t0, frame.l58
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             invoke scan_directory_next
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l59] = t0
+        // @loc fat32_core.hydro:3066
             t0 = mem64[stack + frame.l59]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l59]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3067
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l59]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3068
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3070
             addr_stack @t0, frame.l57
             t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
-            goto .L241
+            if t0 == 0 then
+        // @loc fat32_core.hydro:3071
+            goto .L259
             end
+        // @loc fat32_core.hydro:3073
             addr_stack @t0, frame.l57
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l52
             t0 = mem64[t0]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 == t1 then
+        // @loc fat32_core.hydro:3074
             t0 = 1
             mem64[stack + frame.l56] = t0
-            goto .L241
+        // @loc fat32_core.hydro:3075
+            goto .L259
             end
+        // @loc fat32_core.hydro:3077
             t0 = mem64[stack + frame.l58]
             mem64[stack + frame.l55] = t0
-            goto .L240
-            .L241:
+            goto .L258
+            .L259:
+        // @loc fat32_core.hydro:3079
             t0 = mem64[stack + frame.l56]
-            if t0 == 0 then
-                t0 = 1
-            else
-                t0 = 0
-            end
             if t0 ~= 0 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551607
-            a2 := t0
+                goto .L260
+            end
+        // @loc fat32_core.hydro:3080
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551607
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3081
             t0 = 0
             r0 := t0
             goto .ret
-            end
+            .L260:
+        // @loc fat32_core.hydro:3083
             t0 = 0
             mem64[stack + frame.l60] = t0
+        // @loc fat32_core.hydro:3084
             addr_stack @t0, frame.l52
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l57
-            t0 += 36
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 36]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 <u t1 then
+        // @loc fat32_core.hydro:3085
             addr_stack @t0, frame.l57
-            t0 += 36
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 36]
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l52
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 -= t1
             mem64[stack + frame.l60] = t0
+        // @loc fat32_core.hydro:3086
             addr_stack @t0, frame.l52
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             t1 = mem64[stack + frame.l60]
             if t0 <u t1 then
+        // @loc fat32_core.hydro:3087
             addr_stack @t0, frame.l52
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 16]
             mem64[stack + frame.l60] = t0
             end
             end
+        // @loc fat32_core.hydro:3090
             t0 = mem64[stack + frame.l60]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l12]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551598
-            a2 := t0
+        // @loc fat32_core.hydro:3091
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3092
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3094
             t0 = mem64[stack + frame.l60]
-            t1 = 0
-            if t0 >u t1 then
+            if t0 >u 0 then
+        // @loc fat32_core.hydro:3095
             t0 := r_s2
             t1 = 49784
             t0 += t1
@@ -15532,122 +15774,163 @@ fat32_handle_request:
             t0 += t1
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l52
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l61] = t0
-            t0 = mem64[stack + frame.l11]
-            a0 := t0
-            t0 = mem64[stack + frame.l61]
-            a1 := t0
-            t0 = mem64[stack + frame.l60]
-            a2 := t0
+        // @loc fat32_core.hydro:3096
+            a0 = mem64[stack + frame.l11]
+            a1 = mem64[stack + frame.l61]
+            a2 = mem64[stack + frame.l60]
             invoke crypto.copy_bytes
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = 0
-            a2 := t0
+        // @loc fat32_core.hydro:3098
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
             t0 = mem64[stack + frame.l60]
             t0:32 := t0:32
             a3 := t0
             addr_stack @t0, frame.l57
-            t0 += 36
-            t0 = mem32[t0]
-            a4 := t0
+            t0 = mem32[t0 + 36]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 2
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3099
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 6
-            if t0 == t1 then
+        // @loc fat32_core.hydro:3101
+            if r_s3 == 6 then
+        // @loc fat32_core.hydro:3102
             t0 = 64
             mem64[stack + frame.l62] = t0
+        // @loc fat32_core.hydro:3103
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l62]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:3104
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3105
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3107
+        // @loc fat32_core.hydro:3108
             addr_stack @t0, frame.l63
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l62]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l62]
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:3109
             addr_stack @t0, frame.l63
-            t0 += 48
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551600
-            a2 := t0
+            t0 = mem32[t0 + 48]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3110
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551600
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3111
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3113
             t0 = 64
             t0:32 := t0:32
             mem64[stack + frame.l64] = t0
+        // @loc fat32_core.hydro:3114
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l64]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551598
-            a2 := t0
+        // @loc fat32_core.hydro:3115
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3116
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3118
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l64]
             t0 -= t1
             t0:32 := t0:32
             mem64[stack + frame.l65] = t0
+        // @loc fat32_core.hydro:3119
             t0 = mem64[stack + frame.l65]
             mem64[stack + frame.e0] = t0
             t0 = 3840
@@ -15657,34 +15940,36 @@ fat32_handle_request:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
+        // @loc fat32_core.hydro:3120
             t0 = 3840
             t1 = mem64[stack + frame.l64]
             t0 -= t1
             t0:32 := t0:32
             mem64[stack + frame.l65] = t0
             end
+        // @loc fat32_core.hydro:3122
             addr_stack @t0, frame.l63
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 40]
             mem64[stack + frame.l66] = t0
+        // @loc fat32_core.hydro:3123
             t0 = mem64[stack + frame.l66]
             t1 = mem64[stack + frame.l65]
             if t0 >u t1 then
+        // @loc fat32_core.hydro:3124
             t0 = mem64[stack + frame.l65]
             mem64[stack + frame.l66] = t0
             end
+        // @loc fat32_core.hydro:3126
             addr_stack @t0, frame.l63
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             mem64[stack + frame.l67] = t0
+        // @loc fat32_core.hydro:3127
             t0 = mem64[stack + frame.l67]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            if t0 == 0 then
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.l67] = t0
             end
+        // @loc fat32_core.hydro:3128
             t0 = mem64[stack + frame.l11]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l64]
@@ -15692,112 +15977,134 @@ fat32_handle_request:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l68] = t0
+        // @loc fat32_core.hydro:3129
             t0 = 0
             mem64[stack + frame.l69] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l67]
-            a1 := t0
+        // @loc fat32_core.hydro:3130
+            a0 := r_s2
+            a1 = mem64[stack + frame.l67]
             addr_stack @t0, frame.l63
-            t0 += 24
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 24]
             a2 := t0
-            t0 = mem64[stack + frame.l68]
-            a3 := t0
+            a3 = mem64[stack + frame.l68]
             t0 = mem64[stack + frame.l66]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             addr_stack @t0, frame.l69
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke fat32_read_bytes
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l70] = t0
+        // @loc fat32_core.hydro:3131
             t0 = mem64[stack + frame.l70]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l70]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3132
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l70]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3133
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l67]
-            a1 := t0
+        // @loc fat32_core.hydro:3135
+            a0 := r_s2
+            a1 = mem64[stack + frame.l67]
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l71] = t0
+        // @loc fat32_core.hydro:3136
+        // @loc fat32_core.hydro:3137
             addr_stack @t0, frame.l72
             a0 := t0
             t0 = mem64[stack + frame.l64]
             a1 := t0
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:3138
             addr_stack @t0, frame.l72
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l63
             t0 = mem64[t0]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3139
             addr_stack @t0, frame.l72
             t0 = mem64[t0]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             addr_stack @t0, frame.l72
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc fat32_core.hydro:3140
             addr_stack @t0, frame.l72
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l69]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3141
             t0 = mem64[stack + frame.l71]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3142
             addr_stack @t0, frame.l72
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l71]
-            t0 += 48
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 48]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3143
             addr_stack @t0, frame.l72
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l71]
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 32]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3144
             addr_stack @t0, frame.l63
-            t0 += 24
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 24]
             t1 = mem64[stack + frame.l69]
             t0 += t1
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l71]
-            t0 += 48
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 48]
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >=u t1 then
+        // @loc fat32_core.hydro:3145
             addr_stack @t0, frame.l72
             t0 += 36
             mem64[stack + frame.e0] = t0
@@ -15806,25 +16113,24 @@ fat32_handle_request:
             mem32[t1] = t0
             end
             end
+        // @loc fat32_core.hydro:3148
             addr_stack @t0, frame.l72
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l11]
-            a0 := t0
+        // @loc fat32_core.hydro:3149
+            a0 = mem64[stack + frame.l11]
             addr_stack @t0, frame.l72
             a1 := t0
             t0 = mem64[stack + frame.l64]
             a2 := t0
             invoke crypto.copy_bytes
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = 0
-            a2 := t0
+        // @loc fat32_core.hydro:3150
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
             t0 = mem64[stack + frame.l64]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l69]
@@ -15835,71 +16141,104 @@ fat32_handle_request:
             t0:32 := t0:32
             a3 := t0
             t0 = 0
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 2
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3151
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 16
-            if t0 == t1 then
+        // @loc fat32_core.hydro:3153
+            if r_s3 == 16 then
+        // @loc fat32_core.hydro:3154
             t0 = 64
             mem64[stack + frame.l73] = t0
+        // @loc fat32_core.hydro:3155
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l73]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:3156
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3157
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3159
+        // @loc fat32_core.hydro:3160
             addr_stack @t0, frame.l74
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l73]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l73]
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:3161
             addr_stack @t0, frame.l74
-            t0 += 48
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551600
-            a2 := t0
+            t0 = mem32[t0 + 48]
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3162
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551600
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3163
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3165
             addr_stack @t0, frame.l74
-            t0 += 40
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 40]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l73]
@@ -15907,58 +16246,79 @@ fat32_handle_request:
             t1 := t0
             t0 = mem64[stack + frame.e0]
             if t0 >u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:3166
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3167
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3169
             t0 = 64
             t0:32 := t0:32
             mem64[stack + frame.l75] = t0
+        // @loc fat32_core.hydro:3170
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l75]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551598
-            a2 := t0
+        // @loc fat32_core.hydro:3171
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3172
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3174
             addr_stack @t0, frame.l74
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 8]
             mem64[stack + frame.l76] = t0
+        // @loc fat32_core.hydro:3175
             t0 = mem64[stack + frame.l76]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            if t0 == 0 then
+            t0 = mem64[r_s0 + 16]
             mem64[stack + frame.l76] = t0
             end
+        // @loc fat32_core.hydro:3176
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l73]
@@ -15966,350 +16326,446 @@ fat32_handle_request:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l77] = t0
+        // @loc fat32_core.hydro:3177
             t0 = 0
             mem64[stack + frame.l78] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l76]
-            a1 := t0
+        // @loc fat32_core.hydro:3178
+            a0 := r_s2
+            a1 = mem64[stack + frame.l76]
             addr_stack @t0, frame.l74
-            t0 += 24
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 24]
             a2 := t0
-            t0 = mem64[stack + frame.l77]
-            a3 := t0
+            a3 = mem64[stack + frame.l77]
             addr_stack @t0, frame.l74
-            t0 += 40
-            t0 = mem64[t0]
-            a4 := t0
+            t0 = mem64[t0 + 40]
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             addr_stack @t0, frame.l78
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke fat32_write_bytes
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l79] = t0
+        // @loc fat32_core.hydro:3179
             t0 = mem64[stack + frame.l79]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l79]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3180
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l79]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3181
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l76]
-            a1 := t0
+        // @loc fat32_core.hydro:3183
+            a0 := r_s2
+            a1 = mem64[stack + frame.l76]
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l80] = t0
+        // @loc fat32_core.hydro:3184
+        // @loc fat32_core.hydro:3185
             addr_stack @t0, frame.l81
             a0 := t0
             t0 = mem64[stack + frame.l75]
             a1 := t0
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:3186
             addr_stack @t0, frame.l81
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l74
             t0 = mem64[t0]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3187
             addr_stack @t0, frame.l81
             t0 = mem64[t0]
-            t1 = 0
-            if t0 == t1 then
+            if t0 == 0 then
             addr_stack @t0, frame.l81
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc fat32_core.hydro:3188
             addr_stack @t0, frame.l81
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l78]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3189
             t0 = mem64[stack + frame.l80]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3190
             addr_stack @t0, frame.l81
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l80]
-            t0 += 48
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 48]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3191
             addr_stack @t0, frame.l81
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l80]
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 32]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc fat32_core.hydro:3193
             addr_stack @t0, frame.l81
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l11]
-            a0 := t0
+        // @loc fat32_core.hydro:3194
+            a0 = mem64[stack + frame.l11]
             addr_stack @t0, frame.l81
             a1 := t0
             t0 = mem64[stack + frame.l75]
             a2 := t0
             invoke crypto.copy_bytes
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
+        // @loc fat32_core.hydro:3195
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
+            a3 = mem64[stack + frame.l75]
             t0 = 0
-            a2 := t0
-            t0 = mem64[stack + frame.l75]
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3196
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 17
-            if t0 == t1 then
+        // @loc fat32_core.hydro:3198
+            if r_s3 == 17 then
+        // @loc fat32_core.hydro:3199
             t0 = 8
             mem64[stack + frame.l82] = t0
+        // @loc fat32_core.hydro:3200
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l82]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:3201
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3202
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3204
+        // @loc fat32_core.hydro:3205
             addr_stack @t0, frame.l83
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l82]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l82]
             invoke crypto.copy_bytes
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:3206
+            t0 = mem64[r_s0 + 16]
             a0 := t0
             invoke resolve_target_id
             t0 := r0
             mem64[stack + frame.l84] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l84]
-            a1 := t0
+        // @loc fat32_core.hydro:3207
+            a0 := r_s2
+            a1 = mem64[stack + frame.l84]
             addr_stack @t0, frame.l83
             t0 = mem64[t0]
             a2 := t0
             invoke fat32_set_file_size
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l85] = t0
+        // @loc fat32_core.hydro:3208
             t0 = mem64[stack + frame.l85]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l85]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3209
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l85]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3210
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3212
             t0 = 64
             t0:32 := t0:32
             mem64[stack + frame.l86] = t0
+        // @loc fat32_core.hydro:3213
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l86]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551598
-            a2 := t0
+        // @loc fat32_core.hydro:3214
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3215
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l84]
-            a1 := t0
+        // @loc fat32_core.hydro:3217
+            a0 := r_s2
+            a1 = mem64[stack + frame.l84]
             invoke find_object_by_id
             t0 := r0
             mem64[stack + frame.l87] = t0
+        // @loc fat32_core.hydro:3218
+        // @loc fat32_core.hydro:3219
             addr_stack @t0, frame.l88
             a0 := t0
             t0 = mem64[stack + frame.l86]
             a1 := t0
             invoke crypto.zero_bytes
+        // @loc fat32_core.hydro:3220
             addr_stack @t0, frame.l88
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 8
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 8]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3221
             t0 = mem64[stack + frame.l87]
-            t1 = 0
-            if t0 ~= t1 then
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3222
             addr_stack @t0, frame.l88
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l87]
-            t0 += 48
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 48]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3223
             addr_stack @t0, frame.l88
             t0 += 24
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l87]
-            t0 += 32
-            t0 = mem64[t0]
+            t0 = mem64[t0 + 32]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
             end
+        // @loc fat32_core.hydro:3225
             addr_stack @t0, frame.l88
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 = mem64[stack + frame.l11]
-            a0 := t0
+        // @loc fat32_core.hydro:3226
+            a0 = mem64[stack + frame.l11]
             addr_stack @t0, frame.l88
             a1 := t0
             t0 = mem64[stack + frame.l86]
             a2 := t0
             invoke crypto.copy_bytes
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
+        // @loc fat32_core.hydro:3227
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
+            a3 = mem64[stack + frame.l86]
             t0 = 0
-            a2 := t0
-            t0 = mem64[stack + frame.l86]
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3228
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 18
-            if t0 == t1 then
+        // @loc fat32_core.hydro:3230
+            if r_s3 == 18 then
+        // @loc fat32_core.hydro:3231
             t0 = 32
             mem64[stack + frame.l89] = t0
+        // @loc fat32_core.hydro:3232
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l89]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:3233
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3234
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3236
+        // @loc fat32_core.hydro:3237
             addr_stack @t0, frame.l90
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l89]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l89]
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:3239
             addr_stack @t0, frame.l90
-            t0 += 4
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 4]
             t1 = 64
             t0 &= t1
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551613
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3240
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551613
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3241
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3243
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l89]
@@ -16317,13 +16773,14 @@ fat32_handle_request:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l91] = t0
+        // @loc fat32_core.hydro:3244
             t0 = 0
             mem64[stack + frame.l92] = t0
+        // @loc fat32_core.hydro:3245
             addr_stack @t0, frame.l90
             t0 += 8
             a0 := t0
-            t0 = mem64[stack + frame.l91]
-            a1 := t0
+            a1 = mem64[stack + frame.l91]
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l89]
             t0 -= t1
@@ -16331,186 +16788,262 @@ fat32_handle_request:
             addr_stack @t0, frame.l92
             a3 := t0
             invoke resolve_inline_span
-            mem64[stack + frame.l93] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l93] = t0
             mem64[stack + frame.l94] = r1
+        // @loc fat32_core.hydro:3246
             t0 = mem64[stack + frame.l93]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l93]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3247
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l93]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3248
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:3250
+            t0 = mem64[r_s0 + 16]
             a0 := t0
             invoke resolve_target_id
             t0 := r0
             mem64[stack + frame.l95] = t0
+        // @loc fat32_core.hydro:3251
             t0 = 0
             mem64[stack + frame.l96] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l95]
-            a1 := t0
+        // @loc fat32_core.hydro:3252
+            a0 := r_s2
+            a1 = mem64[stack + frame.l95]
             addr_stack @t0, frame.l90
             t0 = mem16[t0]
             a2 := t0
-            t0 = mem64[stack + frame.l94]
-            a3 := t0
+            a3 = mem64[stack + frame.l94]
             t0 = mem64[stack + frame.l92]
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             addr_stack @t0, frame.l96
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke fat32_create_object
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l97] = t0
+        // @loc fat32_core.hydro:3253
             t0 = mem64[stack + frame.l97]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l97]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3254
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l97]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3255
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3257
             t0 = 176
             t0:32 := t0:32
             mem64[stack + frame.l98] = t0
+        // @loc fat32_core.hydro:3258
             t0 = mem64[stack + frame.l12]
             t1 = mem64[stack + frame.l98]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551598
-            a2 := t0
+        // @loc fat32_core.hydro:3259
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551598
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3260
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l96]
-            a1 := t0
-            t0 = mem64[stack + frame.l5]
-            a2 := t0
+        // @loc fat32_core.hydro:3262
+            a0 := r_s2
+            a1 = mem64[stack + frame.l96]
+            a2 = mem64[stack + frame.l5]
             t0 = mem64[stack + frame.l11]
             a3 := t0
             invoke fat32_get_object_info
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l99] = t0
+        // @loc fat32_core.hydro:3263
             t0 = mem64[stack + frame.l99]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l99]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3264
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l99]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3265
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
+        // @loc fat32_core.hydro:3267
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
+            a3 = mem64[stack + frame.l98]
             t0 = 0
-            a2 := t0
-            t0 = mem64[stack + frame.l98]
-            a3 := t0
-            t0 = 0
-            a4 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 2
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
-            t0 := r_s1
-            t0 += 24
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:3268
+            t0 = mem64[r_s1 + 24]
             mem64[stack + frame.l100] = t0
+        // @loc fat32_core.hydro:3269
             t0 = mem64[stack + frame.l100]
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l96]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3270
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 19
-            if t0 == t1 then
+        // @loc fat32_core.hydro:3272
+            if r_s3 == 19 then
+        // @loc fat32_core.hydro:3273
             t0 = 24
             mem64[stack + frame.l101] = t0
+        // @loc fat32_core.hydro:3274
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l101]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:3275
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3276
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3278
+        // @loc fat32_core.hydro:3279
             addr_stack @t0, frame.l102
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l101]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l101]
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:3280
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l101]
@@ -16518,12 +17051,13 @@ fat32_handle_request:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l103] = t0
+        // @loc fat32_core.hydro:3281
             t0 = 0
             mem64[stack + frame.l104] = t0
+        // @loc fat32_core.hydro:3282
             addr_stack @t0, frame.l102
             a0 := t0
-            t0 = mem64[stack + frame.l103]
-            a1 := t0
+            a1 = mem64[stack + frame.l103]
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l101]
             t0 -= t1
@@ -16531,95 +17065,126 @@ fat32_handle_request:
             addr_stack @t0, frame.l104
             a3 := t0
             invoke resolve_inline_span
-            mem64[stack + frame.l105] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l105] = t0
             mem64[stack + frame.l106] = r1
+        // @loc fat32_core.hydro:3283
             t0 = mem64[stack + frame.l105]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l105]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3284
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l105]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3285
             t0 = 0
             r0 := t0
             goto .ret
             end
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+        // @loc fat32_core.hydro:3287
+            t0 = mem64[r_s0 + 16]
             a0 := t0
             invoke resolve_target_id
             t0 := r0
             mem64[stack + frame.l107] = t0
-            t0 := r_s2
-            a0 := t0
-            t0 = mem64[stack + frame.l107]
-            a1 := t0
-            t0 = mem64[stack + frame.l106]
-            a2 := t0
-            t0 = mem64[stack + frame.l104]
-            a3 := t0
+        // @loc fat32_core.hydro:3288
+            a0 := r_s2
+            a1 = mem64[stack + frame.l107]
+            a2 = mem64[stack + frame.l106]
+            a3 = mem64[stack + frame.l104]
             invoke fat32_delete_child
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l108] = t0
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l108]
-            a2 := t0
+        // @loc fat32_core.hydro:3289
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l108]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3290
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 20
-            if t0 == t1 then
+        // @loc fat32_core.hydro:3292
+            if r_s3 == 20 then
+        // @loc fat32_core.hydro:3293
             t0 = 64
             mem64[stack + frame.l109] = t0
+        // @loc fat32_core.hydro:3294
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l109]
             if t0 <u t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551615
-            a2 := t0
+        // @loc fat32_core.hydro:3295
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551615
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3296
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3298
+        // @loc fat32_core.hydro:3299
             addr_stack @t0, frame.l110
             a0 := t0
-            t0 = mem64[stack + frame.l9]
-            a1 := t0
-            t0 = mem64[stack + frame.l109]
-            a2 := t0
+            a1 = mem64[stack + frame.l9]
+            a2 = mem64[stack + frame.l109]
             invoke crypto.copy_bytes
+        // @loc fat32_core.hydro:3300
             t0 = mem64[stack + frame.l9]
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l109]
@@ -16627,100 +17192,128 @@ fat32_handle_request:
             t0 = mem64[stack + frame.e0]
             t0 += t1
             mem64[stack + frame.l111] = t0
+        // @loc fat32_core.hydro:3301
             t0 = mem64[stack + frame.l10]
             t1 = mem64[stack + frame.l109]
             t0 -= t1
             mem64[stack + frame.l112] = t0
+        // @loc fat32_core.hydro:3302
             t0 = 0
             mem64[stack + frame.l113] = t0
+        // @loc fat32_core.hydro:3303
             addr_stack @t0, frame.l110
             t0 += 16
             a0 := t0
-            t0 = mem64[stack + frame.l111]
-            a1 := t0
-            t0 = mem64[stack + frame.l112]
-            a2 := t0
+            a1 = mem64[stack + frame.l111]
+            a2 = mem64[stack + frame.l112]
             addr_stack @t0, frame.l113
             a3 := t0
             invoke resolve_inline_span
-            mem64[stack + frame.l114] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l114] = t0
             mem64[stack + frame.l115] = r1
+        // @loc fat32_core.hydro:3304
             t0 = mem64[stack + frame.l114]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l114]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3305
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l114]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3306
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3308
             t0 = 0
             mem64[stack + frame.l116] = t0
+        // @loc fat32_core.hydro:3309
             addr_stack @t0, frame.l110
             t0 += 40
             a0 := t0
-            t0 = mem64[stack + frame.l111]
-            a1 := t0
-            t0 = mem64[stack + frame.l112]
-            a2 := t0
+            a1 = mem64[stack + frame.l111]
+            a2 = mem64[stack + frame.l112]
             addr_stack @t0, frame.l116
             a3 := t0
             invoke resolve_inline_span
-            mem64[stack + frame.l117] = r0
+            t0 := r0
+            t0 = sext32(t0)
+            mem64[stack + frame.l117] = t0
             mem64[stack + frame.l118] = r1
+        // @loc fat32_core.hydro:3310
             t0 = mem64[stack + frame.l117]
-            t1 = 0
-            if t0 ~= t1 then
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l117]
-            a2 := t0
+            if t0 ~= 0 then
+        // @loc fat32_core.hydro:3311
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l117]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3312
             t0 = 0
             r0 := t0
             goto .ret
             end
+        // @loc fat32_core.hydro:3314
+        // @loc fat32_core.hydro:3315
             addr_stack @t0, frame.l119
             mem64[stack + frame.e0] = t0
-            t0 := r_s0
-            t0 += 16
-            t0 = mem64[t0]
+            t0 = mem64[r_s0 + 16]
             a0 := t0
             invoke resolve_target_id
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3316
             addr_stack @t0, frame.l119
             t0 += 8
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l115]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3317
             addr_stack @t0, frame.l119
             t0 += 16
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l113]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3318
             addr_stack @t0, frame.l119
             t0 += 24
             mem64[stack + frame.e0] = t0
@@ -16731,113 +17324,142 @@ fat32_handle_request:
             t0 := r0
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3319
             addr_stack @t0, frame.l119
             t0 += 32
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l118]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3320
             addr_stack @t0, frame.l119
             t0 += 40
             mem64[stack + frame.e0] = t0
             t0 = mem64[stack + frame.l116]
             t1 = mem64[stack + frame.e0]
             mem64[t1] = t0
+        // @loc fat32_core.hydro:3321
             addr_stack @t0, frame.l119
             t0 += 48
             mem64[stack + frame.e0] = t0
             addr_stack @t0, frame.l110
-            t0 += 8
-            t0 = mem32[t0]
+            t0 = mem32[t0 + 8]
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
+        // @loc fat32_core.hydro:3322
             addr_stack @t0, frame.l119
             t0 += 52
             mem64[stack + frame.e0] = t0
             t0 = 0
             t1 = mem64[stack + frame.e0]
             mem32[t1] = t0
-            t0 := r_s2
-            a0 := t0
+        // @loc fat32_core.hydro:3323
+            a0 := r_s2
             addr_stack @t0, frame.l119
             a1 := t0
             invoke fat32_rename_child
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l120] = t0
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l120]
-            a2 := t0
+        // @loc fat32_core.hydro:3324
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l120]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3325
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 22
-            if t0 == t1 then
-            t0 := r_s2
-            a0 := t0
+        // @loc fat32_core.hydro:3327
+            if r_s3 == 22 then
+        // @loc fat32_core.hydro:3328
+            a0 := r_s2
             invoke fat32_flush
             t0 := r0
+            t0 = sext32(t0)
             mem64[stack + frame.l121] = t0
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            t0 = mem64[stack + frame.l121]
-            a2 := t0
+        // @loc fat32_core.hydro:3329
+            a0 := r_s1
+            a1 := r_s0
+            a2 = mem64[stack + frame.l121]
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3330
             t0 = 0
             r0 := t0
             goto .ret
             else
-            t0 := r_s3
-            t1 = 13
-            if t0 == t1 then
-            t0 := r_s2
-            t0 += 84
-            t0 = mem32[t0]
-            t1 = 0
-            if t0 == t1 then
-            t0 := r_s2
-            a0 := t0
+        // @loc fat32_core.hydro:3332
+            if r_s3 == 13 then
+        // @loc fat32_core.hydro:3333
+            t0 = mem32[r_s2 + 84]
+            if t0 == 0 then
+        // @loc fat32_core.hydro:3334
+            a0 := r_s2
             invoke fat32_flush
             t0 := r0
+            t0 = sext32(t0)
             end
-            t0 := r_s1
-            t0 += 4
-            mem64[stack + frame.e0] = t0
+        // @loc fat32_core.hydro:3336
             t0 = 1
-            t1 = mem64[stack + frame.e0]
-            mem32[t1] = t0
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
+            mem32[r_s1 + 4] = t0
+        // @loc fat32_core.hydro:3337
+            a0 := r_s1
+            a1 := r_s0
+            a2 = 0
+            a3 = 0
             t0 = 0
-            a2 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a3 := t0
-            t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3338
             t0 = 0
             r0 := t0
             goto .ret
@@ -16855,19 +17477,29 @@ fat32_handle_request:
             end
             end
             end
-            t0 := r_s1
-            a0 := t0
-            t0 := r_s0
-            a1 := t0
-            movi @t0, 18446744073709551600
-            a2 := t0
+        // @loc fat32_core.hydro:3341
+            a0 := r_s1
+            a1 := r_s0
+            movi @a2, 18446744073709551600
+            a3 = 0
             t0 = 0
-            a3 := t0
+            if_abi win64_x64
+                mov [rsp + 32], @t0
+            elseif_arch x86_64
+                mov r8, @t0
+            elseif_arch aarch64
+                mov x4, @t0
+            end
             t0 = 0
-            a4 := t0
-            t0 = 0
-            a5 := t0
+            if_abi win64_x64
+                mov [rsp + 40], @t0
+            elseif_arch x86_64
+                mov r9, @t0
+            elseif_arch aarch64
+                mov x5, @t0
+            end
             invoke write_reply
+        // @loc fat32_core.hydro:3342
             t0 = 0
             r0 := t0
         .ret:
@@ -16878,15 +17510,15 @@ fat32_handle_request:
 end
 
 // @hydro-provenance v1
-// @hydro-tool ver=0.1.0 commit=dev blake3=a3de0a9c22c7992999de0a3797c424cbe5cb7c106eebd23e2aba3a6cc1b79ca9 target=portable
-// @hydro-input kind=asm path=core/crypto.asm ver=0.0.0 blake3=4dd39fc75cd5e1a5e8650bc0fdaa9f20e58f8c22c58b8ccbbab29c406ac5599e
+// @hydro-tool ver=0.1.0 commit=dev blake3=d9e24c3fe22b5a2cd8949d4e905677b3c94edb9b5f4b4eb693619ac75e0aa362 target=portable
+// @hydro-input kind=asm path=core/crypto.asm ver=0.0.0 blake3=febbac630039e0dc58b2b2d960cd847d9a3261f63adc8f268d9ec5f214eda2eb
 // @hydro-input kind=hydro path=core/format.hydro ver=0.0.0 blake3=3fb9bd8c8d8ffedde3ee212855f51dd9ca44e8e03480344ce2f1b6680ccc69c7
 // @hydro-input kind=asm path=core/storage_io.asm ver=0.0.0 blake3=b4c53bdbbbd7ca0ae1057f08a67b54c085d1709a74038331bdde78f8dadb5213
 // @hydro-input kind=hydro path=fat32_core.hydro ver=0.0.0 blake3=00940911915f7ecbd1be9fd730228efb9bc97107c6a847ed1aaf429e9d2d2f00
 // @hydro-input kind=hydro path=protocol/storage_protocol.hydro ver=0.0.0 blake3=0382081f0b766b37f85f701a66ec75b90183fa49d7270666e51c975bc57d30f2
 // @hydro-input kind=hydro path=shim_sdk.hydro ver=0.0.0 blake3=48a5bbe979a536acce1800cede0fd67c300b88c07ade7e7be3f641d32921f06d
-// @hydro-input kind=asm path=std/compress/lz4.asm ver=1.0.0 blake3=f9710cb2c21b467afeb5f24c662e91ded05df3586a7453bf81110cefefc8f9ad
-// @hydro-input kind=asm path=std/crypto/blake3.asm ver=1.0.0 blake3=17c5f109bdcbbee0916c043911e656efc634c6a7489fe01c17251d0f17f9ee7c
-// @hydro-input kind=asm path=std/crypto/chacha20_poly1305.asm ver=1.0.0 blake3=c3f3af0e1da67fb4f4610b3d39501140af01595b859c7bffb0ade899e31a7fdf
-// @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=a98038af53f312d3d75ca2d39f8061d7c0a63d4310a317ce2afe9a8d8c096f15
+// @hydro-input kind=asm path=std/compress/lz4.asm ver=1.0.0 blake3=a53fade1cd8616be51b51c6ebafe0648fee1efe5c06cfdb7648f856ea47544a4
+// @hydro-input kind=asm path=std/crypto/blake3.asm ver=1.0.0 blake3=aca9b213df8cb639122092d946d54d1f2702c7c72c407fe4078d58fe5d6ca134
+// @hydro-input kind=asm path=std/crypto/chacha20_poly1305.asm ver=1.0.0 blake3=515375f0d0d78fd95996944bc4244294e7ad106f6a57c47e160fb68925a4e19a
+// @hydro-input kind=asm path=std/mem.asm ver=1.0.0 blake3=fd1f6813a4ebc53f61a3d3b344443c6f9a4699fafd712cd1757ffbb641b735e3
 // @hydro-provenance-end
