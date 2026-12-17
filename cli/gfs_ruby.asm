@@ -173,7 +173,7 @@ contract probe_image_block_bytes
     inputs    abi.arg0, abi.arg1
     outputs   abi.ret0
     clobbers  abi.volatile_gp, flags
-    stack_max 2688
+    stack_max 2752
     stack_net 0
 end
 

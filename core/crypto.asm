@@ -84,8 +84,8 @@ assert AeadRequest.tag == aead.AeadParams.tag
 contract hash_blake3_256
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   none
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.t0, abi.t1, flags
-    stack_max 2576
+    clobbers  abi.volatile_gp, flags
+    stack_max 2624
     stack_net 0
 end
 
@@ -93,8 +93,8 @@ end
 contract hash_blake3_keyed_256
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   none
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.t0, abi.t1, flags
-    stack_max 2480
+    clobbers  abi.volatile_gp, flags
+    stack_max 2528
     stack_net 0
 end
 
@@ -102,8 +102,8 @@ end
 contract hash_keyed_u64
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   abi.ret0
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.t0, abi.t1, flags
-    stack_max 2560
+    clobbers  abi.volatile_gp, flags
+    stack_max 2624
     stack_net 0
 end
 
@@ -120,8 +120,8 @@ end
 contract compress_lz4
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0, abi.ret1
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.ret1, abi.t0, abi.t1, flags
-    stack_max 112
+    clobbers  abi.volatile_gp, flags
+    stack_max 256
     stack_net 0
 end
 
@@ -129,8 +129,8 @@ end
 contract decompress_lz4
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3
     outputs   abi.ret0, abi.ret1
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.ret0, abi.ret1, abi.t0, flags
-    stack_max 80
+    clobbers  abi.volatile_gp, flags
+    stack_max 128
     stack_net 0
 end
 
@@ -138,8 +138,8 @@ end
 contract derive_block_cipher_material
     inputs    abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4
     outputs   abi.ret0
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.t0, abi.t1, flags
-    stack_max 2560
+    clobbers  abi.volatile_gp, flags
+    stack_max 2624
     stack_net 0
 end
 
@@ -147,8 +147,8 @@ end
 contract seal_aead
     inputs    abi.arg0
     outputs   abi.ret0
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.t0, abi.t1, flags
-    stack_max 624
+    clobbers  abi.volatile_gp, flags
+    stack_max 800
     stack_net 0
 end
 
@@ -156,8 +156,8 @@ end
 contract open_aead
     inputs    abi.arg0
     outputs   abi.ret0
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.t0, abi.t1, flags
-    stack_max 640
+    clobbers  abi.volatile_gp, flags
+    stack_max 800
     stack_net 0
 end
 
@@ -165,7 +165,7 @@ end
 contract copy_bytes
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   none
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, flags
+    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.t0, abi.t1, flags
     stack_max 16
     stack_net 0
 end
@@ -174,7 +174,7 @@ end
 contract zero_bytes
     inputs    abi.arg0, abi.arg1
     outputs   none
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.ret0, flags
+    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.ret0, abi.t0, flags
     stack_max 16
     stack_net 0
 end
@@ -183,7 +183,7 @@ end
 contract secure_zero_bytes
     inputs    abi.arg0, abi.arg1
     outputs   none
-    clobbers  abi.arg0, abi.arg1, flags
+    clobbers  abi.arg0, abi.arg1, abi.t0, flags
     stack_max 16
     stack_net 0
 end
@@ -192,7 +192,7 @@ end
 contract compare_bytes
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   abi.ret0
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.ret0, flags
+    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.ret0, abi.t0, abi.t1, flags
     stack_max 16
     stack_net 0
 end
@@ -201,7 +201,7 @@ end
 contract bytes_equal_constant_time
     inputs    abi.arg0, abi.arg1, abi.arg2
     outputs   abi.ret0
-    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, flags
+    clobbers  abi.arg0, abi.arg1, abi.arg2, abi.arg3, abi.arg4, abi.arg5, abi.ret0, abi.t0, abi.t1, flags
     stack_max 16
     stack_net 0
 end
